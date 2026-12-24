@@ -1,0 +1,26 @@
+{
+  "name": "turn-the-sheet",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline checks for a recorded row of Braille dot positions and its reverse side.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "test": "node --test slate.test.mjs",
+    "verify": "node proof.mjs verify",
+    "replay": "node proof.mjs replay"
+  },
+  "dependencies": {
+    "@knolo/box": "0.1.2",
+    "@knolo/cli": "6.2.11",
+    "@knolo/core": "6.2.4",
+    "@knolo/exchange": "0.1.1",
+    "@knolo/mcp": "0.2.4",
+    "@knolo/tools": "0.2.2",
+    "@modelcontextprotocol/server": "2.3.1"
+  }
+}
+

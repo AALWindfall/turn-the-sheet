@@ -1,0 +1,6 @@
+node_modules/
+sheet-check*.json
+.sheet-mount/
+audit/
+knolo-mcp.json
+npm-debug.log*
