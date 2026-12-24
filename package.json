@@ -9,7 +9,9 @@
     "node": ">=22.13"
   },
   "scripts": {
-    "test": "node --test slate.test.mjs",
+    "test": "node --test slate.test.mjs spots.test.mjs",
+    "demo": "node proof.mjs demo",
+    "grid": "node pair-grid.mjs",
     "verify": "node proof.mjs verify",
     "replay": "node proof.mjs replay"
   },

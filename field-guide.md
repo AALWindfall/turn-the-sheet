@@ -95,3 +95,23 @@ Probe
 {"front":"0 1 0 0","back":"0 0 4","dots":6,"order":"scan","error":"width"}
 ```
 
+# Paired observation · Ask about two sites before showing a target
+
+Use a complete back record of whole cells in viewer coordinates. Keep the same face, top and boundaries. The only unknown is which end came first. Compare opposite record cells from the outside in. At the first unequal pair, take the first differing site in priority order.
+
+Ask about that site in both physical cells, counted from the left of the back. Withhold the target and predictions. For each answer, write 1 if it agrees with the record at that index, 0 otherwise. Use the table below. If either answer is unavailable use partial. If no pair differs use flat.
+
+One wrong answer creates a conflict when the record is faithful. Two wrong answers can mimic the other order. Never certify a whole row from two sites. Stop on a conflict and check the source.
+
+从纸背左端数，查看指定两方的同一位置。先观察再对照。只错看一处会冲突，两处都看反仍可能误判。
+
+Rule
+```json
+{"id":"paired-sites/1","priority":[1,4,2,5,3,6,7,8],"table":{"11":"scan","00":"punch","10":"conflict","01":"conflict","partial":"wait","flat":"indistinguishable"}}
+```
+
+Probe
+```json
+{"back":"4 15 0 124","dots":6,"pair":[1,4,1],"raw":{"10":"punch","01":"scan","00":"conflict","11":"conflict","?0":"wait"}}
+```
+

@@ -20,6 +20,15 @@ import {
 import { check, layouts, textRow, transform, describe, RowError } from './slate.mjs';
 import { openKnowledgeImageV5 } from '@knolo/core';
 import { readReport, cardKeys } from './report.mjs';
+import {
+  readRule,
+  askSites,
+  inspectSites,
+  spotReport,
+  spotReference,
+  replaySpots,
+  spotFormat,
+} from './spots.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const cli = fileURLToPath(new URL('bin/knolo.mjs', import.meta.resolve('@knolo/cli/package.json')));
@@ -37,6 +46,7 @@ const topics = [
   ['symmetry', 'symmetry method'],
   ['unicode', 'bottom pair Unicode'],
   ['blank', 'blank advances width'],
+  ['spots', 'paired observation'],
 ];
 assert.equal(sections.length, topics.length);
 const isolation = realpathSync(tmpdir());
@@ -164,6 +174,19 @@ async function session(cfg, body) {
 function probe(section) {
   const fence = String.fromCharCode(96).repeat(3);
   const p = JSON.parse(section.split('Probe\n' + fence + 'json\n')[1].split('\n' + fence)[0]);
+  if (p.pair) {
+    const rule = readRule(section);
+    const input = { back: p.back, dots: p.dots };
+    const { pair } = askSites(input, rule);
+    assert.deepEqual([pair.left, pair.right, pair.site], p.pair);
+    const decisions = {};
+    for (const [marks, expected] of Object.entries(p.raw)) {
+      const next = inspectSites({ ...input, observation: { ...pair, marks } }, rule);
+      assert.equal(next.decision, expected);
+      decisions[marks] = next.decision;
+    }
+    return { outcome: 'ask', pair, decisions };
+  }
   if (p.error) {
     assert.throws(
       () => check(p),
@@ -226,6 +249,133 @@ function mountConfig(folder, pin, dest) {
   });
   return cfg;
 }
+// Pin the public identity independently of pin.json. A replacement image, even if
+// perfectly valid in isolation, is not the edition used by these observations.
+const release = {
+  sha256: '0f065018f893581dba0ec8319af38423ede2a195f6a346ad6e94845cc02d4d3d',
+  stateRoot: 'sha256-ed846a12bf6aa990f9f6fed6602e66ba54394417e138bfdd3c3737e512f2c727',
+};
+function bindEdition(pin) {
+  assert.equal(pin.sha256, release.sha256, 'Different guide edition');
+  assert.equal(pin.stateRoot, release.stateRoot, 'Different guide state');
+}
+
+// Reuse the same search, get, export, verify and cite path for the publisher
+// and a live receiving host. The private row never enters this function.
+async function retrieve(call, pin, pack, cfg, out, i) {
+  const [key, query] = topics[i];
+  const a = await call('knolo_search', { query, imageIds: ['slate'], limit: 1 });
+  assert.equal(a.hits.length, 1, query);
+  const { imageId, objectId, stateRoot } = a.hits[0],
+    receipt = a.receipts[0];
+  assert.equal(imageId, 'slate');
+  assert.equal(stateRoot, pin.stateRoot);
+  const doc = await call('knolo_get', { imageId, objectId, stateRoot });
+  assert.equal(doc.start, 0);
+  assert.equal(doc.end, Buffer.byteLength(doc.content));
+  assert.equal(doc.stateRoot, pin.stateRoot);
+  const body = doc.content.slice(doc.content.indexOf('\n\n') + 2).trim();
+  assert.equal(body, sections[i], query);
+  const title = body.split('\n')[0].slice(2);
+  const filename = 'receipt-' + key + '.json',
+    path = join(out, filename);
+  assert.match(receipt.receiptId, /^qr_[a-f0-9]+$/);
+  run(cli, ['receipt', 'export', receipt.receiptId, '--config', cfg, '--out', path, '--redact']);
+  const { verify, cite } = checkedReceipt(path, pack);
+  const note = read(path);
+  const bytes = readFileSync(pack);
+  assert.equal(digest(bytes), pin.sha256);
+  assert.deepEqual(note.policy, read(join(dirname(pack), 'policy.json')));
+  assert.deepEqual(note.pack, { byteSha256: pin.sha256, stateRoot: pin.stateRoot });
+  assert.equal(verify.receiptId, receipt.receiptId);
+  assert.equal(verify.principal, 'box:reader');
+  const bound = bind(note, openKnowledgeImageV5(bytes).materialize().objects, i);
+  assert.equal(bound.objectId, objectId);
+  assert.equal(bound.title, title);
+  return { body, record: { query, title, objectId, filename, verify, cite, result: bound.result } };
+}
+
+async function liveSpots(pin, evidence) {
+  bindEdition(pin);
+  const dest = join(scratch, 'observation');
+  const cfg = mountConfig(root, pin, dest);
+  const i = topics.findIndex(([name]) => name === 'spots');
+  const { body, record } = await session(cfg, async (call) => {
+    const check = await call('knolo_verify', { imageId: 'slate' });
+    assert.equal(check.results[0].valid, true);
+    assert.equal(check.results[0].stateRoot, pin.stateRoot);
+    return retrieve(call, pin, join(root, 'files.v5'), cfg, dest, i);
+  });
+  assert.equal(record.objectId, evidence.spots.objectId);
+  assert.equal(record.query, evidence.spots.query);
+  assert.deepEqual(record.result, evidence.spots.result);
+  return { rule: readRule(body), reference: spotReference(evidence.spots), live: record };
+}
+
+function walkthrough({ rule, reference, live }) {
+  const input = { back: '4 15 0 124', dots: 6, front: '1 24 0 145' };
+  const { pair } = askSites({ back: input.back, dots: input.dots }, rule);
+  assert.deepEqual(pair, { left: 1, right: 4, site: 1 });
+  const rows = [];
+  for (const [marks, decision, outcome] of [
+    ['10', 'punch', 'match'],
+    ['01', 'scan', 'different'],
+    ['11', 'conflict', null],
+    ['00', 'conflict', null],
+    ['?0', 'wait', null],
+  ]) {
+    const row = spotReport({ ...input, observation: { ...pair, marks } }, rule, reference);
+    const r = replaySpots(JSON.parse(JSON.stringify(row)), rule, reference).evaluation;
+    assert.equal(r.decision, decision);
+    assert.equal(r.comparison?.outcome ?? null, outcome);
+    rows.push({ marks, decision, outcome, front: r.comparison?.interpretations[0].reconstructedFront ?? null });
+  }
+  assert.equal(inspectSites({ back: '1 24 1', dots: 6 }, rule).decision, 'indistinguishable');
+  return { input, pair, rows, reference, live };
+}
+
+async function inspectPaper(demo = false) {
+  // For "inspect", occurrences of "1" in marks mean physical depressions.
+  // No expected front is needed to select the pair or resolve an order.
+  let value;
+  if (!demo) {
+    let raw = '';
+    process.stdin.setEncoding('utf8');
+    for await (const chunk of process.stdin) {
+      raw += chunk;
+      if (raw.length > 524288) throw new RowError('too large', 'report');
+    }
+    if (Buffer.byteLength(raw) > 524288) throw new RowError('too large', 'report');
+    try {
+      value = JSON.parse(raw.replace(/^\ufeff/u, ''));
+    } catch {
+      throw new RowError('expected JSON', 'report');
+    }
+  }
+  const { pin, evidence } = verify(root, false);
+  const context = await liveSpots(pin, evidence);
+  if (demo) {
+    console.log(JSON.stringify(walkthrough(context), null, 2));
+    return;
+  }
+  const { rule, reference, live } = context;
+  const rechecked = value?.format === spotFormat;
+  const report = rechecked ? replaySpots(value, rule, reference) : spotReport(value, rule, reference);
+  console.log(
+    JSON.stringify(
+      {
+        rechecked,
+        report,
+        live: { query: live.query, objectId: live.objectId, verify: live.verify, cite: live.cite },
+        scope:
+          'Conditional on a complete and faithful record, fixed top, correct face and accurate answers. The receipt covers the fixed guide query.',
+      },
+      null,
+      2
+    )
+  );
+}
+
 async function record(out) {
   mkdirSync(out);
   const pin = build(out);
@@ -239,27 +389,9 @@ async function record(out) {
     assert.equal(status.results[0].valid, true);
     assert.equal(status.results[0].stateRoot, pin.stateRoot);
     for (const [i, [key, query]] of topics.entries()) {
-      const a = await call('knolo_search', { query, imageIds: ['slate'], limit: 1 });
-      const hit = a.hits[0],
-        receipt = a.receipts[0];
-      assert.ok(hit, 'No hit for ' + query);
-      const { imageId, objectId, stateRoot } = hit;
-      assert.equal(imageId, 'slate');
-      assert.equal(stateRoot, pin.stateRoot);
-      const doc = await call('knolo_get', { imageId, objectId, stateRoot });
-      assert.equal(doc.start, 0);
-      assert.equal(doc.end, Buffer.byteLength(doc.content));
-      assert.equal(doc.stateRoot, pin.stateRoot);
-      const body = doc.content.slice(doc.content.indexOf('\n\n') + 2).trim();
-      assert.equal(body.split('\n')[0], sections[i].split('\n')[0], query);
-      assert.equal(body, sections[i]);
-      const title = body.split('\n')[0].slice(2);
-      const filename = 'receipt-' + key + '.json',
-        path = join(out, filename);
-      assert.match(receipt.receiptId, /^qr_[a-f0-9]+$/);
-      run(cli, ['receipt', 'export', receipt.receiptId, '--config', cfg, '--out', path, '--redact']);
-      const { verify, cite } = checkedReceipt(path, pack);
-      records[key] = { query, title, objectId, filename, verify, cite, result: probe(body) };
+      const { record: entry } = await retrieve(call, pin, pack, cfg, out, i);
+      records[key] = entry;
+      const title = entry.title;
       console.log(
         'MCP ' + key + ' / ' + title + ' / ' + (records[key].result.outcome ?? records[key].result.error)
       );
@@ -285,6 +417,7 @@ function bind(note, objects, index) {
 }
 function verify(folder, verbose = true) {
   const pin = read(join(folder, 'pin.json'));
+  bindEdition(pin);
   const pack = join(folder, 'files.v5');
   const bytes = readFileSync(pack);
   assert.equal(digest(bytes), pin.sha256);
@@ -312,7 +445,7 @@ function verify(folder, verbose = true) {
     notes.push(note);
     if (verbose) console.log(key + ' / verified / ' + relevant.title);
   }
-  // Every receipt just verified, but only six of the 36 topic bindings are valid.
+  // Every receipt just verified. Only the diagonal bindings answer the right question.
   let rejected = 0;
   for (let i = 0; i < notes.length; i++)
     for (let j = 0; j < notes.length; j++)
@@ -329,6 +462,11 @@ function verify(folder, verbose = true) {
 async function replay() {
   const { pin, evidence } = verify(root);
   await tryReceiver(pin, evidence);
+  const demo = walkthrough(await liveSpots(pin, evidence));
+  console.log(
+    'Paired observation / ' +
+      demo.rows.map((e) => e.marks + ' ' + e.decision + ' ' + (e.outcome ?? 'stop')).join(', ')
+  );
   const out = join(scratch, 'fresh');
   await record(out);
   const fresh = verify(out, false);
@@ -337,7 +475,7 @@ async function replay() {
     for (const field of ['query', 'objectId', 'title', 'result'])
       assert.deepEqual(fresh.evidence[key][field], evidence[key][field]);
   }
-  console.log('Same image bytes, state root, six selected objects and six probe results.');
+  console.log('Same image bytes, state root, seven selected objects and seven probe results.');
 }
 // An independent consumer can mount the shipped bytes without rebuilding them.
 // These are fixed regression cases, not a measure of arbitrary search accuracy.
@@ -350,6 +488,7 @@ async function tryReceiver(pin, evidence) {
     ['symmetry', 'Can symmetry hide the method?'],
     ['unicode', 'Where is the bottom pair in Unicode?'],
     ['blank', 'Can I trim blank advances at the ends?'],
+    ['spots', 'Which paired observation can test both ends?'],
     [null, 'weather forecast'],
     [null, 'guitar tuning'],
   ];
@@ -359,7 +498,7 @@ async function tryReceiver(pin, evidence) {
       assert.equal(result.hits[0]?.objectId, key === null ? undefined : evidence[key].objectId, query);
     }
   });
-  console.log('Consumer mount / six top hits and two empty controls as expected.');
+  console.log('Consumer mount / seven top hits and two empty controls as expected.');
 }
 async function decide() {
   // Only fixed guide queries travel to MCP during record/replay. Custom data stays in this process.
@@ -402,14 +541,23 @@ async function decide() {
 }
 const [command, arg] = process.argv.slice(2);
 try {
-  if (command === 'record' && arg) await record(resolve(arg));
+  if (command === 'inspect' && !arg) await inspectPaper();
+  else if (command === 'demo' && !arg) await inspectPaper(true);
+  else if (command === 'record' && arg) await record(resolve(arg));
   else if (command === 'verify' && !arg) verify(root);
   else if (command === 'replay' && !arg) await replay();
   else if (command === 'mount' && arg) {
     const { pin } = verify(root, false);
     console.log(mountConfig(root, pin, resolve(arg)));
   } else if (command === 'decide' && !arg) await decide();
-  else throw new Error('Use verify, replay, decide, mount <new-directory> or record <new-directory>');
+  else
+    throw new Error(
+      'Use inspect, demo, verify, replay, decide, mount <new-directory> or record <new-directory>'
+    );
+} catch (error) {
+  if (!(error instanceof RowError)) throw error;
+  console.error(error.message);
+  process.exitCode = 2;
 } finally {
   if (
     dirname(scratch) === isolation &&

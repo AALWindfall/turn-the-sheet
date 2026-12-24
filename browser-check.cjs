@@ -16,6 +16,40 @@ async function run(browser) {
     if (r.url() !== file && !r.url().startsWith('blob:')) failures.push('Unexpected request');
   });
   await page.goto(file);
+  await page.click('#openSpots');
+  assert.equal(await page.isDisabled('#checkPair'), true);
+  assert.match(await page.innerText('#spotInstructions'), /site 1 .*cells 1 and 4/);
+  for (const [marks, decision] of [
+    ['00', /conflict/],
+    ['01', /scan/],
+    ['x0', /unclear/],
+    ['10', /punch/],
+  ]) {
+    await page.check('#s0-' + marks[0]);
+    await page.check('#s1-' + marks[1]);
+    await page.click('#checkPair');
+    assert.match(await page.innerText('#spotVerdict'), decision);
+    if (marks !== '10') await page.click('#repeatSpots');
+  }
+  const savePair = page.waitForEvent('download');
+  await page.click('#saveSpots');
+  const pairDownload = await savePair;
+  const parts = [];
+  for await (const part of await pairDownload.createReadStream()) parts.push(part);
+  const data = Buffer.concat(parts);
+  assert.equal(JSON.parse(data.toString('utf8')).evaluation.decision, 'punch');
+  await page.click('#inspectPair');
+  assert.equal(await page.inputValue('#order'), 'unknown');
+  await page.click('#case1');
+  await page.setInputFiles('#record', {
+    name: 'sheet-observations.json',
+    mimeType: 'application/json',
+    buffer: data,
+  });
+  await page.waitForSelector('#observation[open]');
+  assert.match(await page.innerText('#spotVerdict'), /punch/);
+  await page.click('#closeSpots');
+  await page.click('#case0');
   assert.deepEqual(await page.locator('#modes code').allInnerTexts(), ['145 0 24 1', '1 24 0 145']);
   await page.click('#interpret1');
   assert.equal(await page.inputValue('#order'), 'unknown');

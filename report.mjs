@@ -3,7 +3,7 @@ import { RowError, saveCheck } from './slate.mjs';
 
 // Bounded by the computed result's depth. Treat object key order as immaterial
 // and keep array order significant. Both operands come from JSON-compatible data.
-function sameResult(actual, expected) {
+export function sameResult(actual, expected) {
   if (actual === expected) return true;
   if (
     !actual ||

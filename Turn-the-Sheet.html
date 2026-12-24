@@ -1011,7 +1011,7 @@ dialog::backdrop {
     font-size: 17px;
   }
   #form #inputs,
-  legend {
+  #form legend {
     position: absolute;
     overflow: hidden;
     width: 1px;
@@ -1220,6 +1220,271 @@ dialog::backdrop {
   }
 }
 
+#spotRow,
+.spotActions,
+#spotCards,
+.spotChoices {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#spotRow {
+  margin-top: 16px;
+  padding: 12px 15px;
+  background: #e6ebe2;
+  border-radius: 8px;
+  border: 1px solid #c9d4c7;
+}
+#spotRow .hint {
+  margin: 0;
+  color: #354f42;
+  line-height: 1.42;
+}
+#spotRow button {
+  font-size: 15px;
+  white-space: nowrap;
+  background: #1d5c4c;
+}
+#spotRow button:hover {
+  background: #0f4538;
+}
+#observation {
+  width: 670px;
+  max-width: 94vw;
+  max-height: 94vh;
+  padding: 18px 28px 21px;
+}
+#observation::backdrop {
+  background: #233447;
+}
+#observation > .row {
+  position: sticky;
+  z-index: 4;
+  top: -18px;
+  background: var(--paper);
+}
+#observation {scroll-padding-top:52px;scroll-padding-bottom:12px}
+@media (max-width:665px){#observation > .row{top:-10px}}
+#observation .eyebrow {
+  color: #1d5c4c;
+}
+#spotTitle {
+  font: 500 32px/1.22 var(--serif);
+  letter-spacing: -0.035em;
+}
+:lang(zh) #spotTitle {
+  font: 650 26px/1.35 var(--sans);
+  letter-spacing: 0;
+}
+#spotInstructions {
+  margin: 10px 0 16px;
+  color: #35455b;
+}
+#spotCards {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+}
+.spotCard {
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  margin: 0;
+  padding: 10px 12px 16px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.spotCard legend {
+  padding: 1px 0 7px;
+  text-align: center;
+  margin: 0;
+  width: 100%;
+  font-size: 18px;
+  color: var(--ink);
+}
+.siteMap {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 6px 0 5px;
+  gap: 8px 18px;
+}
+.siteMap span {
+  display: grid;
+  place-items: center;
+  width: 33px;
+  height: 33px;
+  background: #fffefc;
+  color: #3d4857;
+  border-radius: 50%;
+  font: 600 15px var(--mono);
+  border: 1px solid #9ca8a5;
+}
+.siteMap .inspectHere {
+  background: #194d98;
+  color: #fff;
+  box-shadow: 0 0 0 3px #c2d7fd;
+  border: 1px solid #fff;
+}
+.siteLabel {
+  font-size: 14px;
+  color: var(--blue);
+  font-weight: 600;
+  margin: 8px 0;
+  text-align: center;
+}
+.spotChoices {
+  width: 100%;
+  gap: 4px;
+  justify-content: center;
+}
+.spotChoices label {
+  cursor: pointer;
+  flex: 1;
+  text-align: center;
+  position: relative;
+}
+.spotChoices input {
+  opacity: 0;
+  margin: 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.spotChoices span {
+  display: grid;
+  place-items: center;
+  min-height: 40px;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 4px 6px;
+  border: 1px solid #9da9af;
+  border-radius: 6px;
+  background: var(--paper);
+}
+.spotChoices input:checked + span {
+  background: var(--ink);
+  color: white;
+  border-color: var(--ink);
+}
+.spotChoices input:disabled {
+  cursor: default;
+}
+.spotChoices label:not(:has(:disabled)):hover span {
+  box-shadow: 0 0 0 1px var(--blue);
+}
+.spotChoices input:disabled:not(:checked) + span {
+  color: #586675;
+  background: transparent;
+  border-color: #cccfc6;
+}
+.spotActions {
+  margin: 16px 0 10px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.spotActions button {
+  font-size: 15px;
+}
+#spotResult {
+  margin-top: 16px;
+  padding: 12px 16px;
+  background: #f7eee5;
+  border-left: 4px solid #9d402e;
+}
+#spotResult.match {
+  background: #e5f1ec;
+  border-color: var(--green);
+}
+#spotResult.stop {
+  background: #f6efd9;
+  border-color: #99630c;
+}
+#spotSummary {
+  overflow-wrap: anywhere;
+}
+#spotVerdict {
+  font-size: 18px;
+  margin-bottom: 5px;
+}
+#spotLimit {
+  margin-top: 6px;
+}
+#pairSource {
+  margin: 15px 0 0;
+  padding-top: 11px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+@media (max-width: 665px) {
+  #spotRow {
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 10px;
+  }
+  #observation {
+    padding: 10px 14px 16px;
+  }
+  #spotTitle {
+    font-size: 27px;
+  }
+  #spotCards {
+    gap: 8px;
+  }
+  .spotCard {
+    padding: 8px 6px;
+  }
+  .spotCard legend {
+    font-size: 15px;
+  }
+  .siteMap {
+    gap: 6px 14px;
+  }
+  .siteMap span {
+    width: 27px;
+    height: 27px;
+    font-size: 13px;
+  }
+  .spotChoices {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .spotChoices span {
+    min-height: 35px;
+    font-size: 14px;
+  }
+  .siteLabel {
+    font-size: 13px;
+    min-height: 39px;
+    display: grid;
+    place-items: center;
+    margin: 3px 0;
+  }
+  #spotInstructions {
+    font-size: 14px;
+  }
+  .spotActions button {
+    font-size: 14px;
+    padding: 8px 9px;
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+  #spotResult {
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+}
+@media (forced-colors: active) {
+  .spotChoices input:checked + span,
+  .siteMap .inspectHere {
+    outline: 3px solid Highlight;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -1248,7 +1513,13 @@ dialog::backdrop {
 </section>
 <div class="work">
 <section id="summary" tabindex="-1" aria-labelledby="outcome"><div id="headline" role="status" aria-atomic="true"><div class="row"><div class="eyebrow" id="status"></div><span id="numbers"></span></div><h2 id="outcome"></h2><p id="description"></p></div>
-<div id="choose" hidden><div id="modes"></div><p id="warning"></p></div>
+<div id="choose" hidden>
+  <div id="spotRow">
+    <button id="openSpots" type="button" class="primary" data-t="askSpots"></button>
+    <p class="hint" id="spotIntro"></p>
+  </div>
+  <div id="modes"></div><p id="warning"></p>
+</div>
 </section>
 <section id="view" aria-label="Layout">
 <div id="board">
@@ -1274,6 +1545,30 @@ dialog::backdrop {
 </main>
 <footer><span data-t="scope"></span><span data-t="offline"></span></footer>
 <dialog id="help" aria-labelledby="helpTitle"><div class="row"><h2 id="helpTitle" data-t="guide"></h2><button id="close" data-t="close"></button></div><div id="instructions"></div></dialog>
+<dialog id="observation" aria-labelledby="spotTitle" aria-describedby="spotInstructions">
+  <div class="row">
+    <span class="eyebrow" data-t="blind"></span>
+    <button id="closeSpots" type="button" class="link" data-t="close"></button>
+  </div>
+  <h2 id="spotTitle" data-t="spotTitle"></h2>
+  <p id="spotInstructions"></p>
+  <div id="spotCards"></div>
+  <div class="spotActions" id="questionActions">
+    <button id="getQuestion" type="button" class="link" data-t="slip"></button>
+    <button id="checkPair" type="button" class="primary" data-t="comparePair"></button>
+  </div>
+  <div id="spotResult" role="status" aria-live="polite" aria-atomic="true" tabindex="-1" hidden>
+    <h3 id="spotVerdict"></h3>
+    <p id="spotSummary"></p>
+    <p id="spotLimit" class="hint"></p>
+  </div>
+  <div class="spotActions" id="answerActions" hidden>
+    <button type="button" class="link" id="repeatSpots" data-t="askAgain"></button>
+    <button type="button" class="paper" id="saveSpots" data-t="savePair"></button>
+    <button type="button" class="primary" id="inspectPair" data-t="viewPair"></button>
+  </div>
+  <p class="hint" id="pairSource" data-t="useSource"></p>
+</dialog>
 <noscript>Enable local JavaScript to compare the rows. 请启用本地 JavaScript。</noscript>
 <script id="kernel">
 // SPDX-License-Identifier: Apache-2.0
@@ -1511,12 +1806,175 @@ function cardKeys({ input, comparison }) {
 }
 
 </script>
+<script id="spots">
+// SPDX-License-Identifier: Apache-2.0
+// This module runs identically in the local browser and the Knolo consumer.
+
+const plain = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+const exactFields = (x, fields) =>
+  plain(x) && Object.keys(x).length === fields.length && fields.every((k) => Object.hasOwn(x, k));
+const reject = (code) => {
+  throw new RowError(code, 'spots');
+};
+const spotFormat = 'turn-the-sheet/observations/1';
+
+// Only allow the small data vocabulary. Never run retrieved text as code.
+function readRule(card) {
+  const fence = String.fromCharCode(96).repeat(3);
+  const marker = '\nRule\n' + fence + 'json\n';
+  if (typeof card !== 'string' || card.split(marker).length !== 2) reject('rule');
+  let rule;
+  try {
+    rule = JSON.parse(card.split(marker)[1].split('\n' + fence)[0]);
+  } catch {
+    reject('rule');
+  }
+  if (
+    !exactFields(rule, ['id', 'priority', 'table']) ||
+    rule.id !== 'paired-sites/1' ||
+    !Array.isArray(rule.priority) ||
+    rule.priority.length !== 8 ||
+    new Set(rule.priority).size !== 8 ||
+    rule.priority.some((n) => !Number.isInteger(n) || n < 1 || n > 8) ||
+    !exactFields(rule.table, ['11', '00', '10', '01', 'partial', 'flat'])
+  )
+    reject('rule');
+  const actions = Object.values(rule.table);
+  if (actions.some((a) => !['scan', 'punch', 'wait', 'conflict', 'indistinguishable'].includes(a)))
+    reject('rule');
+  // The table drives interpretation. Refuse a table that points to the wrong
+  // direction even when it uses entirely valid field names.
+  for (const [a, b] of [
+    [0, 1],
+    [1, 0],
+  ]) {
+    const row = [a, b];
+    const policy = compilePair(row, 6, rule);
+    if (
+      policy.resolve('' + a + b) !== 'scan' ||
+      policy.resolve('' + b + a) !== 'punch' ||
+      policy.resolve('00') !== 'conflict' ||
+      policy.resolve('11') !== 'conflict' ||
+      policy.resolve('?0') !== 'wait' ||
+      compilePair([a, a], 6, rule).resolve() !== 'indistinguishable'
+    )
+      reject('rule');
+  }
+  Object.freeze(rule.table);
+  Object.freeze(rule.priority);
+  return Object.freeze(rule);
+}
+
+// The target never enters the selection or interpretation of observations.
+// Counts are measured left to right on the physical back, both at the SAME site.
+function compilePair(row, dots, rule) {
+  for (let i = 0, j = row.length - 1; i < j; i++, j--) {
+    if (row[i] === row[j]) continue;
+    const site = rule.priority.find((k) => k <= dots && ((row[i] ^ row[j]) & (1 << (k - 1))) !== 0);
+    if (!site) reject('missing site');
+    const flag = 1 << (site - 1);
+    const first = row[i] & flag ? '1' : '0',
+      last = row[j] & flag ? '1' : '0';
+    const pair = Object.freeze({ left: i + 1, right: j + 1, site });
+    return {
+      pair,
+      resolve(marks) {
+        if (typeof marks !== 'string' || !/^[01?]{2}$/u.test(marks)) reject('marks');
+        const key = marks.includes('?')
+          ? 'partial'
+          : Number(marks[0] === first).toString() + Number(marks[1] === last);
+        return rule.table[key];
+      },
+    };
+  }
+  return {
+    pair: null,
+    resolve(marks) {
+      if (marks !== undefined) reject('no pair');
+      return rule.table.flat;
+    },
+  };
+}
+
+function askSites({ back, dots }, rule) {
+  const entry = parseRow(back, dots, 'back');
+  const { pair } = compilePair(entry, dots, rule);
+  return { width: entry.length, dots, pair };
+}
+
+// Input may omit the target. A physical observation can support one
+// orientation even when that orientation reveals a genuine mismatch.
+function inspectSites(input, rule) {
+  if (!plain(input) || Object.keys(input).some((k) => !['back', 'dots', 'front', 'observation'].includes(k)))
+    reject('request');
+  const { back, dots, observation: o } = input;
+  const entry = parseRow(back, dots, 'back');
+  const policy = compilePair(entry, dots, rule);
+  const q = { width: entry.length, dots, pair: policy.pair };
+  const hasFront = Object.hasOwn(input, 'front');
+  if (hasFront && parseRow(input.front, dots, 'front').length !== entry.length)
+    throw new RowError('width', 'back');
+  if (!Object.hasOwn(input, 'observation'))
+    return { question: q, decision: q.pair ? 'ask' : policy.resolve(), comparison: null };
+  if (
+    !q.pair ||
+    !exactFields(o, ['left', 'right', 'site', 'marks']) ||
+    !sameResult({ left: o.left, right: o.right, site: o.site }, q.pair)
+  )
+    reject('wrong pair');
+  const decision = policy.resolve(o.marks);
+  const order = ['scan', 'punch'].includes(decision) ? decision : null;
+  const comparison = hasFront && order ? describe({ back, front: input.front, dots, order }) : null;
+  return { question: q, decision, comparison };
+}
+
+// A citation binds the shipped guide and exact saved query bundle. Fresh
+// retrievals have different receipt IDs, while the object ID is reproducible.
+function spotReference(note) {
+  if (
+    !note?.verify?.ok ||
+    note.verify.decision !== 'allow' ||
+    note.verify.integrity !== 'record-and-replay' ||
+    !note.objectId ||
+    !note.cite?.bundleSha256 ||
+    note.cite.pack?.byteSha256 !== note.verify.byteSha256 ||
+    note.cite.pack?.stateRoot !== note.verify.stateRoot
+  )
+    reject('reference');
+  return { objectId: note.objectId, pack: note.cite.pack, bundleSha256: note.cite.bundleSha256 };
+}
+
+function spotReport(input, rule, reference) {
+  const evaluation = inspectSites(input, rule);
+  return { format: spotFormat, rule: rule.id, reference, input, evaluation };
+}
+function replaySpots(file, rule, reference) {
+  if (!plain(file) || file.format !== spotFormat) reject('version');
+  if (!sameResult(file.reference, reference)) reject('different evidence');
+  const fresh = spotReport(file.input, rule, reference);
+  if (!sameResult(file, fresh)) reject('inconsistent');
+  return fresh;
+}
+
+</script>
 <script type="application/json" id="notes">
-{"pin":{"sha256":"8edfd2ba690573cf6fb44233ac3de3eda08a11aff986a90e4fc278c30c96cf45","stateRoot":"sha256-1ea234c6d74cbda0cec12cf23e2c1290dbfbf648bce8263c3a49807651a22d71","guideSha256":"111ebaff2e3b6c3846c5c69a0d4e4faef280acac607de70505d70fa8ec857907"},"evidence":{"order":{"query":"scan or punch log","title":"Recording order · Is this a scan or a punch log?","objectId":"sha256-6407d3b8661d2cb6d40095d1f3c85044b54927cd9ce97d465971988dc354eb60","filename":"receipt-order.json","verify":{"ok":true,"version":"knolo-receipt-bundle-v1","type":"openclaw-knolo-query-v1","receiptId":"qr_706cd0cbb333422f891ba470","byteSha256":"8edfd2ba690573cf6fb44233ac3de3eda08a11aff986a90e4fc278c30c96cf45","stateRoot":"sha256-1ea234c6d74cbda0cec12cf23e2c1290dbfbf648bce8263c3a49807651a22d71","principal":"box:reader","redactedCaller":true,"integrity":"record-and-replay","decision":"allow"},"cite":{"version":"knolo-verified-answer-v1","bundleSha256":"sha256-85388ebdc1d0c195569f05a6dea9680b6ad71701f0b838b2aad716667ddba7e6","pack":{"byteSha256":"8edfd2ba690573cf6fb44233ac3de3eda08a11aff986a90e4fc278c30c96cf45","stateRoot":"sha256-1ea234c6d74cbda0cec12cf23e2c1290dbfbf648bce8263c3a49807651a22d71"}},"result":{"outcome":"askOrder","fronts":["145 0 24 1","1 24 0 145"],"changes":[[4,4],[0,0]],"compatible":["columnsOnly"]}},"offset":{"query":"equal totals displaced mark","title":"Equal totals · Locate a displaced mark","objectId":"sha256-5db5c862eb07c365a17b6529ae1d39076234b80af3e8b35edb037b3e27686e64","filename":"receipt-offset.json","verify":{"ok":true,"version":"knolo-receipt-bundle-v1","type":"openclaw-knolo-query-v1","receiptId":"qr_24e7d8649a84486194c701af","byteSha256":"8edfd2ba690573cf6fb44233ac3de3eda08a11aff986a90e4fc278c30c96cf45","stateRoot":"sha256-1ea234c6d74cbda0cec12cf23e2c1290dbfbf648bce8263c3a49807651a22d71","principal":"box:reader","redactedCaller":true,"integrity":"record-and-replay","decision":"allow"},"cite":{"version":"knolo-verified-answer-v1","bundleSha256":"sha256-bf3b417f0f76e26a7be042f8cf89b3b019409d2e6aef96cc48449bdd6f9e3ac7","pack":{"byteSha256":"8edfd2ba690573cf6fb44233ac3de3eda08a11aff986a90e4fc278c30c96cf45","stateRoot":"sha256-1ea234c6d74cbda0cec12cf23e2c1290dbfbf648bce8263c3a49807651a22d71"}},"result":{"outcome":"different","fronts":["1 45 0 145"],"changes":[[1,1]],"compatible":[]}},"test":{"query":"calibration strip","title":"Calibration strip · One mark distinguishes four layouts","objectId":"sha256-d24bdf90bb528ef550464fa00b4d8cb3038dde10c8bfb50570855c969651b191","filename":"receipt-test.json","verify":{"ok":true,"version":"knolo-receipt-bundle-v1","type":"openclaw-knolo-query-v1","receiptId":"qr_911d1c25005c407580f297e1","byteSha256":"8edfd2ba690573cf6fb44233ac3de3eda08a11aff986a90e4fc278c30c96cf45","stateRoot":"sha256-1ea234c6d74cbda0cec12cf23e2c1290dbfbf648bce8263c3a49807651a22d71","principal":"box:reader","redactedCaller":true,"integrity":"record-and-replay","decision":"allow"},"cite":{"version":"knolo-verified-answer-v1","bundleSha256":"sha256-23edb084963f15d57ba94e05f0876118b1f4ecb072ef5c4c1d3f7cdb6d8f0781","pack":{"byteSha256":"8edfd2ba690573cf6fb44233ac3de3eda08a11aff986a90e4fc278c30c96cf45","stateRoot":"sha256-1ea234c6d74cbda0cec12cf23e2c1290dbfbf648bce8263c3a49807651a22d71"}},"result":{"outcome":"match","fronts":["1 0"],"changes":[[0,0]],"compatible":["turn"]}},"symmetry":{"query":"symmetry method","title":"Symmetry · A match may hide the method","objectId":"sha256-f3c94c78e8a0684bb397bca122720c3949cfd4b1703493bc510172955cc92965","filename":"receipt-symmetry.json","verify":{"ok":true,"version":"knolo-receipt-bundle-v1","type":"openclaw-knolo-query-v1","receiptId":"qr_9550af54ffae43678530ae9a","byteSha256":"8edfd2ba690573cf6fb44233ac3de3eda08a11aff986a90e4fc278c30c96cf45","stateRoot":"sha256-1ea234c6d74cbda0cec12cf23e2c1290dbfbf648bce8263c3a49807651a22d71","principal":"box:reader","redactedCaller":true,"integrity":"record-and-replay","decision":"allow"},"cite":{"version":"knolo-verified-answer-v1","bundleSha256":"sha256-215b9f5c56db46fbab795d1c49022ce113fb0a64b344eae787f38ea26aa0c061","pack":{"byteSha256":"8edfd2ba690573cf6fb44233ac3de3eda08a11aff986a90e4fc278c30c96cf45","stateRoot":"sha256-1ea234c6d74cbda0cec12cf23e2c1290dbfbf648bce8263c3a49807651a22d71"}},"result":{"outcome":"match","fronts":["1 4"],"changes":[[0,0]],"compatible":["turn","copy"]}},"unicode":{"query":"bottom pair Unicode","title":"Bottom pair · Eight dot geometry and Unicode","objectId":"sha256-04ecb64b0315bed2809b58f818770c02f43827eb96e5e0834a70ce779651cdf1","filename":"receipt-unicode.json","verify":{"ok":true,"version":"knolo-receipt-bundle-v1","type":"openclaw-knolo-query-v1","receiptId":"qr_b7f4684b30c94ca890df6b6d","byteSha256":"8edfd2ba690573cf6fb44233ac3de3eda08a11aff986a90e4fc278c30c96cf45","stateRoot":"sha256-1ea234c6d74cbda0cec12cf23e2c1290dbfbf648bce8263c3a49807651a22d71","principal":"box:reader","redactedCaller":true,"integrity":"record-and-replay","decision":"allow"},"cite":{"version":"knolo-verified-answer-v1","bundleSha256":"sha256-a8766944fa2fcb004a70d14ecb5274bfed9b6cff1645c41cfa15bb538e9dad14","pack":{"byteSha256":"8edfd2ba690573cf6fb44233ac3de3eda08a11aff986a90e4fc278c30c96cf45","stateRoot":"sha256-1ea234c6d74cbda0cec12cf23e2c1290dbfbf648bce8263c3a49807651a22d71"}},"result":{"outcome":"match","fronts":["7 8 1247"],"changes":[[0,0]],"compatible":["turn"]}},"blank":{"query":"blank advances width","title":"Blank advances · Preserve width at both ends","objectId":"sha256-736b22ce69ea8f07ab854672cca3bdb1a6cb29753bf8d9ff5eb28537e75ed98e","filename":"receipt-blank.json","verify":{"ok":true,"version":"knolo-receipt-bundle-v1","type":"openclaw-knolo-query-v1","receiptId":"qr_a72918c76f214d23a920a86e","byteSha256":"8edfd2ba690573cf6fb44233ac3de3eda08a11aff986a90e4fc278c30c96cf45","stateRoot":"sha256-1ea234c6d74cbda0cec12cf23e2c1290dbfbf648bce8263c3a49807651a22d71","principal":"box:reader","redactedCaller":true,"integrity":"record-and-replay","decision":"allow"},"cite":{"version":"knolo-verified-answer-v1","bundleSha256":"sha256-a69d225bf033f62ef30a8ace54fb31984d784a2d54fd41051b512c4b5ac08733","pack":{"byteSha256":"8edfd2ba690573cf6fb44233ac3de3eda08a11aff986a90e4fc278c30c96cf45","stateRoot":"sha256-1ea234c6d74cbda0cec12cf23e2c1290dbfbf648bce8263c3a49807651a22d71"}},"result":{"error":"width"}}},"guide":["# Recording order · Is this a scan or a punch log?\n\nKeep the top edge up. Use a complete row on a conventional back-writing slate. Stop for positive-writing slates, rotation or an unknown face or top edge.\n\nA scan lists back cells left to right. A punch log lists completed cells right to left, including blank advances. Both use positions **as seen from the back**, upper left = 1. Neither accepts logical dot numbers or individual taps as a back record.\n\nReverse a punch log once to get a scan. Then reflect the whole scan left to right, reversing cells and swapping columns within cells. When order is missing, compare both ways and ask which was recorded. Picking the one that passes is circular.\n\nFor target `1 24 0 145`, the record `4 15 0 124` agrees as a punch log. As a scan it reads `145 0 24 1`.\n\n先确认纸面、上边和抄录方向。背面从左向右抄与按从右向左打点顺序记录，方序恰好相反。不要挑碰巧吻合的解释。\n\nReference for traditional six-dot slate direction: [American Printing House for the Blind, 2024](https://www.aph.org/blog/learning-to-braille-with-a-slate-and-stylus-pop-it-braille-basics/).\n\nProbe\n```json\n{\"front\":\"1 24 0 145\",\"back\":\"4 15 0 124\",\"dots\":6,\"order\":\"unknown\",\"expect\":\"askOrder\",\"outcomes\":[\"different\",\"match\"]}\n```","# Equal totals · Locate a displaced mark\n\nA count is a quick rejection test only. One extra impression and one omission cancel in the total. Compare the occupied sites of the expected and observed back cell at each aligned index. Report each difference separately. An extra mark is in the observation alone. A missing mark is in the target alone.\n\nIndex from one at the left of each face. With width W a difference in back cell j appears in front cell W + 1 − j. A geometric site at the middle left of the back is the middle right on the raised side. Keep the record index too: it is j for a scan and W + 1 − j for a punch log.\n\nExample: `124 0 12 4` and the wanted back `124 0 15 4` both have six marks. The observed third cell has an extra at site 2 and lacks site 5. Reading cell 2 therefore has an extra dot 5 and lacks dot 2. Check the source and inspect the strip. A second impression cannot erase an extra one. These are recorded differences, not an instruction to modify paper.\n\n总数相等也可能一多一少。背面从左数第 3 方的左中位置多一点，右中位置少一点，映到阅读面第 2 方恰好左右互换。\n\nProbe\n```json\n{\"front\":\"1 24 0 145\",\"back\":\"124 0 12 4\",\"dots\":6,\"order\":\"scan\",\"expect\":\"different\",\"missing\":1,\"extra\":1,\"frontResult\":\"1 45 0 145\"}\n```","# Calibration strip · One mark distinguishes four layouts\n\nUse a separate two-cell practice strip. Mark its top edge outside the cells and keep both cell boundaries visible. The intended reading row is `1 0`: upper left of the first cell, then a blank. Inspect the back from left to right. A side turn places the mark at upper right in the last cell.\n\n| Observed back scan | Compatible mapping for this test |\n| --- | --- |\n| `0 4` | Reverse cell order and swap both columns |\n| `0 1` | Reverse cell order only |\n| `4 0` | Swap columns only |\n| `1 0` | Copy the reading layout |\n\nTwo cells are the minimum to test reversal. At least one marked site is needed to test a column swap. This strip meets both bounds. One mark anywhere else is outside these four hypotheses. Check orientation and alignment again. A match identifies a mapping in this model, not how anyone actually moved the stylus.\n\n用独立试条，一方只标左上点，另一方留空。保留纸张上边和两个方框，观察一个点落在哪一方、哪一列，就能区分四种布局。\n\nProbe\n```json\n{\"front\":\"1 0\",\"back\":\"0 4\",\"dots\":6,\"order\":\"scan\",\"expect\":\"match\",\"fits\":[\"turn\"],\"variants\":[\"0 4\",\"0 1\",\"4 0\",\"1 0\"]}\n```","# Symmetry · A match may hide the method\n\nA mirror-symmetric strip is a poor diagnostic. Take the target `1 4`. Reversing both cells and columns gives `1 4`, exactly what copying would produce. The observed shape agrees, but those two procedures cannot be separated on this input. An empty row of marked-out cells admits all four mappings. A single cell never tests cell order.\n\nKeep two answers separate. Do positions agree under the declared recording order? Which mapping hypotheses would give this pattern? List every compatible mapping. If the user wants to test a workflow rather than this row, choose a fresh, asymmetric strip. If the order was never recorded and both interpretations match, report that agreement without guessing the recording order.\n\n对称样条可能把操作错误藏起来。点位吻合只适用于这一行。要判断操作方法，请换一条非对称试样。\n\nProbe\n```json\n{\"front\":\"1 4\",\"back\":\"1 4\",\"dots\":6,\"order\":\"scan\",\"expect\":\"match\",\"fits\":[\"turn\",\"copy\"]}\n```","# Bottom pair · Eight dot geometry and Unicode\n\nUse viewer coordinates, top edge up, on each face independently. The first three rows of geometric sites are 1 opposite 4, 2 opposite 5 and 3 opposite 6. In the eight-dot grid used here the fourth row has 7 on the left and 8 on the right. A horizontal reflection swaps each pair. It never moves a top site to the bottom. Logical Braille dot 1 is still dot 1 when punched at the back's upper right, here called back site 4.\n\nUnicode assigns one character to each positional pattern from U+2800 through U+28FF. Dot d sets bit d − 1 of the offset from U+2800. Example U+284B is dots 1247. A horizontal reflection maps those positions to 1458. Reject the pattern in six-dot mode. This eight-dot extension describes a grid, not a claim that a given slate supports it. The pattern alone cannot supply a linguistic interpretation or establish tactile quality.\n\n标准的八点排布把 7、8 放在最下一排。翻面时二者互换。六点模式遇到它们应停止核对，不能直接丢弃。\n\nReference for dot geometry and character encoding: [Unicode 17.0, section 21.1.1](https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-21/).\n\nProbe\n```json\n{\"front\":\"7 8 1247\",\"back\":\"1458 7 8\",\"dots\":8,\"order\":\"scan\",\"expect\":\"match\",\"frontResult\":\"7 8 1247\"}\n```","# Blank advances · Preserve width at both ends\n\nBoth sides must cover the same complete row between known boundaries. A blank advances by one cell. A missing observation is unknown and must never be filled with a blank. A cropped edge or unequal widths invalidate positional comparison. Do not trim, shift the shorter row, or compare only overlapping cells.\n\nUse one increasing string of site numbers per cell and exactly one ASCII space between cells. Write `0` for an explicitly blank cell. Alternatively enter a contiguous row of Unicode Braille patterns. U+2800 is a blank cell. An ordinary space is not a Braille pattern. Record the row length alongside Unicode when moving data between tools.\n\nExample: `0 1 0 0` needs `0 0 4 0` on the back. Dropping the last token could turn a four-cell job into an apparently plausible three-cell comparison. Reject the unequal pair even if every remaining mark looks right.\n\n空方占一个位置，未知方不能用零补齐。两面必须取自同一行的完整边界。不要裁掉开头或结尾的空方。\n\nProbe\n```json\n{\"front\":\"0 1 0 0\",\"back\":\"0 0 4\",\"dots\":6,\"order\":\"scan\",\"error\":\"width\"}\n```"]}
+{"pin":{"sha256":"0f065018f893581dba0ec8319af38423ede2a195f6a346ad6e94845cc02d4d3d","stateRoot":"sha256-ed846a12bf6aa990f9f6fed6602e66ba54394417e138bfdd3c3737e512f2c727","guideSha256":"be65518500dff99e221a6958186928ada427b848e27cc8d32bf30cad18510930"},"evidence":{"order":{"query":"scan or punch log","title":"Recording order · Is this a scan or a punch log?","objectId":"sha256-6407d3b8661d2cb6d40095d1f3c85044b54927cd9ce97d465971988dc354eb60","filename":"receipt-order.json","verify":{"ok":true,"version":"knolo-receipt-bundle-v1","type":"openclaw-knolo-query-v1","receiptId":"qr_6c0adf45568d49d3ae76f342","byteSha256":"0f065018f893581dba0ec8319af38423ede2a195f6a346ad6e94845cc02d4d3d","stateRoot":"sha256-ed846a12bf6aa990f9f6fed6602e66ba54394417e138bfdd3c3737e512f2c727","principal":"box:reader","redactedCaller":true,"integrity":"record-and-replay","decision":"allow"},"cite":{"version":"knolo-verified-answer-v1","bundleSha256":"sha256-d96e3e450244943ec0df9b234f7e316fba8f2a4b0a104705e594213cd8759f83","pack":{"byteSha256":"0f065018f893581dba0ec8319af38423ede2a195f6a346ad6e94845cc02d4d3d","stateRoot":"sha256-ed846a12bf6aa990f9f6fed6602e66ba54394417e138bfdd3c3737e512f2c727"}},"result":{"outcome":"askOrder","fronts":["145 0 24 1","1 24 0 145"],"changes":[[4,4],[0,0]],"compatible":["columnsOnly"]}},"offset":{"query":"equal totals displaced mark","title":"Equal totals · Locate a displaced mark","objectId":"sha256-5db5c862eb07c365a17b6529ae1d39076234b80af3e8b35edb037b3e27686e64","filename":"receipt-offset.json","verify":{"ok":true,"version":"knolo-receipt-bundle-v1","type":"openclaw-knolo-query-v1","receiptId":"qr_96e0b94cf22242a58af1969a","byteSha256":"0f065018f893581dba0ec8319af38423ede2a195f6a346ad6e94845cc02d4d3d","stateRoot":"sha256-ed846a12bf6aa990f9f6fed6602e66ba54394417e138bfdd3c3737e512f2c727","principal":"box:reader","redactedCaller":true,"integrity":"record-and-replay","decision":"allow"},"cite":{"version":"knolo-verified-answer-v1","bundleSha256":"sha256-0b29ef93a04c1da43b273778c62a7d774a3d3907dcea2eec8289aa27bd9edcc9","pack":{"byteSha256":"0f065018f893581dba0ec8319af38423ede2a195f6a346ad6e94845cc02d4d3d","stateRoot":"sha256-ed846a12bf6aa990f9f6fed6602e66ba54394417e138bfdd3c3737e512f2c727"}},"result":{"outcome":"different","fronts":["1 45 0 145"],"changes":[[1,1]],"compatible":[]}},"test":{"query":"calibration strip","title":"Calibration strip · One mark distinguishes four layouts","objectId":"sha256-d24bdf90bb528ef550464fa00b4d8cb3038dde10c8bfb50570855c969651b191","filename":"receipt-test.json","verify":{"ok":true,"version":"knolo-receipt-bundle-v1","type":"openclaw-knolo-query-v1","receiptId":"qr_e062e29d549746688b8a293f","byteSha256":"0f065018f893581dba0ec8319af38423ede2a195f6a346ad6e94845cc02d4d3d","stateRoot":"sha256-ed846a12bf6aa990f9f6fed6602e66ba54394417e138bfdd3c3737e512f2c727","principal":"box:reader","redactedCaller":true,"integrity":"record-and-replay","decision":"allow"},"cite":{"version":"knolo-verified-answer-v1","bundleSha256":"sha256-6b948f54ff72ba305d24e0f0720499afa96127987c58998b0fc3084c98575e5a","pack":{"byteSha256":"0f065018f893581dba0ec8319af38423ede2a195f6a346ad6e94845cc02d4d3d","stateRoot":"sha256-ed846a12bf6aa990f9f6fed6602e66ba54394417e138bfdd3c3737e512f2c727"}},"result":{"outcome":"match","fronts":["1 0"],"changes":[[0,0]],"compatible":["turn"]}},"symmetry":{"query":"symmetry method","title":"Symmetry · A match may hide the method","objectId":"sha256-f3c94c78e8a0684bb397bca122720c3949cfd4b1703493bc510172955cc92965","filename":"receipt-symmetry.json","verify":{"ok":true,"version":"knolo-receipt-bundle-v1","type":"openclaw-knolo-query-v1","receiptId":"qr_6fa52937f97f4f72832ddec6","byteSha256":"0f065018f893581dba0ec8319af38423ede2a195f6a346ad6e94845cc02d4d3d","stateRoot":"sha256-ed846a12bf6aa990f9f6fed6602e66ba54394417e138bfdd3c3737e512f2c727","principal":"box:reader","redactedCaller":true,"integrity":"record-and-replay","decision":"allow"},"cite":{"version":"knolo-verified-answer-v1","bundleSha256":"sha256-299b1682257ed69490877f4ced5c5fb67970d88aedeac105b92b7350e95daa76","pack":{"byteSha256":"0f065018f893581dba0ec8319af38423ede2a195f6a346ad6e94845cc02d4d3d","stateRoot":"sha256-ed846a12bf6aa990f9f6fed6602e66ba54394417e138bfdd3c3737e512f2c727"}},"result":{"outcome":"match","fronts":["1 4"],"changes":[[0,0]],"compatible":["turn","copy"]}},"unicode":{"query":"bottom pair Unicode","title":"Bottom pair · Eight dot geometry and Unicode","objectId":"sha256-04ecb64b0315bed2809b58f818770c02f43827eb96e5e0834a70ce779651cdf1","filename":"receipt-unicode.json","verify":{"ok":true,"version":"knolo-receipt-bundle-v1","type":"openclaw-knolo-query-v1","receiptId":"qr_a31a5277f13a445c828342c4","byteSha256":"0f065018f893581dba0ec8319af38423ede2a195f6a346ad6e94845cc02d4d3d","stateRoot":"sha256-ed846a12bf6aa990f9f6fed6602e66ba54394417e138bfdd3c3737e512f2c727","principal":"box:reader","redactedCaller":true,"integrity":"record-and-replay","decision":"allow"},"cite":{"version":"knolo-verified-answer-v1","bundleSha256":"sha256-240c9fe299db169b3c4800a5d0211a722c30ad9ffc4e609427e48d6322410beb","pack":{"byteSha256":"0f065018f893581dba0ec8319af38423ede2a195f6a346ad6e94845cc02d4d3d","stateRoot":"sha256-ed846a12bf6aa990f9f6fed6602e66ba54394417e138bfdd3c3737e512f2c727"}},"result":{"outcome":"match","fronts":["7 8 1247"],"changes":[[0,0]],"compatible":["turn"]}},"blank":{"query":"blank advances width","title":"Blank advances · Preserve width at both ends","objectId":"sha256-7c2248f8e4455a76e48843340062097fd1451cf1abf15274e5ff5eedb3c7322a","filename":"receipt-blank.json","verify":{"ok":true,"version":"knolo-receipt-bundle-v1","type":"openclaw-knolo-query-v1","receiptId":"qr_7344f805a02b42288e83b819","byteSha256":"0f065018f893581dba0ec8319af38423ede2a195f6a346ad6e94845cc02d4d3d","stateRoot":"sha256-ed846a12bf6aa990f9f6fed6602e66ba54394417e138bfdd3c3737e512f2c727","principal":"box:reader","redactedCaller":true,"integrity":"record-and-replay","decision":"allow"},"cite":{"version":"knolo-verified-answer-v1","bundleSha256":"sha256-cde2752b7eceb30a1239ba7987f88b8e557a5834f2fc9524a8790ab94e1a79ad","pack":{"byteSha256":"0f065018f893581dba0ec8319af38423ede2a195f6a346ad6e94845cc02d4d3d","stateRoot":"sha256-ed846a12bf6aa990f9f6fed6602e66ba54394417e138bfdd3c3737e512f2c727"}},"result":{"error":"width"}},"spots":{"query":"paired observation","title":"Paired observation · Ask about two sites before showing a target","objectId":"sha256-7b446bea0d70830583d3f3fad4d779198f8a97f17cdad6f8cf010eb53599981e","filename":"receipt-spots.json","verify":{"ok":true,"version":"knolo-receipt-bundle-v1","type":"openclaw-knolo-query-v1","receiptId":"qr_37f901e810bf44d5ab9a153b","byteSha256":"0f065018f893581dba0ec8319af38423ede2a195f6a346ad6e94845cc02d4d3d","stateRoot":"sha256-ed846a12bf6aa990f9f6fed6602e66ba54394417e138bfdd3c3737e512f2c727","principal":"box:reader","redactedCaller":true,"integrity":"record-and-replay","decision":"allow"},"cite":{"version":"knolo-verified-answer-v1","bundleSha256":"sha256-ae04663a29211e7b5cb1dd19fa9f02a34edeb9fad155ac590265e1b191b04af6","pack":{"byteSha256":"0f065018f893581dba0ec8319af38423ede2a195f6a346ad6e94845cc02d4d3d","stateRoot":"sha256-ed846a12bf6aa990f9f6fed6602e66ba54394417e138bfdd3c3737e512f2c727"}},"result":{"outcome":"ask","pair":{"left":1,"right":4,"site":1},"decisions":{"10":"punch","11":"conflict","01":"scan","00":"conflict","?0":"wait"}}}},"guide":["# Recording order · Is this a scan or a punch log?\n\nKeep the top edge up. Use a complete row on a conventional back-writing slate. Stop for positive-writing slates, rotation or an unknown face or top edge.\n\nA scan lists back cells left to right. A punch log lists completed cells right to left, including blank advances. Both use positions **as seen from the back**, upper left = 1. Neither accepts logical dot numbers or individual taps as a back record.\n\nReverse a punch log once to get a scan. Then reflect the whole scan left to right, reversing cells and swapping columns within cells. When order is missing, compare both ways and ask which was recorded. Picking the one that passes is circular.\n\nFor target `1 24 0 145`, the record `4 15 0 124` agrees as a punch log. As a scan it reads `145 0 24 1`.\n\n先确认纸面、上边和抄录方向。背面从左向右抄与按从右向左打点顺序记录，方序恰好相反。不要挑碰巧吻合的解释。\n\nReference for traditional six-dot slate direction: [American Printing House for the Blind, 2024](https://www.aph.org/blog/learning-to-braille-with-a-slate-and-stylus-pop-it-braille-basics/).\n\nProbe\n```json\n{\"front\":\"1 24 0 145\",\"back\":\"4 15 0 124\",\"dots\":6,\"order\":\"unknown\",\"expect\":\"askOrder\",\"outcomes\":[\"different\",\"match\"]}\n```","# Equal totals · Locate a displaced mark\n\nA count is a quick rejection test only. One extra impression and one omission cancel in the total. Compare the occupied sites of the expected and observed back cell at each aligned index. Report each difference separately. An extra mark is in the observation alone. A missing mark is in the target alone.\n\nIndex from one at the left of each face. With width W a difference in back cell j appears in front cell W + 1 − j. A geometric site at the middle left of the back is the middle right on the raised side. Keep the record index too: it is j for a scan and W + 1 − j for a punch log.\n\nExample: `124 0 12 4` and the wanted back `124 0 15 4` both have six marks. The observed third cell has an extra at site 2 and lacks site 5. Reading cell 2 therefore has an extra dot 5 and lacks dot 2. Check the source and inspect the strip. A second impression cannot erase an extra one. These are recorded differences, not an instruction to modify paper.\n\n总数相等也可能一多一少。背面从左数第 3 方的左中位置多一点，右中位置少一点，映到阅读面第 2 方恰好左右互换。\n\nProbe\n```json\n{\"front\":\"1 24 0 145\",\"back\":\"124 0 12 4\",\"dots\":6,\"order\":\"scan\",\"expect\":\"different\",\"missing\":1,\"extra\":1,\"frontResult\":\"1 45 0 145\"}\n```","# Calibration strip · One mark distinguishes four layouts\n\nUse a separate two-cell practice strip. Mark its top edge outside the cells and keep both cell boundaries visible. The intended reading row is `1 0`: upper left of the first cell, then a blank. Inspect the back from left to right. A side turn places the mark at upper right in the last cell.\n\n| Observed back scan | Compatible mapping for this test |\n| --- | --- |\n| `0 4` | Reverse cell order and swap both columns |\n| `0 1` | Reverse cell order only |\n| `4 0` | Swap columns only |\n| `1 0` | Copy the reading layout |\n\nTwo cells are the minimum to test reversal. At least one marked site is needed to test a column swap. This strip meets both bounds. One mark anywhere else is outside these four hypotheses. Check orientation and alignment again. A match identifies a mapping in this model, not how anyone actually moved the stylus.\n\n用独立试条，一方只标左上点，另一方留空。保留纸张上边和两个方框，观察一个点落在哪一方、哪一列，就能区分四种布局。\n\nProbe\n```json\n{\"front\":\"1 0\",\"back\":\"0 4\",\"dots\":6,\"order\":\"scan\",\"expect\":\"match\",\"fits\":[\"turn\"],\"variants\":[\"0 4\",\"0 1\",\"4 0\",\"1 0\"]}\n```","# Symmetry · A match may hide the method\n\nA mirror-symmetric strip is a poor diagnostic. Take the target `1 4`. Reversing both cells and columns gives `1 4`, exactly what copying would produce. The observed shape agrees, but those two procedures cannot be separated on this input. An empty row of marked-out cells admits all four mappings. A single cell never tests cell order.\n\nKeep two answers separate. Do positions agree under the declared recording order? Which mapping hypotheses would give this pattern? List every compatible mapping. If the user wants to test a workflow rather than this row, choose a fresh, asymmetric strip. If the order was never recorded and both interpretations match, report that agreement without guessing the recording order.\n\n对称样条可能把操作错误藏起来。点位吻合只适用于这一行。要判断操作方法，请换一条非对称试样。\n\nProbe\n```json\n{\"front\":\"1 4\",\"back\":\"1 4\",\"dots\":6,\"order\":\"scan\",\"expect\":\"match\",\"fits\":[\"turn\",\"copy\"]}\n```","# Bottom pair · Eight dot geometry and Unicode\n\nUse viewer coordinates, top edge up, on each face independently. The first three rows of geometric sites are 1 opposite 4, 2 opposite 5 and 3 opposite 6. In the eight-dot grid used here the fourth row has 7 on the left and 8 on the right. A horizontal reflection swaps each pair. It never moves a top site to the bottom. Logical Braille dot 1 is still dot 1 when punched at the back's upper right, here called back site 4.\n\nUnicode assigns one character to each positional pattern from U+2800 through U+28FF. Dot d sets bit d − 1 of the offset from U+2800. Example U+284B is dots 1247. A horizontal reflection maps those positions to 1458. Reject the pattern in six-dot mode. This eight-dot extension describes a grid, not a claim that a given slate supports it. The pattern alone cannot supply a linguistic interpretation or establish tactile quality.\n\n标准的八点排布把 7、8 放在最下一排。翻面时二者互换。六点模式遇到它们应停止核对，不能直接丢弃。\n\nReference for dot geometry and character encoding: [Unicode 17.0, section 21.1.1](https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-21/).\n\nProbe\n```json\n{\"front\":\"7 8 1247\",\"back\":\"1458 7 8\",\"dots\":8,\"order\":\"scan\",\"expect\":\"match\",\"frontResult\":\"7 8 1247\"}\n```","# Blank advances · Preserve width at both ends\n\nBoth sides must cover the same complete row between known boundaries. A blank advances by one cell. A missing observation is unknown and must never be filled with a blank. A cropped edge or unequal widths invalidate positional comparison. Do not trim, shift the shorter row, or compare only overlapping cells.\n\nUse one increasing string of site numbers per cell and exactly one ASCII space between cells. Write `0` for an explicitly blank cell. Alternatively enter a contiguous row of Unicode Braille patterns. U+2800 is a blank cell. An ordinary space is not a Braille pattern. Record the row length alongside Unicode when moving data between tools.\n\nExample: `0 1 0 0` needs `0 0 4 0` on the back. Dropping the last token could turn a four-cell job into an apparently plausible three-cell comparison. Reject the unequal pair even if every remaining mark looks right.\n\n空方占一个位置，未知方不能用零补齐。两面必须取自同一行的完整边界。不要裁掉开头或结尾的空方。\n\nProbe\n```json\n{\"front\":\"0 1 0 0\",\"back\":\"0 0 4\",\"dots\":6,\"order\":\"scan\",\"error\":\"width\"}\n```","# Paired observation · Ask about two sites before showing a target\n\nUse a complete back record of whole cells in viewer coordinates. Keep the same face, top and boundaries. The only unknown is which end came first. Compare opposite record cells from the outside in. At the first unequal pair, take the first differing site in priority order.\n\nAsk about that site in both physical cells, counted from the left of the back. Withhold the target and predictions. For each answer, write 1 if it agrees with the record at that index, 0 otherwise. Use the table below. If either answer is unavailable use partial. If no pair differs use flat.\n\nOne wrong answer creates a conflict when the record is faithful. Two wrong answers can mimic the other order. Never certify a whole row from two sites. Stop on a conflict and check the source.\n\n从纸背左端数，查看指定两方的同一位置。先观察再对照。只错看一处会冲突，两处都看反仍可能误判。\n\nRule\n```json\n{\"id\":\"paired-sites/1\",\"priority\":[1,4,2,5,3,6,7,8],\"table\":{\"11\":\"scan\",\"00\":\"punch\",\"10\":\"conflict\",\"01\":\"conflict\",\"partial\":\"wait\",\"flat\":\"indistinguishable\"}}\n```\n\nProbe\n```json\n{\"back\":\"4 15 0 124\",\"dots\":6,\"pair\":[1,4,1],\"raw\":{\"10\":\"punch\",\"01\":\"scan\",\"00\":\"conflict\",\"11\":\"conflict\",\"?0\":\"wait\"}}\n```"]}
 </script>
 <script>
 const words = {
   title: ['Turn the Sheet', '翻面核点'],
+  askSpots: ['Check two sites', '查看两个位置'],
+  blind: ['On the back · positions only', '只看纸背 · 隐藏目标'],
+  spotTitle: ['Where are the dents?', '哪一处有凹点？'],
+  slip: ['Save question only', '只保存问题'],
+  comparePair: ['Compare observations', '核对观察结果'],
+  savePair: ['Save observations', '保存观察记录'],
+  viewPair: ['View this reading', '查看对应解释'],
+  askAgain: ['Start over', '重新观察'],
+  useSource: [
+    'Paired observation · Uses a saved Knolo rule. Run node proof.mjs inspect to retrieve and verify it live.',
+    '两处观察 · 页面读取随附的 Knolo 规则。可运行 node proof.mjs inspect 重新检索并验证。',
+  ],
   sub: ['A Braille slate checker for one complete row', '核对一整行盲文的正反面点位'],
   guide: ['How it works', '使用说明'],
   save: ['Save check', '保存核对结果'],
@@ -1657,8 +2115,8 @@ const words = {
   columnsOnly: ['swap columns only', '只换列'],
   orderOnly: ['reverse cell order only', '只颠倒方序'],
   receiptHelp: [
-    'These are saved results from six local Knolo searches. Each receipt covers a guide query. The page calculates the row separately. Run npm run replay in the project to rebuild and check the evidence.',
-    '以下是六次本地 Knolo 检索的留档。回执只核验检索，页面另外计算点位。可在项目目录运行 npm run replay 重建并复核。',
+    'These are seven saved Knolo searches. The two-site check reads its priority and decision table from the seventh card. Receipts cover the queries. Use npm run replay for a fresh local run.',
+    '这里留存了七次检索结果。第七条规则决定两处观察的选点顺序和判断方法。回执核验的是检索过程，可用 npm run replay 在本机重跑。',
   ],
   previous: ['Previous reading cell', '上一阅读方'],
   next: ['Next reading cell', '下一阅读方'],
@@ -1706,6 +2164,13 @@ const lessons = [
   ['sampleEight', '7 8 1247', '1458 7 8', 'scan', 8],
 ];
 const helpCopy = [
+  [
+    ['If the order is missing', '不知道方序时'],
+    [
+      'Check two sites uses the back record alone to pick a question. Use Save question only to hand it to a second reader without revealing the target or the predicted pattern. In the first synthetic example, try marked on the left and clear on the right. Swap the answers, then try two marks. This check assumes a faithful record.',
+      '“查看两个位置”只根据纸背记录来选点。可以单独保存问题给另一人查看，问题中没有阅读目标和预测答案。第一条合成样例可试左有右无、左无右有、两处都有。请先确认原始记录准确且没有缺方。',
+    ],
+  ],
   [
     ['Set the frame', '先确定坐标'],
     [
@@ -1826,6 +2291,7 @@ function loadSample(i) {
   render(true);
 }
 function render(auto = false) {
+  observationReport = null;
   text('restored', '');
   for (const badge of document.querySelectorAll('#sources .used')) badge.remove();
   for (let i = 0; i < lessons.length; i++) rated($('case' + i), state.sample === i && !state.custom);
@@ -1863,6 +2329,23 @@ function render(auto = false) {
   state.idx = Math.min(r.width - 1, Math.max(0, state.idx));
   const s = current();
   const unknown = r.order === 'unknown';
+  if (unknown) {
+    const p = askSites(job, spotRule);
+    $('openSpots').hidden = !p.pair;
+    text(
+      'spotIntro',
+      p.pair
+        ? l(
+            'Hand the question to someone with the paper. The target stays hidden.',
+            '可把问题交给手持纸张的人，核对时隐藏阅读目标。'
+          )
+        : l(
+            'The record reads the same in both directions. No site can distinguish them.',
+            '该记录从两端读都一样，查看纸背也无法区分顺序。'
+          )
+    );
+    $('note-spots').append(el('span', 'used', t('used')));
+  }
   const sym = s.match && s.fits.length > 1;
   let heading, body, tag, cls;
   if (unknown) {
@@ -1904,6 +2387,7 @@ function render(auto = false) {
       const b = btn('', () => {
         state.trial = i;
         state.idx = (current().changes[0]?.frontCell ?? 1) - 1;
+        text('warning', t('orderHelp'));
         draw();
         Array.from($('modes').children).forEach((node, j) => rated(node, j === i));
       });
@@ -2145,6 +2629,236 @@ function difference(s) {
   text('fits', fits);
 }
 
+// Use the embedded copy for file://. The live CLI checks the selected object
+// against the image and repeats the search when inspecting a saved observation.
+const spotBundle = JSON.parse($('notes').textContent);
+const spotRule = readRule(spotBundle.guide.find((item) => item.includes('paired-sites/1')));
+const spotRef = spotReference(spotBundle.evidence.spots);
+let observationReport = null;
+let question = null;
+const siteNames = [
+  ['upper left', '左上'],
+  ['second row, left', '第二排左侧'],
+  ['third row, left', '第三排左侧'],
+  ['upper right', '右上'],
+  ['second row, right', '第二排右侧'],
+  ['third row, right', '第三排右侧'],
+  ['bottom left', '最下排左侧'],
+  ['bottom right', '最下排右侧'],
+];
+function saveLocal(name, value, type) {
+  const file = URL.createObjectURL(new Blob([value], { type }));
+  const a = el('a');
+  a.href = file;
+  a.download = name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(file), 5000);
+}
+function spotQuestion(q) {
+  const {
+    width,
+    dots,
+    pair: { left, right, site },
+  } = q;
+  const name = l(...siteNames[site - 1]);
+  return l(
+    'Keep the back facing you, top edge up. Count all ' +
+      width +
+      ' cells from the left, including blanks. Check site ' +
+      site +
+      ' (' +
+      name +
+      ') in cells ' +
+      left +
+      ' and ' +
+      right +
+      '.',
+    '请让纸背朝向自己，顶边朝上。从左数共 ' +
+      width +
+      ' 方，空方也计入。请在第 ' +
+      left +
+      ' 方和第 ' +
+      right +
+      ' 方查看位置 ' +
+      site +
+      '（' +
+      name +
+      '）。'
+  );
+}
+function spotAnswers() {
+  return ['left', 'right']
+    .map((side) => document.querySelector('input[name=site-' + side + ']:checked')?.value)
+    .join('');
+}
+function openObservation(previous = null) {
+  question = askSites(request(), spotRule);
+  if (!question.pair) return;
+  observationReport = null;
+  const { pair, dots, width } = question;
+  const dest = $('spotCards');
+  dest.replaceChildren();
+  text('spotInstructions', spotQuestion(question));
+  show('questionActions', true);
+  show('answerActions', false);
+  show('spotResult', false);
+  const answers = [
+    ['1', 'Dent', '有凹点'],
+    ['0', 'Clear', '无凹点'],
+    ['?', 'Unsure', '看不清'],
+  ];
+  for (const [i, side] of ['left', 'right'].entries()) {
+    const block = el('fieldset', 'spotCard'),
+      index = pair[side];
+    const name = l('Back cell ' + index, '纸背第 ' + index + ' 方');
+    const heading = el('legend', '', name);
+    const grid = el('div', 'siteMap');
+    grid.setAttribute('aria-hidden', 'true');
+    for (const d of pairList.slice(0, dots)) {
+      const dot = el('span', d === pair.site ? 'inspectHere' : '', String(d));
+      grid.append(dot);
+    }
+    const siteHint = el(
+      'p',
+      'siteLabel',
+      l(
+        'Site ' + pair.site + ' · ' + siteNames[pair.site - 1][0],
+        '位置 ' + pair.site + ' · ' + siteNames[pair.site - 1][1]
+      )
+    );
+    const choices = el('div', 'spotChoices');
+    for (const [code, en, zh] of answers) {
+      const choice = el('label');
+      const input = el('input');
+      input.type = 'radio';
+      input.name = 'site-' + side;
+      input.value = code;
+      input.id = 's' + i + '-' + (code === '?' ? 'x' : code);
+      input.addEventListener('change', () => {
+        $('checkPair').disabled = spotAnswers().length !== 2;
+      });
+      const span = el('span', '', l(en, zh));
+      choice.append(input, span);
+      choices.append(choice);
+      if (previous) input.checked = code === previous.input.observation.marks[i];
+    }
+    block.append(heading, grid, siteHint, choices);
+    dest.append(block);
+  }
+  $('checkPair').disabled = spotAnswers().length !== 2;
+  if (!$('observation').open) $('observation').showModal();
+  $('observation').scrollTop = 0;
+  if (previous) presentObservation(previous);
+  else $('closeSpots').focus({ preventScroll: true });
+}
+function presentObservation(report) {
+  observationReport = report;
+  const { decision, comparison } = report.evaluation;
+  const match = comparison?.outcome === 'match';
+  const supported = Boolean(comparison);
+  for (const radio of $('spotCards').querySelectorAll('input')) radio.disabled = true;
+  show('questionActions', false);
+  show('answerActions', true);
+  show('spotResult', true);
+  show('inspectPair', supported);
+  const titles = {
+    punch: l('Supports punch order ←', '与从右向左打点的记录吻合'),
+    scan: l('Supports a back scan →', '与从左向右抄录的记录吻合'),
+    conflict: l('The observations conflict.', '两处观察结果冲突。'),
+    wait: l('One or both sites are unclear.', '还有看不清的位置。'),
+  };
+  text('spotVerdict', titles[decision]);
+  const x = comparison?.interpretations[0];
+  let summary;
+  if (supported) {
+    const front = x.reconstructedFront;
+    summary = l(
+      'Reconstructed front ' +
+        front +
+        '. ' +
+        (match ? 'Every position agrees with the target.' : x.missing + ' missing, ' + x.extra + ' extra.'),
+      '还原阅读面为 ' +
+        front +
+        '。' +
+        (match ? '与阅读目标逐点相符。' : '少 ' + x.missing + ' 点，多 ' + x.extra + ' 点。')
+    );
+  } else if (decision === 'conflict') {
+    summary = l(
+      'Neither order predicts that pair. Check the face, edges and original log. No order has been selected.',
+      '两种方序都无法解释这组观察。请核对纸面、边界及原记录，暂时保留两种解释。'
+    );
+  } else {
+    summary = l(
+      'Keep both interpretations. Ask the recorder or check these sites again.',
+      '先保留两种解释。请向记录者确认，或重新查看这两个位置。'
+    );
+  }
+  text('spotSummary', summary);
+  text(
+    'spotLimit',
+    l(
+      'Assumes the complete row was recorded faithfully. Two reversed answers can mimic the other order.',
+      '判断以原记录完整准确为前提。两处都看反时，仍可能误判为另一种方序。'
+    )
+  );
+  $('spotResult').className = supported ? (match ? 'match' : 'different') : 'stop';
+  $('spotResult').focus({ preventScroll: true });
+  $('answerActions').scrollIntoView({ block: 'nearest' });
+}
+$('openSpots').addEventListener('click', () => openObservation(observationReport));
+$('closeSpots').addEventListener('click', () => $('observation').close());
+$('repeatSpots').addEventListener('click', () => openObservation());
+$('getQuestion').addEventListener('click', () => {
+  const p = question.pair;
+  const form = [
+    l('Back of the sheet · ' + question.dots + ' dots', '纸背核对 · ' + question.dots + ' 点'),
+    '',
+    spotQuestion(question),
+    '',
+    ...[p.left, p.right].map((i) =>
+      l(
+        'Cell ' + i + '    [ ] Dent    [ ] Clear    [ ] Unsure',
+        '第 ' + i + ' 方    [ ] 有凹点    [ ] 无凹点    [ ] 看不清'
+      )
+    ),
+    '',
+    l(
+      'If the top, face or edges are uncertain, stop and check the source.',
+      '如果顶边、纸面或边界不清楚，请先核对原物。'
+    ),
+  ];
+  saveLocal('two-sites.txt', '\ufeff' + form.join('\r\n') + '\r\n', 'text/plain;charset=utf-8');
+});
+$('checkPair').addEventListener('click', () => {
+  const marks = spotAnswers();
+  if (marks.length !== 2) return;
+  const { front, back, dots } = request();
+  const observation = { ...question.pair, marks };
+  const packet = spotReport({ back, dots, observation, front }, spotRule, spotRef);
+  presentObservation(packet);
+});
+$('saveSpots').addEventListener('click', () => {
+  if (observationReport)
+    saveLocal('sheet-observations.json', JSON.stringify(observationReport, null, 2) + '\n', 'application/json');
+});
+$('inspectPair').addEventListener('click', () => {
+  const order = observationReport?.evaluation.decision;
+  if (!['scan', 'punch'].includes(order)) return;
+  $('observation').close();
+  const idx = order === 'punch' ? 1 : 0;
+  $('interpret' + idx).click();
+  text(
+    'warning',
+    l(
+      'The two sites support this view. Confirm the recording order before editing.',
+      '两处观察支持这一解释。修改记录前还需确认方序。'
+    )
+  );
+  $('interpret' + idx).focus();
+});
+
 function notes() {
   const d = JSON.parse($('notes').textContent);
   const dest = $('sources');
@@ -2161,6 +2875,7 @@ function notes() {
     '对称样例',
     '最下一排与八点盲文',
     '两端空方',
+    '不看目标，检查两个位置',
   ];
   const localText = [
     '先确认纸背的第一方记录在左还是在右，保留所有空方。',
@@ -2169,6 +2884,7 @@ function notes() {
     '1 4 完整翻面后仍是 1 4，只看成品无法判断有没有直接照抄。',
     '7 和 8 在最下一排，翻面时互换。六点模式不能忽略它们。',
     '空方占一方，未知方不能用空方代替。方数不同先停下核对。',
+    '只看背面记录，从两端向中间寻找第一对不同的方。检查同一位置是否有凹点。一处错读会导致冲突，两处同时错读可能误判。',
   ];
   for (const [i, [key, x]] of Object.entries(d.evidence).entries()) {
     const details = el('details'),
@@ -2199,9 +2915,11 @@ function notes() {
 $('openHelp').addEventListener('click', () => $('help').showModal());
 $('close').addEventListener('click', () => $('help').close());
 $('lang').addEventListener('click', () => {
+  const previous = observationReport;
   state.zh = !state.zh;
   initializeLanguage();
   render();
+  observationReport = previous;
 });
 $('reset').addEventListener('click', () => loadSample(state.sample));
 $('openRecord').addEventListener('click', () => $('record').click());
@@ -2211,7 +2929,29 @@ $('record').addEventListener('change', async () => {
   if (!file) return;
   try {
     if (file.size > 524288) throw new RowError('too large', 'report');
-    const saved = readReport(await file.text());
+    const raw = await file.text();
+    let packet;
+    try {
+      packet = JSON.parse(raw.replace(/^\ufeff/u, ''));
+    } catch {
+      throw new RowError('expected JSON', 'report');
+    }
+    if (packet?.format === spotFormat) {
+      const checked = replaySpots(packet, spotRule, spotRef);
+      if (!checked.input.front || !checked.input.observation) throw new RowError('missing input', 'spots');
+      const { front, back, dots } = checked.input;
+      $('front').value = front;
+      $('back').value = back;
+      $('order').value = 'unknown';
+      $(dots === 6 ? 'six' : 'eight').checked = true;
+      Object.assign(state, { idx: 0, trial: 0, hist: [], custom: true });
+      render(true);
+      openObservation(checked);
+      $('restored').classList.remove('problem');
+      text('restored', t('loaded'));
+      return;
+    }
+    const saved = readReport(raw);
     if (!saved.rechecked) throw new RowError('version', 'report');
     const { front, back, dots, order } = saved.input;
     $('front').value = front;
@@ -2224,7 +2964,10 @@ $('record').addEventListener('change', async () => {
     text('restored', t('loaded'));
   } catch (error) {
     $('restored').classList.add('problem');
-    text('restored', t(error.code === 'inconsistent' ? 'changedFile' : 'unreadable'));
+    text(
+      'restored',
+      t(error.code === 'inconsistent' || error.code === 'different evidence' ? 'changedFile' : 'unreadable')
+    );
   }
 });
 $('prev').addEventListener('click', () => focusCell(state.idx - 1));
