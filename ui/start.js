@@ -47,7 +47,14 @@ function notes() {
       );
     details.append(
       heading,
-      el('p', '', l(paragraphs.slice(0, 2).join(' ').replaceAll('**', ''), localText[i]))
+      el(
+        'p',
+        '',
+        l(
+          paragraphs.slice(0, 2).join(' ').replaceAll('**', '').replace(' Use the table below.', ''),
+          localText[i]
+        )
+      )
     );
     details.append(
       el('code', '', 'knolo_search  ' + x.query),

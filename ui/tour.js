@@ -8,7 +8,7 @@ const tourCases = [
   ['Wrong end', '从另一端数'],
   ['Shift + misread', '错位加误读'],
 ];
-function drawTour(index) {
+function drawTour(index, rules, references) {
   const mixed = index === 4;
   text(
     'tourLead',
@@ -34,15 +34,14 @@ function drawTour(index) {
       l('One more check in the middle.', '再看正中一方。'),
     ][index]
   );
-  Array.from($('experiments').children).forEach((b, i) => rated(b, index === i));
-  const paper = parseRow(mixed ? '1 2 4 0 0 1' : '124 0 15 4 1', 6); // last cell belongs to the neighbouring strip
-  const input = mixed
-    ? { back: '1 2 4 0 0', front: '0 0 1 5 4', dots: 6, strict: true }
-    : { back: '4 15 0 124', front: '1 24 0 145', dots: 6 };
-  const plan = openReview(input, bundleRules, bundleRefs, '0'.repeat(32));
-  const q = plan.question;
-  const positions = readerPositions(q);
-  const raw = [];
+  const {
+    paper,
+    question: q,
+    shifted,
+    positions,
+    marks,
+    evaluation: check,
+  } = simulatePaper(index, rules, references);
   const strip = $('paperStrip');
   strip.classList.toggle('mixed', mixed);
   strip.replaceChildren();
@@ -62,7 +61,6 @@ function drawTour(index) {
       '从第 2 方起数，又把当作第 4 方的一处空位看成凹点。红圈标出误读处。'
     ),
   ];
-  const shifted = index === 2 || mixed;
   for (let i = 0; i < paper.length; i++) {
     const outside = i === q.width;
     const ignored = shifted ? i === 0 : outside;
@@ -74,9 +72,8 @@ function drawTour(index) {
     mat.setAttribute('aria-hidden', 'true');
     for (const d of [1, 4, 2, 5, 3, 6]) {
       const dent = (paper[i] & (1 << (d - 1))) !== 0;
-      const spot = positions.find((p) => p.cell === shown && p.site === d);
-      const marked = Boolean(spot) && ((index === 1 && spot.index < 2) || (mixed && spot.index === 3));
-      if (spot) raw[spot.index] = String(Number(marked ? !dent : dent));
+      const spot = positions.find((p) => p.actual === i + 1 && p.site === d);
+      const marked = spot?.inverted;
       const circle = el(
         'span',
         (dent ? 'embossed ' : '') + (spot ? 'observed ' : '') + (marked ? 'misread' : '')
@@ -87,8 +84,6 @@ function drawTour(index) {
     cell.append(top, mat, el('span', 'countAs', label));
     strip.append(cell);
   }
-  const marks = raw.join('');
-  const check = acceptReply(plan, makeReply(q, marks), bundleRules, bundleRefs).evaluation;
   const accepted = check.comparison;
   const [a, b] = check.findings;
   const stageTwo = a === b ? a : 'conflict';
@@ -169,25 +164,73 @@ function drawTour(index) {
   $('teaching').className = accepted ? (check.decision === 'punch' ? 'good' : 'bad') : 'paused';
   text('tourResult', messages[index][0]);
   text('tourWhy', messages[index][1]);
+  // Give each simulation a short finding on focus, even on readers which
+  // suppress the live change when a toggle reports its new pressed state.
+  Array.from($('experiments').children).forEach((button, i) => {
+    rated(button, index === i);
+    const hint = 'tourHint' + i;
+    if (!$(hint)) {
+      const brief = el('span', '', messages[i][0]);
+      brief.id = hint;
+      brief.hidden = true;
+      button.append(brief);
+    }
+    button.setAttribute('aria-describedby', index === i ? 'paperNote tourResult tourWhy' : hint);
+  });
   if (index === 2 && (stageTwo !== 'scan' || check.reason !== 'guard')) throw Error('Inconsistent example');
   if (mixed && (marks !== '01010' || stageTwo !== 'punch' || check.reason !== 'guard'))
     throw Error('Inconsistent strict example');
 }
-$('openTour').addEventListener('click', () => {
+function tourEvidence(route) {
+  show('seeEvidence', !route);
+  show('routeProof', Boolean(route));
+  $('routeProof').open = false;
+  const list = $('routeReads');
+  list.replaceChildren();
+  if (!route) return;
+  const titles = { blank: '保留空方', spots: '双点观察', cross: '独立复核', drift: '数偏一方' };
+  for (const { key, query, card, action, end, receipt } of route.trace) {
+    const item = el('li', '');
+    const choice = action === 'use' ? l('Use', '采用') : l('Reject and retry', '舍弃并重试');
+    const title = l(spotBundle.evidence[card].title.split(' · ')[0], titles[card]);
+    const phrase = el('span', '', query);
+    phrase.lang = 'en';
+    const name = receipt.file.split('/').pop();
+    item.append(
+      el('strong', '', choice + ' · ' + title),
+      phrase,
+      el('code', '', receipt.receiptId + ' · ' + end + l(' bytes', ' 字节')),
+      publicDownload(name, 'route-' + key)
+    );
+    list.append(item);
+  }
+}
+function showTour(pick, recovered) {
+  const rules = recovered?.rules ?? bundleRules;
+  const references = recovered?.references ?? bundleRefs;
+  tourEvidence(recovered);
+  text(
+    'tourOrigin',
+    recovered
+      ? l('Knolo · Three rules from the image · Simulated paper', 'Knolo · 已从知识包取出三条规则 · 模拟纸张')
+      : t('tourLabel')
+  );
+  show('backToSearch', Boolean(recovered));
+  show('tryHandoff', !recovered);
   const dest = $('experiments');
   dest.replaceChildren();
   dest.setAttribute('aria-label', l('Simulated reader actions', '模拟观察方式'));
   tourCases.forEach((labels, i) => {
-    const button = btn(l(...labels), () => drawTour(i));
+    const button = btn(l(...labels), () => drawTour(i, rules, references));
     button.id = 'tour' + i;
     dest.append(button);
   });
-  const pick = $('back').value === lessons[5][2] ? 4 : 2;
-  drawTour(pick);
+  drawTour(pick, rules, references);
   $('tour').showModal();
   $('tour').scrollTop = 0;
   $('tour' + pick).focus({ preventScroll: true });
-});
+}
+$('openTour').addEventListener('click', () => showTour($('back').value === lessons[5][2] ? 4 : 2));
 $('endTour').addEventListener('click', () => $('tour').close());
 $('tryHandoff').addEventListener('click', () => {
   const sample = Number($('tryHandoff').dataset.sample);

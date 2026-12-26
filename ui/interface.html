@@ -35,7 +35,6 @@
       <nav>
         <button id="lang" class="link" type="button">中文</button>
         <button class="paper" id="openHelp" data-t="guide"></button>
-        <button class="paper" id="openReads" data-t="knolo"></button>
         <button id="save" class="primary">
           <span aria-hidden="true">↓</span>
           <span data-t="save"></span>
@@ -43,6 +42,11 @@
       </nav>
     </header>
     <main>
+      <button id="openReads" type="button" aria-haspopup="dialog">
+        <span class="eyebrow" data-t="knolo"></span>
+        <span class="hook" data-t="readHook"></span>
+        <span class="replayLink"><span data-t="readTry"></span><span aria-hidden="true"> →</span></span>
+      </button>
       <div class="examples">
         <span class="eyebrow" data-t="examples"></span>
         <div id="examples"></div>
@@ -220,8 +224,9 @@
         <button id="close" data-t="close"></button>
       </div>
       <div id="instructions"></div>
+      <button class="paper" type="button" id="sampleBook" data-t="sampleBook"></button>
     </dialog>
-    <dialog id="pef" aria-labelledby="pefTitle">
+    <dialog id="pef" aria-labelledby="pefTitle" aria-describedby="pefInfo">
       <div class="row">
         <span class="eyebrow">PEF · 2008-1</span>
         <button class="link" id="closePEF" type="button" data-t="close"></button>
@@ -235,7 +240,7 @@
         </label>
         <label>
           <span data-t="pefRow"></span>
-          <select id="pefRow"></select>
+          <select id="pefRow" aria-describedby="pefSpan pefSpace"></select>
         </label>
       </div>
       <div id="pefPreview" role="status" aria-atomic="true">
@@ -243,8 +248,22 @@
         <code id="pefValue"></code>
         <p id="pefSpace"></p>
       </div>
+      <button class="paper" id="openLocator" type="button" aria-haspopup="dialog" hidden></button>
       <p id="pefPrivacy" data-t="pefPrivacy"></p>
-      <button class="primary" type="button" id="applyPEF" data-t="applyPEF"></button>
+      <button class="primary" type="button" id="applyPEF" aria-describedby="pefPrivacy" data-t="applyPEF"></button>
+    </dialog>
+    <dialog id="locate" aria-labelledby="locateTitle">
+      <div class="row">
+        <span class="eyebrow" data-t="locateLabel"></span>
+        <button type="button" class="link" id="closeLocator" data-t="close"></button>
+      </div>
+      <h2 id="locateTitle" data-t="locateTitle"></h2>
+      <p id="locateScope"></p>
+      <p class="hint" id="locateNote" data-t="locateNote"></p>
+      <div id="locateQuestions"></div>
+      <div id="locateStatus" role="status" aria-live="polite" aria-atomic="true"></div>
+      <button class="primary" id="locatePreview" type="button" aria-describedby="locateStatus" hidden></button>
+      <button class="paper" type="button" id="locateAgain" data-t="locateAgain"></button>
     </dialog>
     <dialog id="readCase" aria-labelledby="readTitle" aria-describedby="readIntro">
       <div class="row">
@@ -267,6 +286,11 @@
         <strong id="readHeadline" role="status" aria-live="polite" aria-atomic="true"></strong>
         <p id="readWhy"></p>
       </div>
+      <div id="readStep">
+        <button type="button" class="primary" id="readNext" aria-describedby="readHeadline"></button>
+        <button type="button" class="primary" id="applyRules" aria-describedby="readHeadline readState" hidden></button>
+        <span class="hint" id="readState"></span>
+      </div>
       <details id="compareFiles">
         <summary data-t="readProof"></summary>
         <p class="hint" data-t="readHelp"></p>
@@ -274,25 +298,31 @@
         <code id="compareCommand"></code>
       </details>
     </dialog>
-    <dialog id="tour" aria-labelledby="tourTitle">
+    <dialog id="tour" aria-labelledby="tourTitle" aria-describedby="tourOrigin tourLead">
       <div class="row">
-        <span class="eyebrow" data-t="tourLabel"></span>
+        <span class="eyebrow" id="tourOrigin" data-t="tourLabel"></span>
         <button id="endTour" class="link" data-t="close"></button>
       </div>
       <h2 id="tourTitle" data-t="tourTitle"></h2>
       <p id="tourLead" data-t="tourLead"></p>
       <div id="experiments" role="group" aria-label="Examples"></div>
-      <div id="tourUpdate" role="status" aria-atomic="true">
+      <div id="tourUpdate">
         <div id="paperStrip"></div>
         <p id="paperNote"></p>
         <div id="stages"></div>
-        <div id="teaching">
+        <div id="teaching" role="status" aria-live="polite" aria-atomic="true">
           <h3 id="tourResult"></h3>
           <p id="tourWhy"></p>
         </div>
       </div>
+      <details id="routeProof" hidden>
+        <summary data-t="routeProof"></summary>
+        <p class="hint" data-t="routeHint"></p>
+        <ol id="routeReads"></ol>
+      </details>
       <div class="tourFoot">
         <button class="link" type="button" id="seeEvidence" data-t="tourFoot"></button>
+        <button type="button" class="paper" id="backToSearch" data-t="backToSearch" hidden></button>
         <button class="primary" id="tryHandoff" data-t="askSpots"></button>
       </div>
     </dialog>
@@ -353,6 +383,15 @@
     </script>
     <script id="reader">
       /*READER*/
+    </script>
+    <script id="notice">
+      /*NOTICE*/
+    </script>
+    <script id="locator">
+      /*LOCATOR*/
+    </script>
+    <script id="recovery">
+      /*RECOVERY*/
     </script>
     <script type="application/json" id="notes">
       /*EVIDENCE*/

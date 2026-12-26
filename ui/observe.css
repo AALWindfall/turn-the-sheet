@@ -13,7 +13,8 @@
 #pef {
   width: 600px;
 }
-#pef h2 {
+#pef h2,
+#locate h2 {
   font: 500 29px/1.3 var(--serif);
   margin: 10px 0;
 }
@@ -58,6 +59,35 @@
 }
 #pefSpace {
   margin-bottom: 0;
+}
+#openLocator {
+  margin-top: 12px;
+}
+#locate {
+  width: 690px;
+}
+#locateScope {
+  font-weight: 650;
+  color: #174c40;
+}
+#locateStatus {
+  padding: 12px 14px;
+  border-left: 4px solid #496794;
+  background: #e9eff8;
+  margin: 14px 0;
+  line-height: 1.5;
+}
+#locateStatus.hold {
+  background: #fbefd8;
+  border-color: #965213;
+}
+#locate button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+#locatePreview {
+  margin-right: 8px;
+  margin-bottom: 8px;
 }
 #spotRow {
   margin-top: 15px;
@@ -232,6 +262,9 @@
   overflow-wrap: anywhere;
   font-size: 15px;
 }
+#spotSummary {
+  white-space: pre-line;
+}
 #spotLimit {
   margin-top: 6px;
   color: #3c4b54;
@@ -383,6 +416,31 @@
   margin-top: 15px;
   justify-content: space-between;
 }
+#routeProof {
+  margin-top: 12px;
+  font-size: 15px;
+}
+#routeReads {
+  padding-left: 1.6em;
+  margin-bottom: 0;
+}
+#routeReads li {
+  padding: 10px 0;
+  border-top: 1px solid #c6ccc9;
+  overflow-wrap: anywhere;
+}
+#routeReads li > * {
+  display: block;
+}
+#routeReads code {
+  margin-block: 3px 6px;
+  font-size: 14px;
+}
+#routeReads button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
 #seeEvidence {
   font-size: 14px;
   text-align: left;
@@ -437,6 +495,20 @@
   color: #7e4106;
   font-size: 13px;
   font-weight: 650;
+}
+#spotCards [data-review='fixed'] {
+  background: #ffede8;
+  box-shadow: inset 3px 0 0 #9d402e;
+}
+[data-review='fixed'] .coordinateAlert {
+  color: #902718;
+}
+#spotCards [data-review='group'] {
+  background: #eaf1fa;
+  box-shadow: inset 3px 0 0 #365986;
+}
+[data-review='group'] .coordinateAlert {
+  color: #244b7d;
 }
 @media (forced-colors: active) {
   #spotCards .checkAgain {

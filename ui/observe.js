@@ -87,10 +87,18 @@ function openObservation(previous = null) {
     l(
       'ID ' +
         q.id.slice(0, 8) +
-        ' · Back facing you, top edge up. Count all ' +
+        ' · ' +
+        q.dots +
+        '-dot grid. Back facing you, top edge up. Count all ' +
         q.width +
         ' cells from the left, including blanks.',
-      '编号 ' + q.id.slice(0, 8) + ' · 请让纸背朝向自己，顶边朝上。从左数共 ' + q.width + ' 方，空方也计入。'
+      '编号 ' +
+        q.id.slice(0, 8) +
+        ' · ' +
+        q.dots +
+        ' 点盲文。请让纸背朝向自己，顶边朝上。从左数共 ' +
+        q.width +
+        ' 方，空方也计入。'
     )
   );
   text('replyError', '');
@@ -119,11 +127,24 @@ function presentObservation(report) {
   const q = report.question;
   renderPositions($('spotCards'), q, state.zh, report.reply.marks, null);
   const { decision, comparison, findings, reason, revisit } = report.evaluation;
+  // Derive this private explanation on each display, including old reports.
+  const notice = explainPartial(report);
+  const where = (points) =>
+    points
+      .map((p) => l('cell ' + p.cell + ' site ' + p.site, '第 ' + p.cell + ' 方位置 ' + p.site))
+      .join(l(', ', '、'));
   for (const { cell, site, index } of readerPositions(q)) {
-    if (!revisit.some((x) => x.cell === cell && x.site === site)) continue;
+    const here = (points) => points?.some((x) => x.cell === cell && x.site === site);
+    const kind = here(notice?.certain) ? 'fixed' : here(notice?.opposed) ? 'group' : 'recheck';
+    if (kind === 'recheck' && !here(revisit)) continue;
     const line = $('s' + index + '-1').closest('fieldset');
     line.classList.add('checkAgain');
-    const label = l('Recheck', '复查');
+    line.dataset.review = kind;
+    const label = {
+      fixed: l('Neither order fits', '两种方序均不符'),
+      group: l('Recheck together', '一起复查'),
+      recheck: decision === 'wait' ? l('Still unclear', '仍待确认') : l('Recheck', '复查'),
+    }[kind];
     line.querySelector('.probeWhere').append(el('span', 'coordinateAlert', label));
     line.querySelector('legend').append(' · ' + label);
   }
@@ -137,7 +158,9 @@ function presentObservation(report) {
       punch: l('Supports punch order ←', '支持从右向左打点的记录'),
       scan: l('Supports a back scan →', '支持从左向右抄录的记录'),
       conflict: l('Observations conflict. Stop here.', '观察结果冲突，暂停判断。'),
-      wait: l('A position is unclear.', '还有不确定的位置。'),
+      wait: notice
+        ? l('The known answers already conflict.', '只补齐不确定项，冲突仍在。')
+        : l('A position is unclear.', '还有不确定的位置。'),
     }[decision]
   );
   const detail = q.pairs.map(
@@ -172,26 +195,38 @@ function presentObservation(report) {
       '请回看纸张。所有位置都确认清楚后再判断。'
     ),
   }[reason];
-  text(
-    'spotSummary',
-    x
-      ? l(
-          'Front ' +
-            x.reconstructedFront +
-            '. ' +
-            (x.match ? 'All positions match.' : x.missing + ' missing, ' + x.extra + ' extra.'),
-          '阅读面为 ' +
-            x.reconstructedFront +
-            '。' +
-            (x.match ? '与目标逐点相符。' : '少 ' + x.missing + ' 点，多 ' + x.extra + ' 点。')
+  if (notice) {
+    const lines = [];
+    if (notice.certain.length) {
+      const sites = where(notice.certain);
+      lines.push(l('Neither order fits at ' + sites + '.', sites + ' 的答复与两种方序都不符。'));
+    }
+    if (notice.opposed.length) {
+      const sites = where(notice.opposed);
+      lines.push(
+        l(
+          'Recheck ' + sites + ' together. These answers disagree.',
+          '部分答复互相矛盾，请一起复查' + sites + '。'
         )
-      : issue +
-          l(' Recheck ', '请复查') +
-          revisit
-            .map((p) => l('cell ' + p.cell + ' site ' + p.site, '第 ' + p.cell + ' 方位置 ' + p.site))
-            .join(l(', ', '、')) +
-          l('.', '。')
-  );
+      );
+    }
+    lines.push(l('Still unclear at ' + where(revisit) + '.', where(revisit) + ' 仍待确认。'));
+    text('spotSummary', lines.join('\n'));
+  } else if (x) {
+    text(
+      'spotSummary',
+      l(
+        'Front ' +
+          x.reconstructedFront +
+          '. ' +
+          (x.match ? 'All positions match.' : x.missing + ' missing, ' + x.extra + ' extra.'),
+        '阅读面为 ' +
+          x.reconstructedFront +
+          '。' +
+          (x.match ? '与目标逐点相符。' : '少 ' + x.missing + ' 点，多 ' + x.extra + ' 点。')
+      )
+    );
+  } else text('spotSummary', issue + l(' Recheck ', '请复查') + where(revisit) + l('.', '。'));
   text(
     'spotLimit',
     l(

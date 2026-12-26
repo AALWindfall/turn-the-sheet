@@ -56,8 +56,8 @@ function evidenceControls(dest) {
           : l('Digest mismatch. Check the original release.', '文件摘要不符，请核对原始版本。');
       } catch {
         result.textContent = l(
-          'Could not check locally. Use npm run verify.',
-          '浏览器无法核对，请使用 npm run verify。'
+          'Could not check locally. Run node proof.mjs recover in the installed project.',
+          '浏览器无法核对，请在已安装依赖的项目里运行 node proof.mjs recover。'
         );
       } finally {
         check.disabled = false;
@@ -73,8 +73,8 @@ function evidenceControls(dest) {
       'p',
       'hint',
       l(
-        'This checks the image, nine guide receipts and six comparison receipts against the digests in this page. Match the pin to the published edition. Use the Knolo CLI for receipt verification and citation.',
-        '这里比对知识包、九份规则回执和六份对照回执与本页内置的摘要。请另行对照公开版本的知识包指纹。用 Knolo 命令行工具核验回执并生成引用。'
+        'This compares the image and 15 receipts with embedded digests. Match the pin to the published edition. At the project root run npm ci --ignore-scripts, then use the commands on each card. Replace verify with cite for the citation.',
+        '本页核对知识包和 15 份回执的内置摘要。请另行核对公开版本的指纹。在项目根目录运行 npm ci --ignore-scripts 安装依赖，再执行各张卡上的命令。将 verify 换成 cite 可生成引用。'
       )
     )
   );
@@ -96,7 +96,8 @@ function ruleActions(key, entry) {
     ),
   };
   if (labels[key]) dest.append(el('strong', 'mechanism', labels[key]));
-  const command = 'knolo receipt verify ' + entry.filename + ' --pack files.v5';
+  const command =
+    'node node_modules/@knolo/cli/bin/knolo.mjs receipt verify ' + entry.filename + ' --pack files.v5';
   dest.append(publicDownload(entry.filename, 'receipt-' + key), el('code', '', command));
   return dest;
 }
