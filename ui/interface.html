@@ -35,6 +35,7 @@
       <nav>
         <button id="lang" class="link" type="button">中文</button>
         <button class="paper" id="openHelp" data-t="guide"></button>
+        <button class="paper" id="openReads" data-t="knolo"></button>
         <button id="save" class="primary">
           <span aria-hidden="true">↓</span>
           <span data-t="save"></span>
@@ -245,6 +246,34 @@
       <p id="pefPrivacy" data-t="pefPrivacy"></p>
       <button class="primary" type="button" id="applyPEF" data-t="applyPEF"></button>
     </dialog>
+    <dialog id="readCase" aria-labelledby="readTitle" aria-describedby="readIntro">
+      <div class="row">
+        <span class="eyebrow" data-t="readLabel"></span>
+        <button id="closeReads" class="link" type="button" data-t="close"></button>
+      </div>
+      <h2 id="readTitle" data-t="readTitle"></h2>
+      <p id="readIntro" data-t="readIntro"></p>
+      <span id="finding-tools" hidden></span>
+      <span id="finding-short" hidden></span>
+      <span id="finding-control" hidden></span>
+      <div id="readModes" role="group">
+        <button id="choose-tools" aria-describedby="finding-tools" type="button" data-t="fullSearch"></button>
+        <button id="choose-short" aria-describedby="finding-short" type="button" data-t="fixedSearch"></button>
+        <button id="choose-control" aria-describedby="finding-control" type="button" data-t="controlSearch"></button>
+      </div>
+      <p id="searchPhrase" lang="en"></p>
+      <div id="readCards"></div>
+      <div id="readFinding">
+        <strong id="readHeadline" role="status" aria-live="polite" aria-atomic="true"></strong>
+        <p id="readWhy"></p>
+      </div>
+      <details id="compareFiles">
+        <summary data-t="readProof"></summary>
+        <p class="hint" data-t="readHelp"></p>
+        <div id="readFiles"></div>
+        <code id="compareCommand"></code>
+      </details>
+    </dialog>
     <dialog id="tour" aria-labelledby="tourTitle">
       <div class="row">
         <span class="eyebrow" data-t="tourLabel"></span>
@@ -309,6 +338,9 @@
     </script>
     <script id="report">
       /*REPORT*/
+    </script>
+    <script id="compare">
+      /*COMPARE*/
     </script>
     <script id="spots">
       /*SPOTS*/

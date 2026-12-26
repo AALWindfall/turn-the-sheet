@@ -29,7 +29,8 @@ async function checkDigests(records) {
       return false;
     expected[entry.filename] = entry.cite.bundleSha256.slice(7);
   }
-  if (Object.keys(expected).length !== 10 || Object.keys(records.files).length !== 10) return false;
+  for (const pair of Object.values(records.reads)) for (const item of pair) expected[item.file] = item.sha256;
+  if (Object.keys(expected).length !== 16 || Object.keys(records.files).length !== 16) return false;
   for (const [name, digest] of Object.entries(expected)) {
     if (!Object.hasOwn(records.files, name)) return false;
     const hash = await crypto.subtle.digest('SHA-256', assetBytes(records.files[name]));
@@ -44,14 +45,14 @@ function evidenceControls(dest) {
   result.id = 'byteStatus';
   result.setAttribute('role', 'status');
   const check = btn(
-    l('Check 10 file digests', '核对 10 个文件的摘要'),
+    l('Check 16 file digests', '核对 16 个文件的摘要'),
     async () => {
       check.disabled = true;
       try {
         const ok = await checkDigests(spotBundle);
         result.className = ok ? 'agrees' : 'problem';
         result.textContent = ok
-          ? l('10 of 10 match the embedded digests.', '10 个文件均与内置摘要一致。')
+          ? l('16 of 16 match the embedded digests.', '16 个文件均与内置摘要一致。')
           : l('Digest mismatch. Check the original release.', '文件摘要不符，请核对原始版本。');
       } catch {
         result.textContent = l(
@@ -72,8 +73,8 @@ function evidenceControls(dest) {
       'p',
       'hint',
       l(
-        'This compares bundled bytes with the digests in this page. Match the image pin to the published edition. Use the Knolo CLI to verify and cite a receipt with the image.',
-        '这里比对随附文件与本页内置的摘要。请另行对照公开版本的知识包指纹。用 Knolo 命令行工具和知识包文件核验回执并生成引用。'
+        'This checks the image, nine guide receipts and six comparison receipts against the digests in this page. Match the pin to the published edition. Use the Knolo CLI for receipt verification and citation.',
+        '这里比对知识包、九份规则回执和六份对照回执与本页内置的摘要。请另行对照公开版本的知识包指纹。用 Knolo 命令行工具核验回执并生成引用。'
       )
     )
   );

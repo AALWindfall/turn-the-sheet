@@ -1,5 +1,20 @@
 const words = {
   title: ['Turn the Sheet', '翻面核点'],
+  knolo: ['Knolo receipts', 'Knolo 回执'],
+  readLabel: ['Knolo · Recorded searches', 'Knolo · 检索记录'],
+  readTitle: ['What changed after the update?', '升级后，同一句话会查到什么？'],
+  readIntro: [
+    'Both tools searched the same nine cards. Compare the search terms and the first card returned.',
+    '两个版本都检索相同的九张规则卡。对照实际检索词和各自取回的第一张卡。',
+  ],
+  fullSearch: ['Full question', '完整提问'],
+  fixedSearch: ['Short query', '固定短语'],
+  controlSearch: ['Control question', '对照提问'],
+  readProof: ['Check the files with Knolo', '用 Knolo 复核文件'],
+  readHelp: [
+    'These are saved MCP results. Save both receipts and the image, then run the command in the installed project. The comparison checks the recorded reads. Review the card before using its advice.',
+    '本页展示已保存的 MCP 检索结果。把两份回执和知识包放到安装好依赖的项目根目录，运行下面的命令。比较后，仍需判断卡片内容能否回答原问题。',
+  ],
   openPEF: ['Use a PEF row…', '从 PEF 取一行…'],
   pefTitle: ['Choose a practice strip', '选取练习行'],
   pefPage: ['Page in file', '文件中的页序'],

@@ -11,6 +11,7 @@ const embedded = (f) =>
     .replace(/^export /gm, '');
 const records = {
   pin: JSON.parse(read('../pin.json')),
+  reads: JSON.parse(read('../study/reads.json')),
   evidence: JSON.parse(read('../evidence.json')),
   guide: read('../field-guide.md')
     .trim()
@@ -27,15 +28,24 @@ for (const [key, entry] of Object.entries(records.evidence)) {
   if (!/^[a-z]+$/.test(key) || entry.filename !== name) throw Error('Unexpected receipt name');
   records.files[name] = asset(name, entry.cite.bundleSha256.slice(7));
 }
+for (const [key, pair] of Object.entries(records.reads)) {
+  if (!['tools', 'short', 'control'].includes(key) || pair.length !== 2) throw Error('Unknown search pair');
+  for (const [i, item] of pair.entries()) {
+    const name = key + '-' + ['0.2.2', '0.2.5'][i] + '.json';
+    if (item.file !== name) throw Error('Unexpected comparison file');
+    records.files[name] = asset('study/' + name, item.sha256);
+  }
+}
 const parts = {
-  STYLES: [read('ui.css'), positionStyles, read('observe.css')].join('\n'),
+  STYLES: [read('ui.css'), positionStyles, read('observe.css'), read('lookups.css')].join('\n'),
   KERNEL: embedded('slate'),
   REPORT: embedded('report'),
+  COMPARE: embedded('receipt-diff'),
   SPOTS: embedded('spots'),
   DRIFT: embedded('drift'),
   CROSSCHECK: embedded('crosscheck'),
   READER: embedded('reader'),
-  APP: ['labels.js', 'interact.js', 'observe.js', 'tour.js', 'pef.js', 'integrity.js', 'start.js']
+  APP: ['labels.js', 'interact.js', 'observe.js', 'tour.js', 'pef.js', 'integrity.js', 'lookups.js', 'start.js']
     .map(read)
     .join('\n'),
   EVIDENCE: JSON.stringify(records).replace(/</g, '\\u003c'),
