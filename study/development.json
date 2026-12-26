@@ -1,0 +1,123 @@
+{
+  "source": {
+    "revision": "f9347f64bb576f21815eba7964a8f058da329417",
+    "files": 251,
+    "sourceDigest": "1d0ab8399d019b5d6194649302941dd073e9094a3de669a9fb9a5e73235ab0da",
+    "skipped": {
+      "empty": 380,
+      "nonPattern": 1
+    },
+    "included": 5334,
+    "distinct": 728
+  },
+  "cost": {
+    "indistinguishable": 178,
+    "ask4": 1024,
+    "limited": 192,
+    "ask5": 32,
+    "realign": 2,
+    "ask6": 28
+  },
+  "weighted": {
+    "indistinguishable": 6194,
+    "ask4": 3046,
+    "limited": 1296,
+    "ask5": 84,
+    "realign": 2,
+    "ask6": 46
+  },
+  "counts": {
+    "onePairClean": {
+      "right": 1278,
+      "wrong": 0,
+      "held": 178
+    },
+    "twoPairsClean": {
+      "right": 1086,
+      "wrong": 0,
+      "held": 370
+    },
+    "onePairUnknownEdges": {
+      "right": 64,
+      "wrong": 52,
+      "held": 2796
+    },
+    "twoPairsUnknownEdges": {
+      "right": 20,
+      "wrong": 14,
+      "held": 2878
+    },
+    "finalUnknownEdges": {
+      "right": 16,
+      "wrong": 0,
+      "held": 2896
+    },
+    "finalClean": {
+      "right": 1084,
+      "wrong": 0,
+      "held": 372
+    },
+    "originalPairBothFlipped": {
+      "right": 0,
+      "wrong": 1084,
+      "held": 0
+    },
+    "firstPairBothFlipped": {
+      "right": 0,
+      "wrong": 0,
+      "held": 1084
+    },
+    "allFourDirectionalFlipped": {
+      "right": 0,
+      "wrong": 1056,
+      "held": 28
+    },
+    "allYesNoInverted": {
+      "right": 0,
+      "wrong": 1044,
+      "held": 40
+    },
+    "wholeRowReversed": {
+      "right": 0,
+      "wrong": 1084,
+      "held": 0
+    },
+    "oneUnknown": {
+      "right": 0,
+      "wrong": 0,
+      "held": 4424
+    },
+    "flip1": {
+      "right": 0,
+      "wrong": 0,
+      "held": 4424
+    },
+    "flip2": {
+      "right": 0,
+      "wrong": 0,
+      "held": 6884
+    },
+    "flip3": {
+      "right": 0,
+      "wrong": 0,
+      "held": 4976
+    }
+  },
+  "controls": {
+    "onePair": {
+      "plans": 2912,
+      "assignments": 5144,
+      "canMimicOpposite": 1036
+    },
+    "twoPairs": {
+      "plans": 2912,
+      "assignments": 5144,
+      "canMimicOpposite": 202
+    },
+    "final": {
+      "plans": 2912,
+      "assignments": 4876,
+      "canMimicOpposite": 0
+    }
+  }
+}

@@ -1,0 +1,443 @@
+{
+  "source": {
+    "revision": "f9347f64bb576f21815eba7964a8f058da329417",
+    "files": 251,
+    "sourceDigest": "1d0ab8399d019b5d6194649302941dd073e9094a3de669a9fb9a5e73235ab0da",
+    "skipped": {
+      "empty": 380,
+      "nonPattern": 1
+    },
+    "included": 5334,
+    "distinct": 728
+  },
+  "byShape": {
+    "palindrome": 89,
+    "onePair": 96,
+    "twoSameSite": 1,
+    "twoDifferentSites": 542
+  },
+  "occurrences": {
+    "palindrome": 3097,
+    "onePair": 648,
+    "twoSameSite": 2,
+    "twoDifferentSites": 1587
+  },
+  "cases": {
+    "cleanAll": {
+      "one": {
+        "right": 1278,
+        "wrong": 0,
+        "held": 178,
+        "questions": 1278
+      },
+      "pair": {
+        "right": 1278,
+        "wrong": 0,
+        "held": 178,
+        "questions": 2556
+      },
+      "three": {
+        "right": 1086,
+        "wrong": 0,
+        "held": 370,
+        "questions": 3258
+      },
+      "cross": {
+        "right": 1086,
+        "wrong": 0,
+        "held": 370,
+        "questions": 4344
+      }
+    },
+    "shiftLeftAll": {
+      "one": {
+        "right": 78,
+        "wrong": 84,
+        "held": 1294,
+        "questions": 1278
+      },
+      "pair": {
+        "right": 30,
+        "wrong": 34,
+        "held": 1392,
+        "questions": 2556
+      },
+      "three": {
+        "right": 14,
+        "wrong": 16,
+        "held": 1426,
+        "questions": 3258
+      },
+      "cross": {
+        "right": 8,
+        "wrong": 8,
+        "held": 1440,
+        "questions": 4344
+      }
+    },
+    "shiftRightAll": {
+      "one": {
+        "right": 678,
+        "wrong": 600,
+        "held": 178,
+        "questions": 1278
+      },
+      "pair": {
+        "right": 34,
+        "wrong": 18,
+        "held": 1404,
+        "questions": 2556
+      },
+      "three": {
+        "right": 12,
+        "wrong": 8,
+        "held": 1436,
+        "questions": 3258
+      },
+      "cross": {
+        "right": 12,
+        "wrong": 6,
+        "held": 1438,
+        "questions": 4344
+      }
+    },
+    "reverseAll": {
+      "one": {
+        "right": 0,
+        "wrong": 1278,
+        "held": 178,
+        "questions": 1278
+      },
+      "pair": {
+        "right": 0,
+        "wrong": 1278,
+        "held": 178,
+        "questions": 2556
+      },
+      "three": {
+        "right": 0,
+        "wrong": 1086,
+        "held": 370,
+        "questions": 3258
+      },
+      "cross": {
+        "right": 0,
+        "wrong": 1086,
+        "held": 370,
+        "questions": 4344
+      }
+    },
+    "sourceOneBit": {
+      "one": {
+        "right": 152728,
+        "wrong": 9104,
+        "held": 564,
+        "questions": 161832
+      },
+      "pair": {
+        "right": 143624,
+        "wrong": 0,
+        "held": 18772,
+        "questions": 323664
+      },
+      "three": {
+        "right": 134298,
+        "wrong": 0,
+        "held": 28098,
+        "questions": 444672
+      },
+      "cross": {
+        "right": 127476,
+        "wrong": 0,
+        "held": 34920,
+        "questions": 592896
+      }
+    },
+    "flipFirstPairWhereAvailable": {
+      "one": {
+        "right": 0,
+        "wrong": 1278,
+        "held": 0,
+        "questions": 1278
+      },
+      "pair": {
+        "right": 0,
+        "wrong": 1278,
+        "held": 0,
+        "questions": 2556
+      },
+      "three": {
+        "right": 0,
+        "wrong": 0,
+        "held": 1278,
+        "questions": 3258
+      },
+      "cross": {
+        "right": 0,
+        "wrong": 0,
+        "held": 1278,
+        "questions": 4344
+      }
+    },
+    "cleanSupported": {
+      "one": {
+        "right": 1086,
+        "wrong": 0,
+        "held": 0,
+        "questions": 1086
+      },
+      "pair": {
+        "right": 1086,
+        "wrong": 0,
+        "held": 0,
+        "questions": 2172
+      },
+      "three": {
+        "right": 1086,
+        "wrong": 0,
+        "held": 0,
+        "questions": 3258
+      },
+      "cross": {
+        "right": 1086,
+        "wrong": 0,
+        "held": 0,
+        "questions": 4344
+      }
+    },
+    "flipFirstPair": {
+      "one": {
+        "right": 0,
+        "wrong": 1086,
+        "held": 0,
+        "questions": 1086
+      },
+      "pair": {
+        "right": 0,
+        "wrong": 1086,
+        "held": 0,
+        "questions": 2172
+      },
+      "three": {
+        "right": 0,
+        "wrong": 0,
+        "held": 1086,
+        "questions": 3258
+      },
+      "cross": {
+        "right": 0,
+        "wrong": 0,
+        "held": 1086,
+        "questions": 4344
+      }
+    },
+    "flipReservePair": {
+      "one": {
+        "right": 1086,
+        "wrong": 0,
+        "held": 0,
+        "questions": 1086
+      },
+      "pair": {
+        "right": 1086,
+        "wrong": 0,
+        "held": 0,
+        "questions": 2172
+      },
+      "three": {
+        "right": 0,
+        "wrong": 0,
+        "held": 1086,
+        "questions": 3258
+      },
+      "cross": {
+        "right": 0,
+        "wrong": 0,
+        "held": 1086,
+        "questions": 4344
+      }
+    },
+    "sameSiteBias": {
+      "one": {
+        "right": 0,
+        "wrong": 1086,
+        "held": 0,
+        "questions": 1086
+      },
+      "pair": {
+        "right": 0,
+        "wrong": 1086,
+        "held": 0,
+        "questions": 2172
+      },
+      "three": {
+        "right": 0,
+        "wrong": 2,
+        "held": 1084,
+        "questions": 3258
+      },
+      "cross": {
+        "right": 0,
+        "wrong": 2,
+        "held": 1084,
+        "questions": 4344
+      }
+    },
+    "reverseSupported": {
+      "one": {
+        "right": 0,
+        "wrong": 1086,
+        "held": 0,
+        "questions": 1086
+      },
+      "pair": {
+        "right": 0,
+        "wrong": 1086,
+        "held": 0,
+        "questions": 2172
+      },
+      "three": {
+        "right": 0,
+        "wrong": 1086,
+        "held": 0,
+        "questions": 3258
+      },
+      "cross": {
+        "right": 0,
+        "wrong": 1086,
+        "held": 0,
+        "questions": 4344
+      }
+    },
+    "oneUnknown": {
+      "one": {
+        "right": 3258,
+        "wrong": 0,
+        "held": 1086,
+        "questions": 4344
+      },
+      "pair": {
+        "right": 2172,
+        "wrong": 0,
+        "held": 2172,
+        "questions": 8688
+      },
+      "three": {
+        "right": 1086,
+        "wrong": 0,
+        "held": 3258,
+        "questions": 13032
+      },
+      "cross": {
+        "right": 0,
+        "wrong": 0,
+        "held": 4344,
+        "questions": 17376
+      }
+    },
+    "flip1": {
+      "one": {
+        "right": 3258,
+        "wrong": 1086,
+        "held": 0,
+        "questions": 4344
+      },
+      "pair": {
+        "right": 2172,
+        "wrong": 0,
+        "held": 2172,
+        "questions": 8688
+      },
+      "three": {
+        "right": 1086,
+        "wrong": 0,
+        "held": 3258,
+        "questions": 13032
+      },
+      "cross": {
+        "right": 0,
+        "wrong": 0,
+        "held": 4344,
+        "questions": 17376
+      }
+    },
+    "flip2": {
+      "one": {
+        "right": 3258,
+        "wrong": 3258,
+        "held": 0,
+        "questions": 6516
+      },
+      "pair": {
+        "right": 1086,
+        "wrong": 1086,
+        "held": 4344,
+        "questions": 13032
+      },
+      "three": {
+        "right": 0,
+        "wrong": 0,
+        "held": 6516,
+        "questions": 19548
+      },
+      "cross": {
+        "right": 0,
+        "wrong": 0,
+        "held": 6516,
+        "questions": 26064
+      }
+    },
+    "flip3": {
+      "one": {
+        "right": 1086,
+        "wrong": 3258,
+        "held": 0,
+        "questions": 4344
+      },
+      "pair": {
+        "right": 0,
+        "wrong": 2172,
+        "held": 2172,
+        "questions": 8688
+      },
+      "three": {
+        "right": 0,
+        "wrong": 1086,
+        "held": 3258,
+        "questions": 13032
+      },
+      "cross": {
+        "right": 0,
+        "wrong": 0,
+        "held": 4344,
+        "questions": 17376
+      }
+    },
+    "flip4": {
+      "one": {
+        "right": 0,
+        "wrong": 1086,
+        "held": 0,
+        "questions": 1086
+      },
+      "pair": {
+        "right": 0,
+        "wrong": 1086,
+        "held": 0,
+        "questions": 2172
+      },
+      "three": {
+        "right": 0,
+        "wrong": 1086,
+        "held": 0,
+        "questions": 3258
+      },
+      "cross": {
+        "right": 0,
+        "wrong": 1086,
+        "held": 0,
+        "questions": 4344
+      }
+    }
+  }
+}

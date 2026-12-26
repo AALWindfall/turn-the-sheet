@@ -1,0 +1,228 @@
+{
+  "source": {
+    "kind": "danish",
+    "revision": "f1aacd88bcf434e3b218d7dcc955f843c652ad6d",
+    "sourceDigest": "4fa3a413b31847ea32cdfd41c0ec328370fd2b3e34ffa5bcf42f89a4b61229c6",
+    "lines": 237784,
+    "matched": 237657,
+    "otherLines": 127,
+    "overlapDistinct": 2791,
+    "overlapOccurrences": 2791,
+    "included": 234866,
+    "distinct": 234866
+  },
+  "cost": {
+    "indistinguishable": 756,
+    "limited": 17952,
+    "ask4": 431690,
+    "realign": 1944,
+    "ask6": 7796,
+    "ask5": 9594
+  },
+  "weighted": {
+    "indistinguishable": 756,
+    "limited": 17952,
+    "ask4": 431690,
+    "realign": 1944,
+    "ask6": 7796,
+    "ask5": 9594
+  },
+  "counts": {
+    "onePairClean": {
+      "right": 468976,
+      "wrong": 0,
+      "held": 756
+    },
+    "twoPairsClean": {
+      "right": 451024,
+      "wrong": 0,
+      "held": 18708
+    },
+    "onePairUnknownEdges": {
+      "right": 4808,
+      "wrong": 5948,
+      "held": 928708
+    },
+    "twoPairsUnknownEdges": {
+      "right": 818,
+      "wrong": 1438,
+      "held": 937208
+    },
+    "finalUnknownEdges": {
+      "right": 662,
+      "wrong": 0,
+      "held": 938802
+    },
+    "strictClean": {
+      "right": 431330,
+      "wrong": 0,
+      "held": 38402
+    },
+    "finalClean": {
+      "right": 449080,
+      "wrong": 0,
+      "held": 20652
+    },
+    "shiftPlusOneFlip": {
+      "right": 3788,
+      "wrong": 5924,
+      "held": 2745330
+    },
+    "strictReversed": {
+      "right": 0,
+      "wrong": 431330,
+      "held": 0
+    },
+    "strictInvertAll": {
+      "right": 0,
+      "wrong": 0,
+      "held": 431330
+    },
+    "strictInvertPrimary": {
+      "right": 0,
+      "wrong": 0,
+      "held": 431330
+    },
+    "strictShiftPlusOneFlip": {
+      "right": 1178,
+      "wrong": 0,
+      "held": 3430210
+    },
+    "originalPairBothFlipped": {
+      "right": 0,
+      "wrong": 449080,
+      "held": 0
+    },
+    "firstPairBothFlipped": {
+      "right": 0,
+      "wrong": 0,
+      "held": 449080
+    },
+    "allFourDirectionalFlipped": {
+      "right": 0,
+      "wrong": 444626,
+      "held": 4454
+    },
+    "allYesNoInverted": {
+      "right": 0,
+      "wrong": 432744,
+      "held": 16336
+    },
+    "wholeRowReversed": {
+      "right": 0,
+      "wrong": 449080,
+      "held": 0
+    },
+    "invertPrimarySiteEverywhere": {
+      "right": 0,
+      "wrong": 3976,
+      "held": 445104
+    },
+    "oneUnknown": {
+      "right": 0,
+      "wrong": 0,
+      "held": 1821506
+    },
+    "flip1": {
+      "right": 0,
+      "wrong": 0,
+      "held": 1821506
+    },
+    "flip2": {
+      "right": 0,
+      "wrong": 0,
+      "held": 2803020
+    },
+    "flip3": {
+      "right": 0,
+      "wrong": 0,
+      "held": 1978620
+    }
+  },
+  "controls": {
+    "onePair": {
+      "plans": 939464,
+      "assignments": 1855576,
+      "canMimicOpposite": 487244
+    },
+    "twoPairs": {
+      "plans": 939464,
+      "assignments": 1855576,
+      "canMimicOpposite": 130668
+    },
+    "final": {
+      "plans": 939464,
+      "assignments": 1834814,
+      "canMimicOpposite": 0
+    }
+  },
+  "byWidth": {
+    "1-3": {
+      "cases": 14118,
+      "asked": 0,
+      "questions": 0
+    },
+    "4-8": {
+      "cases": 235660,
+      "asked": 229154,
+      "questions": 941054
+    },
+    "9-64": {
+      "cases": 219954,
+      "asked": 219926,
+      "questions": 880452
+    }
+  },
+  "strengthened": {
+    "cost": {
+      "indistinguishable": 756,
+      "limited": 17952,
+      "ask5": 377614,
+      "realign": 19694,
+      "ask6": 53716
+    },
+    "clean": {
+      "1-3": {
+        "cases": 14118,
+        "asked": 0,
+        "questions": 0
+      },
+      "4-8": {
+        "cases": 235660,
+        "asked": 211548,
+        "questions": 1103688
+      },
+      "9-64": {
+        "cases": 219954,
+        "asked": 219782,
+        "questions": 1106678
+      }
+    },
+    "mixed": {
+      "standard": {
+        "cases": 898160,
+        "flips": 2755042,
+        "wrong": 5924,
+        "wrongCases": 5924,
+        "assignments": 5498140,
+        "possibleCases": 468760
+      },
+      "standardOnStrictRows": {
+        "cases": 862660,
+        "flips": 2620728,
+        "wrong": 5724,
+        "wrongCases": 5724,
+        "assignments": 5172208,
+        "possibleCases": 442092
+      },
+      "strict": {
+        "cases": 862660,
+        "flips": 3431388,
+        "wrong": 0,
+        "wrongCases": 0,
+        "assignments": 7695564,
+        "possibleCases": 0
+      }
+    }
+  }
+}
