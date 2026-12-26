@@ -1,6 +1,6 @@
 {
   "name": "turn-the-sheet",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "private": true,
   "description": "Offline checks for a recorded row of Braille dot positions and its reverse side.",
   "license": "Apache-2.0",

@@ -71,6 +71,21 @@ footer{font-size:14px;padding:0 0 26px}
 #notice{margin:22px 0 0;color:var(--red);font-weight:bold}
 @media(max-width:830px){.ledger{gap:18px;grid-template-columns:1fr}#card{padding:18px 21px}header{padding:12px 0}h1{margin-top:20px}.bar{padding-top:16px}.name span{font-size:15px}.line{gap:4px}#headline{font-size:22px}}
 @media(max-width:525px){body{font-size:15px}main,header,footer{width:92%}.name{font-size:18px;gap:7px}.name span{padding-left:10px;font-size:14px}.name svg{width:31px}.actions{gap:6px}.modes{display:grid;grid-template-columns:1fr 1fr;width:100%}.samples{gap:5px}.samples button,.modes button{padding:6px 10px}.samples .small{width:100%}.small{font-size:13px}#intro{font-size:16px}#sub{margin-bottom:11px}h2{font-size:20px}th:first-child{padding-left:5px}th{font-size:13px}td b{font-size:15px}.pager{gap:6px}.pager button{padding:6px 9px}select{padding:6px 9px}#card{padding:17px 15px}.bar{gap:12px}#lesson{font-size:14px}}
+.trim{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#browse,#jump{color:var(--blue);font:600 15px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;text-decoration:underline;text-underline-offset:4px}
+#browse{background:var(--pale);border-color:#adc0d5;text-decoration:none;border-radius:7px}
+#browse:hover{border-color:var(--blue)}
+#jump{display:inline-flex;min-height:44px;align-items:center;padding:0 3px}
+#scope{margin-top:22px;padding:14px 16px;border:1px solid #bdcacf;background:var(--paper);border-radius:10px}
+#scope label{display:inline-flex;align-items:center;gap:8px;min-height:36px;font-weight:600;cursor:pointer}
+#scope input{accent-color:var(--blue);width:19px;height:19px;margin:0}
+#summary{font-weight:600}
+#filters{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 3px}
+#filters button{font-size:15px;padding:6px 12px;font-variant-numeric:tabular-nums}
+#filters button:disabled{opacity:1;border-color:var(--line);color:#54646d;background:#f2f2ef;font-weight:400}
+#filterNote{font-size:14px;margin:9px 0 1px;color:var(--muted)}
+#headline:focus{scroll-margin-block:64px}
+@media(max-width:525px){#scope{padding:11px 10px;margin-top:12px}.samples #browse{width:100%}#filters button{padding:6px 8px;font-size:14px}#jump{min-height:30px}#pager select{max-width:160px}}
 @media(forced-colors:active){button[aria-pressed=true],#verdict{outline:2px solid Highlight}td b{border:1px solid}}
 </style>
 </head>
@@ -88,11 +103,23 @@ footer{font-size:14px;padding:0 0 26px}
 <h1 id="title"></h1>
 <p id="intro"></p>
 <p id="notice" role="alert" hidden></p>
+<p id="update" class="trim" role="status" aria-live="polite" aria-atomic="true"></p>
 <div id="work">
+<div id="scope" hidden>
+<div class="line">
+<p id="summary"></p>
+<label id="omit" hidden><input type="checkbox" id="exclude"><span id="omitText"></span></label>
+</div>
+<div id="filters" role="group">
+<button id="every"></button><button id="lost"></button><button id="existing"></button><button id="empty"></button><button id="different"></button>
+</div>
+<p id="filterNote"></p>
+</div>
 <div class="bar">
 <div class="samples" id="samples" role="group">
 <span id="from" class="small"></span>
 <button data-case="43">#43</button><button data-case="39">#39</button><button data-case="138">#138</button><button data-case="35">#35</button>
+<button type="button" id="browse"></button>
 </div>
 <div class="pager" id="pager" hidden>
 <label for="pick" class="small" id="batch"></label>
@@ -102,6 +129,7 @@ footer{font-size:14px;padding:0 0 26px}
 <div class="modes" role="group" id="modes">
 <button id="first"></button><button id="all"></button>
 </div>
+<a id="jump" href="#headline"></a>
 </div>
 <div class="ledger">
 <div>
@@ -113,9 +141,9 @@ footer{font-size:14px;padding:0 0 26px}
 </table>
 <p id="record"></p>
 </div>
-<div id="card" role="status" aria-live="polite" aria-atomic="true">
+<div id="card">
 <div id="verdict"></div>
-<h2 id="headline"></h2>
+<h2 id="headline" tabindex="-1" aria-describedby="verdict explain probeText"></h2>
 <p id="explain"></p>
 <div class="probe"><h3 id="probeHead"></h3><p id="probeText"></p></div>
 </div>
@@ -133,6 +161,7 @@ node upgrade.mjs --probe files.v5 receipt-spots.json study/tools-0.2.2.json &gt;
 </details>
 </main>
 <footer id="foot"></footer>
+<script id="archive" type="application/json">[["149e71a9d47a04ec18957d7bc770b73ec36a6686d55115cddf9c3412f6e1173c",[1],0,0,false],["a267683c881d61cc17449cf94a7f12ac073a00291fb30039e215534ecac59b7b",[1],0,0,false],["34762e3ba235c8103a916c2623d964ec25aca99832702e8180843f69a489a1f3",[1],0,0,false],["5902207938e7aa92b699e646f6efa3676856d43f229cde4d7e5655b6d2b19aaa",[1],0,0,false],["defcb8158f491c20dd58401a1a215226325105aa18d86a95ac43e9b693c0984c",[1],0,0,false],["4e55d066c7c706113d3218ee17cbc5901d4a8d948c4ba8da75c2891b3975a58e",[1,2],0,0,false],["54c2be1211a97de4c96593f2b7402b613a4778352eb0c5ed1d1b05491e015160",[1],0,0,false],["07aee60507c4e50e24a27d75a0b1a458d200d4257cd3e51a16610ca882de6662",[1],0,0,false],["3ffd374f8699757fd5b241d8f6212d2b9962399a75ead6a572f03491b8664c3f",[1],0,0,false],["50265f6d952e0a47bad7f7e6b93064ae35fc780f2e6838767445b0b8e7d0b4ac",[1],0,0,false],["75ec7e15b4ed7b59278053805ca7785c8b541b57d571a859831b68f448f010dd",[1],0,0,false],["e046cd8b414f9d3345b7e90ca6593cad57ecf96550d2d3aa8a5de8ae5ddb37e8",[1,2],0,0,false],["3f059f68dc6c8fbd5b8c229e2270c073d2b1c0c2095ad58d4219dc3928cd70ea",[1],0,0,false],["6f2c3d71cc22c6c8300865fb380d64475002f10fb84e0aba4243e217e75b0ac4",[1],0,0,false],["88e0fb8a62e2e277b1219bf19c94b13c0dfc364661213dd157fa56b8a28d17f2",[1],0,0,false],["81127cbb29bffc9935d0113171087c79ab3e9fea3b1e9bcde7f08bf68c96e8d7",[1],0,0,false],["a5ab37fd0cca5cfe9432bf5b561093aa9a3401d747ee06f3cd6b127629c0519a",[1],0,0,false],["6f028555bc343199eeb1605cb4a5c06088e14ebcf4fa77060c709f08c6832889",[1],0,0,false],["b46845f856b6cb91c5286964da12cde0eae8cc3d4570564f0563d9271a9c78df",[1],0,0,false],["1e26d4a7a207db55adc1fab57497f40a89c872233048db4c06c7fa80ed77e646",[1],0,0,false],["7af0925a48735b61246298a1e6fe491929c2084774e879fc7313fc46795aa970",[1],0,0,false],["613aadc7df2a84be449c16ad843cf870b0e28ad353ece97f2bfde588f2429d36",[1],0,0,false],["643ed2fbd7a71693772e719fbbde07595d95d46713351a4037701f01c4f8c109",[1],0,0,false],["ce7923d5c2870bc9bae18ab67ccb86a431c7446056ba5b95ef2b3af0eebc8c46",[1,2],0,0,false],["0380f816aeb64f91b12366a15a6a4508ecfa76fcec2a0fb435b90ba70bf3382b",[1],0,0,false],["f0f168ab9eee50c641c3faece60d75005777a5496bf040af81993833ed3159eb",[1],0,0,false],["d624338b876d1983758f4012d44fbfae231ebcbf116feef01f430b75dc29eaa9",[1,2],0,0,false],["3df0235b7793853d4e61e48c0016c05d26708afa9d351a117fb0d51e5a30523e",[1],0,0,false],["96c557aeefbb219e7a347a3127916b9951a1bab76bfc8ee3187e1c78bc9221c2",[1],0,0,false],["0540a20a1815001f4fc76b9e4de0561d3aceb75aee69e7a5fb81d7f0b5243b8d",[],0,0,false],["a555d5e4c7bd3ef93c9546c7db5b7341c765bbbe022c5c0a1f9df6da39aa6f7e",[1],0,0,false],["4f3c26596dea7d10be91de9ff361a0b344ea63c21b69d6e3e414a303044c99e6",[1,2],0,0,false],["73bf5b69e810bd4edb360612465827255dd0f52349a74255826b43a64c57f998",[1,2,3,4,5],0,0,true],["bfc46ada3accdeced05ef060b9777c1a8b843f94bd31d13ce9f62db0557429a0",[1],0,0,true],["b6b8b3720d57647b80b9d9b72870841c774dcd5809d0e32f8ed1a750d8a9b5b5",[3,4,5,null,null],1571,0,true],["320ece59c18547096582a724a0803f15484ea322816d2b1b0409417d863f4623",[1],0,0,true],["e1f9efd96f9aaa742036858fdce0b69fcc1d66f9c274a2b43a19467ef85d0926",[1,2,3,4,5],0,0,true],["a4e8b0c41f746ee240fa28edd2fa2f1e03852b03c74b76d2269cef0c75bebf22",[1],0,0,true],["bf8347bf695fe5e5a5eef522779f84ccc0ed4ea47c40f7b4447de3cc7a423a43",[5,1,2],0,0,true],["e8e98d20364f265dba1b809a1b2e3aff9485e7a2b378841244dad01f008bc87d",[1],0,0,true],["7a5d91f69035eb7332af5969ee94929ed30d3596c21c89e9effb0f5055b76ba4",[1,2,3,4,5],0,0,true],["0e5184c20da724051bc3802f3824b849990dd59d30d15c1ef855a6c605fc76c8",[1],0,0,true],["27f6b9e1a9659726079e82fc4568b6f3bd92f8f39dba6c63dfd3c9b94359a4c1",[1,2,3,4,null],734,0,true],["fe916883b95ca09d5a757d3c38b1a82c9e849e92be3f8e164c100111ddd8dd09",[1],0,0,true],["811a6ff51e52e26eddaabd49d3f5bd9bb63417a4cef6d9948185e35c2aad1ddf",[3],0,0,true],["06e2885220b62f51f36448339dfe8fbd22bc95498953ec97c60b62105e282500",[1],0,0,true],["63463f2b24c21e61032c9647379a0a3a29ddc6cf703dca53f4d86b916b2f5a6a",[1,2,3,4,null],761,0,true],["23334ef8b0c4ec890bd5fa6d5d48dc3bfb890f984ac2b593b84647d879e9d725",[1],0,0,true],["744c6424bfbbabe1868c8966bf4bbe8d7c190150c5812c144338e68fcb29635f",[1,2,3,4,5],0,0,true],["dbdf67b36b44bfd342af9a0ff66a93c905726d5b0358d57303a8439b4af72d8e",[1],0,0,true],["f0d1a814cfab0411dab7ccecf4704a90b7cb55c8898592c5b624f891bd42136c",[2,3,1,5,null],837,0,true],["a899883b92d5bf7d4beca3b22528f1c1fb0b616e4aeb63280b6e484048aac8b6",[1],0,0,true],["8f8394b9657797a3d687196094db01e691bb2463ec19e1bdc7a93c8ffd4ed95e",[],0,0,true],["ab6752467bce1eeceb72579b2c641516ca6543fbb55c5589cc2083dd1350e234",[1],0,0,true],["f733bf76359d3fa8ab77c27c88a04047d1526fa716080e02dbfc2104e6c4c1c7",[1,2,3,5,null],993,0,true],["6c5815baa0e99cc9aa5ad47829b555898b4beec600e10236fd187bff7df8a0fb",[1],0,0,true],["f8fa8c1057eb41661d81614f395cef60a314bcdfbb19d873c25da1f0ca647431",[1,2,5,null,null],1570,0,true],["5b647ca9eed0da3a6bb2b32d485abe0b615d742fac41543d0545bfa4563bbfee",[1],0,0,true],["1327ff5c4f7ff9878e331a8782b4766d075a54e6d0fd21fa97269ae7148f0e74",[1,2,3,4,5],0,0,true],["7d5379d24cc19ff7b4392b3f59517e286b5278702537d4726f4a27dc2b0e5587",[2,3,4,5,null],879,0,true],["350628f2065fc471121244c34980589390a8ef55309c8af0105f48b41bdf8b4e",[1],0,0,true],["ff06954bfe6aa334709d945f2ba35412b30d24d3949b08b71f8965e8c9ef19f6",[2,3,4,5,null],804,0,true],["ac6814a91ba6516d91c968c6643ce931f5d737ece9397d31f7d4207b1cbaf5cd",[1],0,0,true],["49ea7f5c387eb2f4e95ec258d2ac34c69ab940c381f0099f6112aa543750d5ef",[1,2,3,4,5],0,0,true],["f77a4527c60fb6e26fb9314efc8f54ba25a7e8ffabb6fce940677a10713784e8",[1],0,0,true],["4ce3f5e3aa9b081345122c698d34badd89745027d37341b0a8b9e923dd0f1b49",[1,2,3,5],0,0,true],["e09d28f1b2836f17d8428e2fccb209c642567b2a21bae34d3691dbd1c0406c3c",[1],0,0,true],["f8e8440a6334911c9e6a8723c1f0193100988987e493f6817cfa5178aae21543",[1,3,4,5,null],837,0,true],["d9be716006eb4e32b36ed0945eee232bd1a2567df734103c6b321a5cf8ab7c97",[1],0,0,true],["f1344b392ce7f28b2c2350b1f86951c316779034edbf8bb7fb108770e30f4a89",[1,2,3,4,5],0,0,true],["f04865cd666b907aa7ba1aab9c31e5717afda4810f293b9675b9431fc217f5e8",[1,5,2,3,null],837,0,true],["5cc76231fc2cc2b1b402f653cfd02982bad30a0ee59a873e5fe6c3537fb370b5",[1],0,0,true],["3ea8d4752d3f9035fdfbe961627a077230208b569e82253233bc07f3e719250f",[1,2,3,4,5],0,0,true],["efc4cda3ca6fb22c4257075257064e8be145d1d10d0247425c459be2e740a22b",[1],0,0,true],["6e3c0cfcd14da5e8652d109e31c6d29e14069d626989d98c30ca45c2d1fca7ef",[1,2,3,4,5],0,0,true],["d8476326d0b8f83bc6e7b94bc01c0ac5ee8710cbd796265de47b5abc2f81f53d",[1],0,0,true],["5a535dc549d7a0b6c1f030cd6de8ad92074003f84074b9c788538f0487a48edc",[1,2,3,5,null],756,0,true],["354c3b5258e9235908be6ff5d5da6c4bdec9fa9ec437db91b47ff9142c965a6e",[1],0,0,true],["be7755e8f4e78dd38506d85c86344b4f6f3658cc23ac0a05c1f8d8d65dc60ea7",[],0,0,true],["3a95988c2add28ad8f9f6f28ec836287ff0b9a78ce08c0fef159044e7c2a7ee0",[],0,0,true],["90e16b89b70499f6c574739b4c36dda542d5311d7c8cbb2a854c71b0ff6107fc",[1,2,3,4,5],0,0,true],["fac7921b52c54180acb8b10698c1e3f7e171cda918cf97e13ef0b9f5985693b6",[1],0,0,true],["a59b32ff7cb006ea137d46e4840ac0206f810159b9540be6b2c284beef01add8",[1,2,3,4,null],746,0,true],["f9e74a65b6891126af6ef8a80e52dd1f35cf290a938a45ac7cfc6bdde420b7d7",[1],0,0,true],["50e6fb1b7627fca8f944bf747203cca75a615eaa60a60f657463e5b3d5369379",[1,2,3,null,null],1582,0,true],["84d27d7843888a44af87d45324d9ae1af45a5dc665776fedd75cb7e4c867597d",[1],0,0,true],["ac49e9c707ac0189e89b2c9fd787c776c6bea43be4ce169fdd592022559c90c6",[4,1,2,3,null],817,0,true],["2b3059aeba4c17f008c36a3e61f7c3d2b1a2f3896db898676770d70e0215d15e",[1,2,3,4,5],0,0,true],["031bc32719e2c03c7975488924bed8c1eeeab92e2fe5beb8afbd5dcf214ca1f7",[1],0,0,true],["d08fad1d1ec68ecac30b71eac4494ccb0a8147765b818902f662fc7b038ebacc",[1,3,2,null,null],1686,0,true],["5b73d9b5bb2dbba4604174ccc005ed7853ccf25424647aabdcee93ee7e764193",[1],0,0,true],["4bd3d8874757a93f3963d5de80a2c8382dccc53648002fd6538320a7f8253f36",[1,2,3,4,5],0,0,true],["919d1b72e37dda594cf433abe1c1c9d62ae658cc080e25bd8d29f3e60ef5aab8",[1],0,0,true],["9a49575d0400ce24fc55da55e446558f7860a581d0f62f4cc1dfb56df38ddac4",[1,2,3,4,5],0,0,true],["c09cfc95059516e3b3bc8eb3134529748daf62872535ea3b09c4520dd99b0e4d",[1],0,0,true],["32aee5f3bf719fd97a23e5f34f5b7c20c12b53915a963fef9e6bedfa4987b052",[1,2,3,4,null],763,0,true],["26c6e113532abb971de209bac5b975b3195e3f4428ab6d6dfa87ae888cb5ac76",[1,2,null,null,null],2355,0,true],["ed78c1f6a7a3dac22f8cddfa9c0cbb296c3845a6644e83926d0bbc0791e663c2",[1],0,0,true],["23ecc54dcfc6d984983f4730a8591cd3c6140e6e78cf738a52a4dabb21cd02b3",[1,2,3,4,null],819,0,true],["a8bc5fe949b604fbe4ba4bef61078dbe729c8619c646598ec276864f51f361d2",[1],0,0,true],["be69dd34e8ae6433374cb093199c4b04d5286fcd0d23663500054fdbe658798d",[1,2,4,5,3],0,0,true],["a123ca0ad52d17ad7fba13ec280d4af3815de4902b48df9ebcb4ec2bf274fa85",[1],0,0,true],["acde3767643ceff9517a9c9a50ad2e8859ab2e95e9fd6474396a34a7e736b85d",[2,3,1,4,null],722,0,true],["62754bcd1b7999c203756cd73e6c9eb1e0612683701aeb5673dd38c80b607769",[1],0,0,true],["6b955a48abfe428a6978974d1b55390e80d78da6aee51134cc05c14902dcdada",[1,2,3,4,5],0,0,true],["ec2dc38112af9112a83badda716c3454963f02a781545f272f0ec7a6c45d5991",[1],0,0,true],["26185929880cc29d10277e254f53d45358592607ba554523e13a48a6b1e7bb8f",[1,2,3,4,5],0,0,true],["677115e75b80198149bddbc28276c0c323bbdf670475fa5de582fc819b99beb2",[1],0,0,true],["55e5e26d98e8e77643cec5494dd112f03498d0db29ffd8ffbda88704007e9b44",[1,2,3,4,5],0,0,true],["84c24d16abef2548b22a361e67cfc29b88d84d539d3bffb267a82060c0ca5fae",[1],0,0,true],["ba73c779e4d20d4a99da8d917f299e4ad8fa86412125bc632def6bbaafdbc885",[1,2,3,4,5],0,0,true],["da0ec1c601e6332d1e09e0dcee98c94695cc8a6df7b04b99f9e1ff720ae4679f",[1],0,0,true],["2931a940059185ab40ad26094ce3ecadf836923376426730a2e6e119b3a0571d",[1,3,2,4,5],0,0,true],["81f1ecaf5b76b5bb393f3c841065fb8792f8238feb6963e10aea14ed97c0a4f1",[1],0,0,true],["65543f03a6ff7020f3dad36b714e8efd8416e3fdd1cda3d3d9410b619418f11f",[2,1,4,5,null],804,0,true],["9e7ef97df5343d6cdd350d22645d75caced5d58ce3025f29b015b09e9f191529",[1],0,0,true],["99ccec4dffad5ac1921d974e69caca8a2fa8ac5104da93f5d2016b6457010e22",[1,2,4,3,5],0,0,true],["88a9b2bdc046bbd3a8a1bac103309e0062731318a2e8394769bbc6e716c7dc09",[1],0,0,true],["ee6be3540330ce9759553b3f376f380521082037054fcdd4c5431dd1ea701c83",[2,3,4,5,1],0,0,true],["18ea3a8a03ef3d17a3894384063e96bdf1bbcd5d4c2cf5156244392e3bd5ae72",[1],0,0,true],["a10eceb8795769a43c23bb553a300eed3f1ca3692fa744936c98b045a558b8dc",[3,2,1],0,0,true],["6cc968a47c755fbca527978b7846eafad276c356b24d612dcada1afc3cbadd9d",[1],0,0,true],["e03c6686e0a68c5958c82f9a6f2ed2cc4e7483a37f7e551143979a7cf84aa23a",[1,2,3,4,5],0,0,true],["65b35775e66d88db8943fa2498a1475b3f1e5ad1c31c0bcd2a27fe82d0d63750",[1],0,0,true],["1101363bf63a53921c95a82b794270bd60094fe6c58897e009ca89f7717d1225",[null,1,2,3,4],868,868,true],["c1b38b4713a4c7ebbc0986a04943591f0fff006f3cb4e35a718a2c8ecc4634f5",[1],0,0,true],["043e535a70dcbab5c2f43029b42701bf83f3ed6b94044a8929bbe8c085764a62",[],0,0,true],["f0de5209dbf7e4be6c887b98c08a42529303913851570262525046c2a8897760",[1,2],0,0,true],["5ebb86924397f0e03da8006d282b3304eda39576d59f511153e767f5c40aad6e",[1,2,3,5,null],756,0,true],["45af7619330d33ea1f08926cc2e64ea612585a1d4b766615ae404d58aee8964f",[1,2,3,4,5],0,0,true],["1efe96ace71467349991023e6973e043e05faf55693a57720a506c2a76afc1de",[1,2,3,4,5],0,0,true],["b63e577e7d48e2497db9bec429a1c65ea43f8cd139cc123d90200a6a673d32c1",[1,3,4,2,5],0,0,true],["92b1784ca1e60e79c00cea0a9bd9fb217b768462fde366acfa77dd39d27fcc2f",[1],0,0,true],["d4c4522c293376dca88b9a6cac422143a4418ecb68ba14c70e2a58a8e00d1e00",[1,2,3,4],0,0,true],["79f978c4ca0f44e18b7a1672c52d5f30e5e417e5506dacbf62153fd207ed0310",[1,2,3,5,null],819,0,true],["ed0e2d533f1e5b79d9368b5e840947b8af599de60cc6f0036b99ac8310c1a01b",[1,2,3,4,5],0,0,true],["a0ef7cdc0b152e624fa7f487ad710de07043a06ef2cc272d9f5b45cb8d737e63",[1,2,3,4,5],0,0,true],["1d66c11f9207c309f06f9b23a039f951b47a24fe4259cb78bebf590abfe5ae45",[1,null,null,null,null],3431,0,true],["f6ff83cd9c673c4b3e2bf2e9512be0bb9c28d3ec15c456c2da7538e82188676e",[1,2,3,4,5],0,0,true],["732655c7a139fc41ff46192493019bfb39942f549e94abc7d185c31c028ab873",[1,2,3,4,5],0,0,true],["8f05dfe446f288ad8e6ac2be450ed67a7e4c41d517ae6654438228e75bc21f8f",[1,2,3,4,5],0,0,true],["92803f65857e4540d8abb78509167df7c2f2e46fb093fb80abcaa2cab9013a8a",[1,2,3,4,5],0,0,true],["200b7ca7b9e9c6e6fab37dd5fc16bb6ce6238c0bbb51625e783feea9182d1ab1",[1],0,0,true],["437198043d3c53c59f8e84d9c840550e006efd4f063d6d099ff040b64e3ae029",[1,2,4,5,null],817,0,true],["8a1e660a780bdd3dfce4543dc9b5637fc3be55818758222f7a0e36d7e14763e7",[1,2,4,5,null],837,0,true],["3339de76f7651e8bb12e789a8ed54781c8448edcb5bd7b8a2ac5fe7c9d633771",[1,2,3,4,5],0,0,true],["a5cdc72de3c0f96b0bdd1ce13b0dc9c3e491018a7a5fba093f8d068a10bcc7c3",[1,null],868,0,true],["6dc4e07876c974e573e599c2803272846c65725d037490a0d5b19e5309eba23b",[1,2,3,4,5],0,0,true],["be21bada4c68b0b931035841c70992240b19a5c3413d9169dbf8298bf1af8292",[1,2,3,4,5],0,0,true],["1dfb10122d669484edb7e135b97d580b8187e7275a012aeefcdf83f97aac4fb7",[1,2,3,5,null],734,0,true],["8da17ed34aa5df9af6a4009a6fb3e9fae84db3666a9eb3e3a9182d275750108b",[1,3,4,5,null],993,0,true],["fad04c7b5f2a0509da9e9971b869082aa65d7b6a5086347be41594db911cbf0c",[1,2,3,4,5],0,0,true],["397e56516e2cf9625e9b7891c93d815e1da33c85259e3ab4d98512344c74fecd",[1,2],0,0,true],["5a7f0014e41d79e47b2492e9b2d96620db5f676e88a696af84939816733f9dfa",[1,2],0,0,true],["2f5a7f38e64fb7d68f815511dc323e31a6faaaac4645b8b9a0e26d03718c0c89",[1,2],0,0,true],["48b1b88747f16516f90448e48b0f153c03788be03f903e4c1ee129c1d8af84c2",[1,2],0,0,true],["2c769b76585a41cd8412a68274d90d2b2cb5d4c6abf6b1d2069ac47ea8e5d4aa",[],0,0,true],["97d22df15d5552c6d1b02cdb5989f1590fb0eea5be91df319c4c317be54e3285",[],0,0,true],["cf42348d393594e4cc9748c7fb49cea138ae5328717441bdd7918e4875cfe48d",[1,2,3,4,5],0,0,true],["18888dcf74ceba7273e9f58d8dfc024a882cc1fb18d37c8204239f8552fa5368",[3,4,5,null,null],1571,0,true],["aea16ad9b826d3e49695ef9adcb53a7f418275a29b6198c228540118844a3e9c",[1,2,3,4,5],0,0,true],["20fda344dc2318d81deaeab62cc9edede3b6a2c519039be48d3f8d3937e7548f",[5,1,2],0,0,true],["8ebb24772e9e060416bdb3c77420704ab9873692e186d362e450930a0ddc1f14",[1,2,3,4,5],0,0,true],["7b0f6eb74704045eae68edc97ed85ee968bb64ac50191e02ccf88bb8001b69f7",[1,2,3,4,null],734,0,true],["e05a178ed85f310f00a0f0d850c9ee6e4fa5c6430bc5be01792fd70dbff1e8e5",[3],0,0,true],["39d01a05fd4ad62dea1bd24d04369ccbdccba23f653cc2e50cdf9daab0d4b417",[1,2,3,4,null],761,0,true],["5919e2503aebfd38673533be4780e2012824ebcbe386d08878cd7cf5483b768c",[1,2,3,4,5],0,0,true],["3293389bc8b2a94fa999cd4cd312cb040ba90c435ecfec51937439968113fe29",[2,3,1,5,null],837,0,true],["6ee12c32fed9b7e084b044626cbdb012c3820283925903b030bd4ad4e26875db",[],0,0,true],["d9123d41ef6056bd884fd392a597807a27a0f8e688e3f9b13bdfd6162b7151c4",[1,2,3,5,null],993,0,true],["f3e8a48ad38c750977e864a4b007618b453725700016fb096613f1f572e39e51",[1,2,5,null,null],1570,0,true],["e4d963c36aaadc7d69692599dab4c9be250e862e7cd54ec9519e281309963044",[1,2,3,4,5],0,0,true],["5d294b764b77928edff35227b71556bd4a163c226c2aafe7324684f545527307",[2,3,4,5,null],879,0,true],["5024d542f7859d9c2cce74269064a1be4f0995cd282adc78ff145253b1cd6c0a",[2,3,4,5,null],804,0,true],["749c45631796950efb98b174e415b8b8a730fa2459c2f3ae60c6d44b0fb9bdcb",[1,2,3,4,5],0,0,true],["ed7f7695f40b23be046abee2293d9fcace5bc266d4440b75f668ac0bb29d8f12",[1,2,3,5],0,0,true],["0178e5357a32a3a29aeabe755101e95b8ac358b6a3b70f279ea3862417d9fe8b",[1,3,4,5,null],837,0,true],["900ab5c1fc685b8190df529c20bd4d1f7fa4341a633cf14674c712760303875c",[1,2,3,4,5],0,0,true],["7dd8030f7868d96503f9e1267daee0e344c9b7cae4b4b81ac7eca4a342c6b169",[1,5,2,3,null],837,0,true],["ca55b9fca09e772cb3db07096e2a94e70eff88c48c3024a31ed92979a1fc7094",[1,2,3,4,5],0,0,true],["f5aaf63dcd31f62348f808c4713afe7f5780ac64e51e54fceadf69d29283f663",[1,2,3,4,5],0,0,true],["1fd626c0cd4e0be995fc79c8725b40a0bb23f1a94bb21148121d35714eb8642c",[1,2,3,5,null],756,0,true],["fbfa96e672bd735faf59e8c51f15824abf9fa4bb5f13171c8b31f9d96130872b",[],0,0,true],["c6343520ea6f759c282c77304cd992f5b04a309b4a0311529017ab22a4b7610e",[],0,0,true],["72cfb06ada0e7474f5a9cfd77d1f87ac0bc9e14e64d2ffe0ecb367c0a6e7ea6a",[1],0,0,false],["9c2900559c54b8a3267d2fbc7b8d162688c198c21dc80f1213613f6775984ec8",[1],0,0,false],["f33463ab053a62c1c3a0a355ca45f5f4d1c91348f2008f5f2372dfe2d593e6fc",[1],0,0,false],["f41b423dcc9ef09cfa68fc832285d4b7cfb36325e51179ed643e489e4c899e80",[1],0,0,false],["71255e657482e0c68f9e3902fee3a64d0689353f600db9de6b1ac15ca68ca08f",[1],0,0,false],["bd617dc88ec6e87ecf5e06e60200fdf59255c3c479c199d152769b0e95577f64",[],0,0,false],["2cec78152737ffef2b32af1e24e643fb7b6ecf060a527a171029693dccffd443",[1],0,0,false],["2056d6077cce97337b849ce9fe95064838d1e2997a9a7b3c856b38903a5eb27a",[1],0,0,false],["a550d63becfddb263305c8ca8a0727eb9cc7f281d2ed12b930aa08bb75f2549f",[1,2,3],0,0,false],["2964d2a0590f5fab38f03257bb29cfa52b87d2ae578cad55bd0c4d702284d218",[],0,0,false],["631fb9661bb09da37d4500750d64616e7036adbbc3fe9f2a09e772897bff59ce",[1,2],0,0,false],["658bc1a8799dc582812cc59366c82ec251e5be51e584b7428baf092899ef029e",[1,2],0,0,false],["5160f5c35adeebc4c471c4182b670ac26e456ea5fb6d4b6717680f6f53538b42",[1,2],0,0,false],["b7507f1d4c3174ef61502f4840d3fb1afd68d8e97de7a9429a87a05973be82a1",[1,2],0,0,false],["648daa992a0cb98845ae7a35649a12f89a6f5695e8388073e9fdd24d40f01cd4",[1,2],0,0,false],["1655818d6a56d2353a833896f7835a71cd4a961f9cc38408378916957ef60e22",[1,2],0,0,false],["feb4176bd4c3cc16b00798e0d7a0f3f80f70f146019e95fdd6793d99bfeaa33c",[1,2],0,0,false],["5eae4ece587a889b4fd2c1332ee26b94e2d9903f50d6e7bec019bfde30b61663",[1,2],0,0,false],["1c012898649fa9506f4ebdc4c875df0c6995f4937b1789e96a2d6b93e5e9bc2e",[1,2],0,0,false],["50cbd31ea381b6677bdb5dac287860029f52def9579dcfb721531ace240d8bee",[1],0,0,false],["f51767f7806fec3bd7cea6cb3b5440d0a3a80ac09403b3fb8a95d6dc2982931b",[1],0,0,false],["78e9c2675e742b71b4f27b6de24b8eecee57d75b9df36dbb9f93746726f2da34",[1],0,0,false],["ce120b56e10b540111440ff8b9335f60c951e0b82c22657c8dcfeffb264112c4",[1],0,0,false],["81fabd0bb9ab4c5f65e1235d6cc07a558400089c3787c08af3b4adb6b4d9a6cc",[1],0,0,false],["c5b84724f3003230484539529345c55d95247f0755066b32b5ea15852c8ef63a",[1],0,0,false],["7c683e36c7496272f0b767ab00c738bb22638b1050a2ac286dc87e748a2a8687",[1,2],0,0,false],["8f1cba8665ecdcc3feb4283a32f7edea1d8e5611e3cdb9e930c2a647bcee86c4",[1],0,0,false],["592e3c0e9349dfd96b5f2750b32ab8e3cf113a2a951a74025b86ac875ff34dbd",[1],0,0,false],["9ac8478bb35062cd754af727ec8aa1d16697902ca686dbe31bd1c06f04542f87",[1],0,0,false],["f1cf72a189cd5eabe57dfc9040caa5049b7862526e37b8553baab446d70a4030",[1,2],0,0,false],["0788e92d54dfde8cff144e56d21538fafb14c4d2e624a5abe05f46fb4f026da4",[1],0,0,false],["b4d140c6b0d970a26306868b8a1efd0b8c4a5a3b4962eea597f1cdd410fb0778",[1],0,0,false],["931dc393f0248c9d23c1585f1c1653327e4e0cb564f3229d11c7d378a9777ec6",[1],0,0,false],["631a0d0e90ea9390f56b7cf6ddddd231122ff301fef5854e4e582810477e70b8",[1],0,0,false],["c72095f0fd70d947f603717c1487faad9a94456e26c4886d4a5d39e9bad592f9",[1],0,0,false],["9d99407f66471d02fdeb4965e862bae33ac11fcebd1360e01562d59fc0fad403",[1],0,0,false],["1ad4c519449e60165b5231eb40d10bd7d3dc6f784277a317babfebf260b26949",[1],0,0,false],["7336cfa188c75461c86f58a99049963e525339575480f5aef20a33746ad45630",[1],0,0,false],["baa950eb63698fa4e0c068a2e499f19bdebd8e87e83a55618f9ecec93ec857f3",[1],0,0,false],["9167856c8505dd7919d4f8468d8e4280f747dd91d121b6786717818fb4d2f6e8",[1],0,0,false],["7abb875a1bbe4381010528029a6f253f32df21bb4f08c53a7da1c13a437908b6",[1],0,0,false],["c62fd1cfd61472cb32b0900b2153c49eea4cc0602bb2fcc5b475ca3248f488e0",[1],0,0,false],["2fd014ad6f923102362fb9b58a479c0bf8104c16bc1471cb24c5945b7cfa9f18",[1],0,0,false],["7513ce9a570486af2748bd7f8e36bd52e5a1c8bae5a8696961bb94a7ebd0b174",[1],0,0,false],["aab5afe166de630be69c3df943624ff2a02f44bff149e7058e6d1aaa6ccc2f45",[1],0,0,false],["0ae024d134a687f07d3663735de668e0e0d2b875e89482d436ea6f66a9dc2c6a",[1],0,0,false],["c04a5634fb23ecc9126dcbd9abd0c5df82652723715b0ffc49c2b31260b0ae3d",[1],0,0,false],["d8bafcef0fcab9518d5c7ce0f075f4845914c896e5c1cd918d454fba2406f98f",[1,2,3],0,0,false],["2b29ac9566ee63103b959b00e07bcf6b176abd1d6a4819fbbf7b8ef4d1e71512",[1,2,3],0,0,false],["c7224247a0b96ab287010462c88a594f74514c1c9dcc9099a736deb1580684e8",[1,2,3],0,0,false],["28fc5e40fa753cc2cebc4b8ba7f59f3b66b285181d77e276abfb21688a298a4b",[1,2],0,0,false],["75c5b7fcc35a25faf75ac1affd6c34062eb678d7a2621434d283598e8f665ba6",[1],0,0,false],["87288590905ee0e4152693f2174ae70df6558e01bb44d5dfe502b7754c88280c",[1],0,0,false],["f238446e0805df5a15a7967cce743b5d60952cf0b3b1cec4cb9af57be755f3c5",[1],0,0,false],["640a8e64aaace5275ee0194963535a5531bcd8f87cfdc52ed2d0bc25064463f8",[1],0,0,false],["fad33a63da6a8d1befd39a5de4566016978543fbbfdd8be93eb72dd90eb1ffd0",[1,2],0,0,false],["630bc482537d89f56ae8a2d956261385bc6efb635bd46b6639898148bf0410a2",[1,2],0,0,false],["cbce557e1c9784f724ff49df34ca1e64ea17c727f8a41aaa00d85a30185db7c3",[1],0,0,false],["25bb9f3aece1cd4d38b621fb18bcbde1e671249d95e83604bb4136ac5fa73b41",[1],0,0,false],["1d1ca54f484e6889394611c43488f01786731d5f429059145afdc5cc452af85c",[1],0,0,false],["6b91553c1f292a9c6b8b341353a1ddbc0c27bb9b0d510742b09071b3a2dc835b",[1],0,0,false],["0b48b6d753258524362a911c34264f08abaf5ba5f7afb7451b8795025cba4c72",[1],0,0,false],["3b7da7fa0c3ed4bdab760bdaab0f9a7e06eebe4030a7b0645f3ecbe5b5003675",[1],0,0,false],["5e99192bceeaaab4cd513e6b34f2a6eb3a2ca8309f788ed31344801a1a786dd3",[1,2],0,0,false],["f2dcea4a3798f685231b8c9c9130c97f00898b000a152bf560b63eaba1b41c42",[1,2,3],0,0,false],["f7712b05e26f5173a479b40be1f2f597626b673972439ac5e4e0ebcadfabae38",[1],0,0,false],["44ddffd51b0f8cd42c2cf34f629674a537248b52010195e979fc21a793f2b762",[1],0,0,false],["79deba6f3af5b458b9ae779c2a9c99e7f29fc313ef46658948d85f591b069e8e",[1,2],0,0,false],["b09a5b2bf71bbf5731fc975a1bf41a7eb9cb0acbc2b1729a6f6e34a9a2003b55",[],0,0,false],["5bfc9eab394e00794088e0a2fec4ae5e8b0c28ae68a20b873f98a2b8707eb1cd",[1],0,0,false],["782ee6fcedf13919303cbf15e7b7d3c6ff15b1e0430b68f9e62964ab375d8344",[1],0,0,false],["6cf81a965e27d5ae7ecb13f2f825b1424714df7aae17f42b1158b5b575b80f22",[1],0,0,false],["a9a6e327f74582afe80619cccb2c6cf377a5d26683d3928518a7a7bbfe927f08",[1,2,3,4],0,0,false],["f30c427b3d399f1615f2b8ff23ea24ab5921537aae5f11739739f70887732549",[1],0,0,false],["6131934b0dd5cec9486ce462f6a7d00e2d41012d0c0f91a76a0b3175afc0df28",[1],0,0,false],["bd6b5b87e612d903c3364b4ba1181d51468fe1dc38d7042ed027807f478407c6",[1],0,0,false],["03766bdbf8e99dcd13de8124f1f72627c91f13e4b35c4cbb645fafce58656143",[1],0,0,false],["e5303ea58050e0b4995fea7becf1a80b0e725bf4e186c3c24bea791f622a5ae5",[1],0,0,false],["019e0c3e61cef45c8c3c5f535cb1578dd1a9b8bc7fd98c05d958143c6941ec95",[1],0,0,false],["3a6b0220b9d9595e1ebc7b991e3f8d82e41fddcd9a9995873c51d966514ab0bb",[1],0,0,false],["3b30f96a89b739a3533e35678c2c8ba16a6b181adf59e57acadcdce65a977529",[1],0,0,false],["0660755a85c282fcbc4e0d2e55732111d199d098cb9945eea3230c4165b87af8",[1],0,0,false],["5ecaba5fb91b87e728ad8c0ba8f92965752d017826614dacad8b1f672511ce75",[1],0,0,false],["dad34a08c3e24dd8b24269f17dd5309893547ed0257f6ac1a7c39322b670d2b1",[1],0,0,false],["c63b91e594a4bcbba9ae4ed3b44fb50453afa8f605f569fbb9d02dec782f5903",[1],0,0,false],["cd145542b931c8eaba985701d429428870f7a8caf7aa9ed0a7b0d8bf05d640e1",[1],0,0,false],["5b5e5004bc17437ff1a83f0a0bd1c2852e1074242060a9bd2c87029dff7f83ca",[1],0,0,false],["44225f5ef4eef1da53704c1c50ee06bd7c4d02d13bd0e1d12090aac0fd954bd3",[1],0,0,false],["14de8cd26a14421f7ce5e82131d3171ae2607bbf7d457bb287ca30a3352d176d",[1],0,0,false],["0afbeeb1e5951d9d868cef9df83e7015b6e4c9dcbe906777b3859f3be5a02a00",[1],0,0,false],["496fec11dd1ad07c51738930ffcfff5c8853ff0cb26128ebe80856a9ec99f2d1",[1],0,0,false],["1372d133d0e13186ac165cafab12413bf2d5a1eb8b2fb82637ec70a648f75307",[1],0,0,false],["1997e02bcb506a2d068f459d526d97e5b79eefa5962972ab1259e275a2b83f18",[1],0,0,false]]</script>
 <script id="saved" type="application/json">[{"input":43,"reviewedSha256":"27f6b9e1a9659726079e82fc4568b6f3bd92f8f39dba6c63dfd3c9b94359a4c1","outcome":"lost","before":{"usable":true,"at":[1,2,3,4,5],"reason":null},"after":{"usable":false,"at":[1,2,3,4,null],"reason":"missing-object"},"probe":{"status":"recovered","gets":1,"bytes":734}},{"input":39,"reviewedSha256":"bf8347bf695fe5e5a5eef522779f84ccc0ed4ea47c40f7b4447de3cc7a423a43","outcome":"kept","before":{"usable":true,"at":[1,2,3],"reason":null},"after":{"usable":true,"at":[5,1,2],"reason":null},"firstProbe":{"status":"reordered","gets":0,"bytes":0}},{"input":138,"reviewedSha256":"1d66c11f9207c309f06f9b23a039f951b47a24fe4259cb78bebf590abfe5ae45","outcome":"lost","before":{"usable":true,"at":[1,2,3,4,5],"reason":null},"after":{"usable":false,"at":[1,null,null,null,null],"reason":"missing-object"},"probe":{"status":"recovered","gets":4,"bytes":3431}},{"input":35,"reviewedSha256":"b6b8b3720d57647b80b9d9b72870841c774dcd5809d0e32f8ed1a750d8a9b5b5","outcome":"lost","before":{"usable":true,"at":[1,2,3,4,5],"reason":null},"after":{"usable":false,"at":[3,4,5,null,null],"reason":"missing-object"},"probe":{"status":"recovered","gets":2,"bytes":1571},"firstProbe":{"status":"reordered","gets":0,"bytes":0}}]</script>
 <script>
 'use strict';
@@ -146,9 +175,93 @@ const accepts = (at) => first ? at[0] === 1 : !!at.length && !at.includes(null);
 const press = (btn, yes) => btn.setAttribute('aria-pressed', String(yes));
 const row = () => report.rows[current];
 
+// The public replay starts each nonempty reference at ranks 1..N. Every gap
+// in this fixed set is a missing object. Imported reports retain their own reasons.
+const corpus = {
+  excerptBytes: 1600, require: 'all-ranges',
+  rows: JSON.parse($('archive').textContent).map(([hash, at, bytes, firstBytes, largest], i) => {
+    const gaps = at.filter((n) => n === null).length;
+    return {
+      input: i + 1, reviewedSha256: hash, largest,
+      before: { at: at.map((_, k) => k + 1) },
+      after: { at, reason: gaps ? 'missing-object' : null },
+      probe: gaps ? { status: 'recovered', gets: gaps, bytes } : undefined,
+      firstProbe: !at.length || at[0] === 1 ? undefined : firstBytes
+        ? { status: 'recovered', gets: 1, bytes: firstBytes }
+        : { status: 'reordered', gets: 0, bytes: 0 },
+    };
+  }),
+};
+let filter = 'every', visible = [], priorList = null;
+const options = ['every', 'lost', 'existing', 'empty', 'different'];
+function categories(entry) {
+  const { at } = entry.after;
+  const kinds = ['every'];
+  if (!at.length) kinds.push('empty');
+  else {
+    if (!accepts(at)) kinds.push(accepts(entry.before.at) ? 'lost' : 'existing');
+    const allPresent = !at.includes(null);
+    if (report.require === 'all-ranges' && (at[0] === 1) !== allPresent) kinds.push('different');
+  }
+  return kinds;
+}
+
+function filters() {
+  const publicRows = report === corpus;
+  $('omit').hidden = !publicRows;
+  $('filters').setAttribute('aria-label', say('Filter this batch', '筛选本批结果'));
+  const group = { every: [], lost: [], existing: [], empty: [], different: [] };
+  report.rows.forEach((entry, i) => {
+    if (publicRows && $('exclude').checked && entry.largest) return;
+    for (const key of categories(entry)) group[key].push(i);
+  });
+  const labels = {
+    every: say('All', '全部'), lost: say('New gaps', '新增缺口'),
+    existing: say('Gaps on both', '两版都缺'), empty: say('Empty', '空回执'),
+    different: say('Rules disagree', '两种要求结论相反'),
+  };
+  if (!group[filter].length) filter = 'every';
+  for (const key of options) {
+    const btn = $(key);
+    btn.hidden = key === 'different' && report.require !== 'all-ranges';
+    const n = group[key].length;
+    const label = labels[key] + ' · ' + n;
+    if (btn.textContent !== label) btn.textContent = label;
+    btn.disabled = !n;
+    press(btn, key === filter);
+  }
+  const total = group.every.length - group.empty.length;
+  const pass = total - group.lost.length - group.existing.length;
+  const tally = pass + ' / ' + total;
+  put('summary', total
+    ? say(tally + ' nonempty references pass on 0.2.5', '新版通过 ' + tally + ' 份非空回执')
+    : say('No nonempty references to check', '没有非空回执可检查'));
+  put('filterNote', filter === 'different'
+    ? say('The two requirements give opposite decisions on 0.2.5. Switch requirements to see both.', '两种要求在新版上的结论相反。切换要求查看同一例。')
+    : say('A new gap passed on 0.2.2 and fails on 0.2.5 under the selected requirement. Empty references count separately.', '新增缺口指所选要求在旧版通过、新版未通过。空回执另计。'));
+  visible = group[filter];
+  if (!visible.includes(current)) current = visible[0];
+  const list = visible.join(',');
+  if (priorList !== list) {
+    const items = visible.map((i) => {
+      const e = report.rows[i];
+      return new Option('#' + e.input + ' · ' + e.reviewedSha256.slice(0, 6), String(i));
+    });
+    $('pick').replaceChildren(...items);
+    priorList = list;
+  }
+  const index = visible.indexOf(current);
+  $('pick').selectedIndex = index;
+  $('previous').disabled = index === 0;
+  $('next').disabled = index === visible.length - 1;
+}
+
 function labels() {
   document.documentElement.lang = say('en', 'zh-CN');
   document.title = say('Turn the Sheet · Reader upgrade', '翻面核点 · 升级复查');
+  put('browse', say('Explore all 277', '查看全部 277 例'));
+  put('omitText', say('Exclude TrialAtlas', '排除 TrialAtlas'));
+  put('jump', say('Go to decision ↓', '跳到判定 ↓'));
   put('topic', say('Reader upgrade', '升级复查'));
   put('lang', say('中文', 'English'));
   $('lang').lang = say('zh-CN', 'en');
@@ -167,7 +280,7 @@ function labels() {
   put('previous', say('Back', '上一份'));
   put('next', say('Next', '下一份'));
   put('helpTitle', say('How to check your own pack', '怎么检查自己的知识包'));
-  put('helpText', say('Run at the repository root with Node.js 22.13+ and npm. Use a shell that writes UTF-8. Substitute your trusted V5 and reviewed caller-redacted query exports. Open the resulting JSON here.', '用 Node.js 22.13 以上和 npm 在仓库根目录运行，使用输出 UTF-8 的终端。把文件名换成可信的 V5 镜像和已审定、隐藏调用者的检索回执。在这里打开输出的 JSON。'));
+  put('helpText', say('Run at the repository root with Node.js 22.13+ and npm. Save UTF-8 or use Windows PowerShell redirection (UTF-16 LE with BOM). Substitute your trusted V5 and reviewed caller-redacted query exports. Open the resulting JSON here.', '用 Node.js 22.13 以上和 npm 在仓库根目录运行，支持 UTF-8 和 Windows PowerShell 重定向生成的带字节序标记的 UTF-16 LE。把文件名换成可信的 V5 镜像和已审定、隐藏调用者的检索回执。在这里打开输出的 JSON。'));
   put('exit', say('This example exits 1 because input 2 loses its required card. The optional read recovers the bytes. The original search still fails. See UPGRADE.md for options.', '示例的第二份查询缺少原卡片，命令会返回 1。另行补读可以找回原文，初次搜索仍未达标。参数见 UPGRADE.md。'));
   put('warning', say('Open only the JSON from upgrade.mjs. It contains hashes and positions. Keep your original receipts private. This viewer checks report structure only. Run the CLI to verify the underlying searches.', '只打开 upgrade.mjs 导出的结果，其中包含摘要和位置。原回执留在本地。页面仅检查报告格式，复验检索需要运行命令。'));
   put('foot', say('Offline viewer · Knolo Tools 0.2.2 and 0.2.5 · No network or persistent storage', '离线查看 · Knolo Tools 0.2.2 与 0.2.5 · 不联网，不持久保存'));
@@ -207,6 +320,12 @@ function describe(before, after, entry) {
       ? say('The reader found the object but its excerpt stopped too soon.', '找到了原对象，但摘录提前结束了。')
       : say('At least one required object did not appear. Even a verified search can leave a host without the text it needs.', '至少有一个原对象没有返回。检索能通过验证，宿主仍可能缺少需要的正文。');
   }
+  if (!first && gaps > 1) {
+    const n = at.indexOf(null) + 1;
+    detail = reason === 'short-range'
+      ? say('The first gap is passage ' + n + '. Its excerpt ended early. Other gaps may have different causes.', '首个缺口在第 ' + n + ' 段，摘录被截短。其他段落缺失的原因可能不同。')
+      : say('The first gap is passage ' + n + '. Its object was absent. Other gaps may have different causes.', '首个缺口在第 ' + n + ' 段，原对象没有返回。其他段落缺失的原因可能不同。');
+  }
   const status = !count ? say('HOLD', '暂停') : after
     ? (before ? say('PASS · BOTH', '两版都通过') : say('PASS · NEW READER', '新版通过'))
     : (before ? say('HOLD · NEW GAP', '新版出现缺口') : say('HOLD · BOTH', '两版都暂停'));
@@ -214,7 +333,7 @@ function describe(before, after, entry) {
   $('verdict').className = after ? 'ok' : '';
   put('headline', title);
   put('explain', detail);
-  const probe = first && report === sample ? entry.firstProbe : !first || report.require === 'first-at-first' ? entry.probe : undefined;
+  const probe = first && (report === sample || report === corpus) ? entry.firstProbe : !first || report.require === 'first-at-first' ? entry.probe : undefined;
   const message = !count ? say('No read requested.', '没有发起补读。')
     : after ? say('Search alone meets this requirement.', '仅凭这次检索就能满足要求。')
     : !probe ? say('No separate probe for this view. Run the command with the same requirement and --probe.', '当前要求没有对应的补读记录。用同样的要求和 --probe 参数运行命令。')
@@ -232,17 +351,20 @@ function render() {
   $('reset').hidden = demo;
   put('intro', demo
     ? say('Same image, same question. Change what the host needs and watch the verdict change. Try cases 43 and 39.', '镜像和问题不变。切换宿主要求，看看结论怎么变。先试第 43 和第 39 例。')
+    : report === corpus
+    ? say('Saved results from 21 public projects. Each search used its original question and hit limit. Exclude the largest project to check how widely the gaps occur.', '来自 21 个公开项目的保存结果。沿用原查询和条数上限。排除样本最多的项目，看缺口分布有多广。')
     : say('Local report from upgrade.mjs. Results reflect the search alone. Separate reads cannot change that verdict.', '本地 upgrade.mjs 报告。这里按检索本身判定，单独补读不改变结果。'));
   if (!report) {
-    put('notice', say('Could not read this report. Choose an unedited UTF-8 JSON report from upgrade.mjs, up to 8 MiB.', '无法读取。请选择 upgrade.mjs 生成的原始 UTF-8 JSON 报告，最大 8 MiB。'));
+    put('intro', say('No report loaded.', '没有载入报告。'));
+    put('update', '');
+    put('notice', say('Could not read this report. Choose an unedited JSON report from upgrade.mjs, up to 8 MiB.', '无法读取。请选择 upgrade.mjs 生成的原始 JSON 报告，最大 8 MiB。'));
     return;
   }
   $('samples').hidden = !demo;
   $('pager').hidden = demo;
   $('all').disabled = report.require === 'first-at-first';
-  $('previous').disabled = current === 0;
-  $('next').disabled = current + 1 === report.rows.length;
-  $('pick').selectedIndex = current;
+  $('scope').hidden = demo;
+  if (!demo) filters();
   press($('first'), first);
   press($('all'), !first);
   const entry = row();
@@ -274,11 +396,18 @@ function render() {
   }
   put('record', say('Reference SHA-256 · ', '参考回执 SHA-256 · ') + entry.reviewedSha256.slice(0, 16) + '…');
   describe(accepts(entry.before.at), accepts(entry.after.at), entry);
-  const failed = report.rows.filter((r) => !accepts(r.after.at)).length;
-  const prefix = failed + ' / ' + report.rows.length;
+  const scope = demo ? [] : visible.map((i) => report.rows[i]);
+  const failed = scope.filter((r) => !accepts(r.after.at)).length;
+  const prefix = failed + ' / ' + scope.length;
+  const hint = (first ? $('first') : $('all')).textContent + '. ' +
+    (demo ? '' : $('summary').textContent + '. ' + $(filter).textContent + '. ') +
+    '#' + entry.input + '. ' + $('verdict').textContent + '. ' + $('headline').textContent;
+  if ($('update').textContent !== hint) put('update', hint);
   put('lesson', demo
     ? say('Across 264 nonempty cases, 28 kept the first passage at rank 1 but lost a later passage. Six kept every passage but changed the first. All 34 came from the project used in these four examples. See UPGRADE.md for limits.', '264 例非空参考中，28 例首条未变却缺了后文，另有 6 例内容齐全但首条换了。这 34 例与展示的四个样例都来自同一个项目。详见 UPGRADE.md。')
-    : say(prefix + ' inputs held on 0.2.5 in this view. The command held ' + report.failed + ' under its original setting.', '按当前要求，新版有 ' + prefix + ' 份未通过。命令最初的设置下有 ' + report.failed + ' 份未通过。'));
+    : report === corpus
+    ? say(prefix + ' selected entries held, counting empty references. All new gaps in this sample came from TrialAtlas. The publisher uses 0.2.2.', '所选记录中有 ' + prefix + ' 份暂停，含空回执。本次新增缺口都来自 TrialAtlas。该项目使用 0.2.2。')
+    : say(prefix + ' selected entries held, counting empty references. The original command held ' + report.failed + ' of ' + report.checked + ' across the full file.', '所选记录中有 ' + prefix + ' 份暂停，含空回执。原命令对全文件的 ' + report.checked + ' 份输入暂停了 ' + report.failed + ' 份。'));
 }
 
 function requireValue(test) { if (!test) throw Error(); }
@@ -317,11 +446,12 @@ function validate(data) {
     if (entry.probe) {
       const p = entry.probe;
       requireValue(!entry.after.usable && entry.after.at.length > 0 && number(p.gets, 0, 32));
+      if (entry.after.reason === 'moved') requireValue(p.gets === 0);
       if (p.status === 'held') keys(p, ['status','gets']);
       else {
         keys(p, ['status','gets','bytes']);
         requireValue(p.status === 'reordered' ? entry.after.reason === 'moved' && !p.gets && p.bytes === 0
-          : p.status === 'recovered' && p.gets > 0 && number(p.bytes, 1, 262144));
+          : p.status === 'recovered' && p.gets > 0 && number(p.bytes, p.gets, 262144));
       }
     }
   }
@@ -331,11 +461,36 @@ function validate(data) {
 
 let serial = 0;
 $('lang').onclick = () => { zh = !zh; render(); };
-$('first').onclick = () => { first = true; render(); };
-$('all').onclick = () => { first = false; render(); };
-$('previous').onclick = () => { current--; render(); };
-$('next').onclick = () => { current++; render(); };
-$('pick').onchange = () => { current = $('pick').selectedIndex; render(); };
+function switchRule(top) {
+  first = top;
+  // Preserve the selected input even when the other test removes it from a filter.
+  if (!categories(row()).includes(filter)) filter = 'every';
+  render();
+}
+$('first').onclick = () => switchRule(true);
+$('all').onclick = () => switchRule(false);
+function move(step) {
+  const btn = step < 0 ? $('previous') : $('next');
+  const refocus = document.activeElement === btn;
+  current = visible[visible.indexOf(current) + step];
+  render();
+  if (refocus && btn.disabled) $('pick').focus();
+}
+$('previous').onclick = () => move(-1);
+$('next').onclick = () => move(1);
+$('pick').onchange = () => { current = Number($('pick').value); render(); };
+for (const key of options) $(key).onclick = () => { filter = key; render(); };
+$('exclude').onchange = render;
+$('browse').onclick = () => {
+  serial++;
+  current = row().input - 1;
+  report = corpus;
+  filter = 'every';
+  priorList = null;
+  $('exclude').checked = false;
+  render();
+  $('every').focus();
+};
 for (const btn of document.querySelectorAll('[data-case]')) btn.onclick = () => {
   current = samples.findIndex((e) => e.input === Number(btn.dataset.case));
   render();
@@ -344,6 +499,9 @@ $('reset').onclick = () => {
   serial++;
   report = sample;
   current = 0;
+  filter = 'every';
+  priorList = null;
+  put('update', '');
   first = false;
   $('pick').replaceChildren();
   render();
@@ -357,13 +515,16 @@ $('file').onchange = async () => {
   const id = ++serial;
   try {
     requireValue(file.size > 0 && file.size <= 8 * 1024 * 1024);
-    const text = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer());
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    // Windows PowerShell 5.1 writes UTF-16 LE with a BOM for > redirection.
+    const encoding = bytes[0] === 0xff && bytes[1] === 0xfe ? 'utf-16le' : 'utf-8';
+    const text = new TextDecoder(encoding, { fatal: true }).decode(bytes);
     if (serial !== id) return;
     report = validate(JSON.parse(text));
     first = report.require === 'first-at-first';
     current = Math.max(0, report.rows.findIndex((r) => !r.after.usable));
-    $('pick').replaceChildren();
-    for (const e of report.rows) $('pick').add(new Option('#' + e.input + ' · ' + e.reviewedSha256.slice(0, 6)));
+    filter = 'every';
+    priorList = null;
   } catch {
     if (serial !== id) return;
     report = null;

@@ -512,6 +512,33 @@ async function upgradeViewer(browser) {
     }
     await p.click('#lang');
   }
+  // The exploratory view starts at the same case, even under a narrower filter.
+  await p.click('[data-case="43"]');
+  await p.click('#all');
+  await p.click('#browse');
+  const count = async (n) => assert.equal(await p.locator('#pick option').count(), n);
+  const current = async (n) => assert.match(await p.locator('#pick option:checked').innerText(), new RegExp('^#' + n + ' '));
+  await count(277);
+  await current(43);
+  await p.click('#lost');
+  await count(40);
+  await p.click('#first');
+  await current(43);
+  await count(277);
+  await p.click('#different');
+  await count(34);
+  await p.click('#all');
+  await count(34);
+  await current(43);
+  await p.click('#exclude');
+  await count(125);
+  assert.ok(await p.isDisabled('#lost'));
+  assert.equal(await p.isDisabled('#different'), true);
+  assert.match(await p.innerText('#summary'), /121 \/ 121/);
+  await p.focus('#jump');
+  await p.keyboard.press('Enter');
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'headline');
+  await p.click('#reset');
   const examples = JSON.parse(await p.textContent('#saved'));
   const rows = examples.map(({ firstProbe, ...r }, i) => ({ ...r, input: i + 1 }));
   const report = { before: '0.2.2', after: '0.2.5', excerptBytes: 1600, require: 'all-ranges', checked: 4, failed: 3, rows };
@@ -522,6 +549,19 @@ async function upgradeViewer(browser) {
   await p.waitForSelector('#pager:not([hidden])');
   assert.equal(await p.locator('#pick option').count(), 4);
   assert.match(await p.innerText('#probeText'), /734/);
+  await p.click('#lost');
+  await count(3);
+  await p.click('#different');
+  await count(3);
+  await p.click('#next');
+  await current(2);
+  await p.setInputFiles('#file', {
+    name: 'local.json', mimeType: 'application/json',
+    buffer: Buffer.from('\ufeff' + JSON.stringify(report), 'utf16le'),
+  });
+  await p.waitForSelector('#every[aria-pressed=true]');
+  await count(4);
+  await current(1);
   await open({ ...report, failed: 0 });
   await p.waitForSelector('#notice:not([hidden])');
   assert.ok(await p.isHidden('#work'));

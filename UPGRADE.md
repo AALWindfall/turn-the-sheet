@@ -2,7 +2,7 @@
 
 One host extracts a reviewed byte range from the first hit. Another needs every passage it reviewed, but can put them back in order. **They can disagree in both directions.**
 
-Download [Reader-check.html](Reader-check.html) with **Download raw file** and open it offline. On **#43**, switch from **All passages** to **First hit only**. Select **#39** and switch back. The [public replay](DELIVERY.md#replay-public-queries) checks the stored positions and byte counts against new runs.
+Download [Reader-check.html](Reader-check.html) with **Download raw file** and open it offline. On **#43**, switch from **All passages** to **First hit only**. Select **#39** and switch back. To hear the result on demand, press Tab after **All passages** (twice after **First hit only**), then Enter on **Go to decision**. This focuses the decision heading with its explanation. A screen reader may only announce the pressed button on a mode change. The [public replay](DELIVERY.md#replay-public-queries) checks stored positions and byte counts against new runs.
 
 | Same queries on Tools 0.2.2 and 0.2.5 | Old first passage still first | All old passages available |
 | --- | --- | --- |
@@ -10,6 +10,10 @@ Download [Reader-check.html](Reader-check.html) with **Download raw file** and o
 | Case 43 · original entries now at **1, 2, 3, 4, missing** | Yes | No |
 
 <img src="upgrade.png" width="720" alt="Case 43. The first four ranks are unchanged. The fifth passage is missing. One authorized read restored its 734 bytes.">
+
+**Explore all 277** opens the saved results from 21 projects, including 13 empty references. Choose **New gaps** to see searches that passed on 0.2.2 but fail on 0.2.5. Switch from **All passages** to **First hit only** on #43. The input stays selected, so a filter that no longer includes it clears. Select **Rules disagree** to keep just the 34 cases where these requirements lead to opposite decisions on 0.2.5.
+
+Check **Exclude TrialAtlas** to remove the largest project. Both readers then cover all 121 nonempty references from the other 20 projects. The four remaining empty references have no required passages. The page stores hashes, positions, an indicator for the largest project and byte counts. No original query or passage text is needed. The data comes from 24 separate image batches.
 
 ## Run on this guide
 
@@ -40,6 +44,8 @@ node upgrade.mjs [--first] [--probe] [--cap BYTES] IMAGE REVIEWED...
 
 Use a trusted image and one or more reviewed, caller-redacted Knolo query exports for that exact image. You may also pass a directory containing the exports. Directories contribute all immediate `.json` files in JavaScript string sort order. The command never searches subdirectories. Prefer a dedicated directory with only the exports you want to test.
 
+Keep each export as its own original file. A combined evidence report is not a query export. Reformatting a bundle can leave a valid receipt with a different citation digest. Check the published `bundleSha256` against the exact file before relying on a pre-existing citation.
+
 - **Default** requires every recorded interval on its original object, in any order. A longer excerpt is acceptable.
 - **`--first`** requires only the original first interval and requires it at position one. A move can break that contract even when no bytes were lost. Both modes accept longer excerpts. Slice the reviewed interval before parsing structured text.
 - **`--cap`** sets a common per-excerpt limit of 1 to 65,536 bytes, default 1,600. Each original query and hit limit is reused verbatim. The original excerpt cap cannot be inferred from a receipt.
@@ -53,7 +59,9 @@ Use a trusted image and one or more reviewed, caller-redacted Knolo query export
 
 The JSON identifies inputs by one-based index and SHA-256 of their original bytes. `before.at` and `after.at` give the position of each required interval, or `null` if missing. `kept` and `lost` distinguish retention from a new gap. `gained` means only the proposed version met the requirement. `gap-on-both` identifies an existing problem. `empty-reference` has no usable requirement. In CI retain this exit code. Use separate runs when different consumers need different checks.
 
-To inspect the batch locally, append `> report.json` in a shell that writes UTF-8. Choose **Open local report** in the viewer. A default report stores every position, so you can also inspect the first hit. A `--first` report only contains that position. An alternate view cannot infer the result of an unmeasured read probe. The file stays in memory. The viewer checks report structure. Only the command verifies the actual searches.
+To inspect the batch locally, append `> report.json` and choose **Open local report**. The viewer reads UTF-8 and the BOM-marked UTF-16 LE produced by Windows PowerShell 5.1 redirection. Use **New gaps** to review a proposed change, **Gaps on both** to find existing problems, and **Empty** to find inputs with no reference passages. The pager keeps the original input numbers.
+
+A default report stores every position, so you can also inspect the first hit. A `--first` report only contains that position, so the full check and **Rules disagree** are unavailable. An alternate view cannot infer the result of an unmeasured read probe. The file stays in memory. The viewer checks report structure. Only the command verifies the actual searches.
 
 The [local services](live-readers.mjs) run the two installed Tools versions with Core 6.2.4. They mount one local copy per job using the reviewed policy, principal and pin, with a local test agent. CLI 6.2.11 verifies and cites the originals and fresh exports. The check compares returned excerpts to the actual image bytes. It never runs the publisher's project or prints queries, file names or passage text. Keep exports private. Caller redaction leaves the query visible.
 

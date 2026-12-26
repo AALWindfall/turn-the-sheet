@@ -71,8 +71,15 @@ async function run(dir, src, [tools, Service, cap]) {
     assert.equal(measured[key], report[key]);
   assert.deepEqual(report.search.at, at);
   assert.deepEqual(report.ranges, ranges);
-  // A separate counterfactual. Never use this extra search for delivery.
   if (Service === After && cap === 1600 && !measured.direct) {
+    // Each gap in this sample was an absent object, read once for its entire reviewed interval.
+    const missing = old.returned.flatMap((e, i) => {
+      if (at[i] !== null) return [];
+      assert.ok(!now.returned.some((r) => r.objectId === e.objectId));
+      return [{ entry: i + 1, start: 0, end: e.end }];
+    });
+    assert.deepEqual(ranges, missing);
+    // A separate counterfactual. Never use this extra search for delivery.
     const { now: wide } = await search(mkdtempSync(join(dir, 'wide-')), src, Service, cap, 1000);
     assert.deepEqual(wide.returned.slice(0, limit), now.returned);
     const positions = old.returned.map((e) => wide.returned.findIndex((r) =>
@@ -95,6 +102,12 @@ async function replay(number, record) {
     assert.ok(returned.every((e) => e.start === 0 && e.end <= 1600));
     const checks = [];
     for (const spec of specs) checks.push(await run(mkdtempSync(join(dir, 'reader-')), src, spec));
+    const [before, after] = checks;
+    assert.deepEqual(before.at, returned.map((_, i) => i + 1));
+    const firstBytes = after.at[0] === null ? returned[0].end : 0;
+    assert.deepEqual(archive[number - 1], [
+      record.receiptSha256, after.at, after.fetchedBytes, firstBytes, record.repository === largestSource,
+    ]);
     const key = sha(JSON.stringify([record.imageSha256, query, queryResult.plan.limit, returned.map((e) => [e.objectId, e.start, e.end])]));
     return { number, repository: record.repository, key, entries: returned.length, checks };
   });
@@ -123,6 +136,13 @@ function totals(rows) {
 const cases = JSON.parse(readFileSync(0)), rows = [];
 // Verify the offline examples against the actual replays. No publisher text is embedded.
 const html = readFileSync(new URL('Reader-check.html', import.meta.url), 'utf8');
+const archive = JSON.parse(html.split('<script id="archive" type="application/json">')[1].split('</script>')[0]);
+const index = JSON.parse(readFileSync(new URL('delivery-index.json', import.meta.url)));
+const sizes = new Map();
+for (const group of index) sizes.set(group.repository, (sizes.get(group.repository) ?? 0) + group.receipts.length);
+const largestSource = [...sizes].sort((a, b) => b[1] - a[1])[0][0];
+assert.equal(archive.length, 277);
+assert.deepEqual(archive.map(([digest]) => digest), index.flatMap((g) => g.receipts.map(([, digest]) => digest)));
 const saved = JSON.parse(html.split('<script id="saved" type="application/json">')[1].split('</script>')[0]);
 assert.deepEqual(saved.map((s) => s.input), [43, 39, 138, 35]);
 for (const [number, record] of cases) {

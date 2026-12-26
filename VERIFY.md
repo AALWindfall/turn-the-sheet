@@ -122,7 +122,7 @@ For the first example the physical back is `124 0 15 4`. The page walks left to 
 
 In JSON, `marks` uses **pair order** followed by extras. The page converts automatically. Each pair is left then right. A dent is `1`, clear is `0` and unsure is `?`. The two examples serialize as `100110` and `011000`. The decision table for each pair takes *agreement* bits, computed by comparing the raw answers with the record at those indices.
 
-**Incomplete answers.** A `?` keeps the verdict at `wait`. The private display can still show when the known answers already rule out both orders. The CLI adds `partialConflict` alongside a report, or `partialConflicts` aligned with the batch. This explanation leaves saved reports unchanged.
+**Incomplete answers.** A `?` always withholds the front comparison. A completed pair may already establish `conflict`, as in `00??10`. If the decision is `wait`, the private display can still show when known answers rule out both orders. The CLI adds `partialConflict` alongside a report, or `partialConflicts` aligned with the batch. This explanation leaves saved reports unchanged.
 
 | Pair-order marks | Private explanation on this question |
 | --- | --- |

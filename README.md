@@ -47,13 +47,15 @@ stateRoot  sha256-20588febb4d54f7d98ae1150f56d8033a2185e59895cf1ebfe2e99117e1ab8
 | 39 · original entries now at 5, 1, 2 | No | Yes |
 | 43 · first four unchanged, fifth gone | Yes | No |
 
-We replayed 264 nonempty exports from 21 projects at their original hit limits with 1,600-byte excerpts. Tools 0.2.2 covered all the recorded ranges. With 0.2.5, 40 sets had gaps, all in one project. Wider searches filled 38. Reading the missing ranges directly filled all 40 in 51 calls. This measures access to specific earlier bytes.
+We replayed 264 nonempty exports from 21 projects at their original hit limits with 1,600-byte excerpts. Tools 0.2.2 covered every recorded range. With 0.2.5, 40 sets had gaps. Wider searches filled 38. Reading the missing ranges filled all 40 in 51 calls.
+
+**Do other projects see the same gaps?** Select **Explore all 277 → New gaps**. Exclude TrialAtlas and every gap disappears. The other 20 projects kept all 121 nonempty sets. Try the same filters on a local report before upgrading your reader.
 
 [Node adapter](DELIVERY.md#integrate-in-a-node-host) · [Compare two receipts](study/RETRIEVAL.md#use-it-in-a-host-or-ci) · [Check coverage](study/COVERAGE.md) · [24 query wordings through two clients](study/WORDING.md) · [Punctuation experiment](study/PUBLIC.md) · [Python MCP client](study/SDK.md)
 
 ## Check a real exercise
 
-Choose **Ask a reader**. Share only the [printable question page](question.png). It shows the grid, width, positions and return ID. Answer with Tab and Space. [Reopen the reply](VERIFY.md#two-people-one-strip) or [trace a displaced mark](positions.png).
+Choose **Ask a reader → Keep private copy → Save reader page**. Share only the generated `reader-*.html` ([preview](question.png)). It shows the grid, width, positions and return ID. Answer with Tab and Space. [Reopen the reply](VERIFY.md#two-people-one-strip) or [trace a displaced mark](positions.png).
 
 **Unsure which row?** [One direction check fits 16 different rows](study/NEIGHBOUR.md). Use **How it works → Try a sample PEF page** for a separate [row preview](row.png).
 
