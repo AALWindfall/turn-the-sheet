@@ -1,126 +1,140 @@
-# Check the pack and a row independently
+# Verify a lookup, then replay the decision
 
-The [field guide](field-guide.md) contains seven sections. Each section has a JSON example that can be checked as data without executing retrieved text. The only publisher input is that guide. The image uses the `files` scope. The [policy](policy.json) allows `box:reader` to query and read chunks.
+The [image](files.v5) contains only [nine original guide cards](field-guide.md). A receipt answers “Which query returned which object in this edition?” An observation answers “What did the reader report?” A private report keeps the two connected. The recipient can verify the lookups without obtaining the report.
 
-## Reproduce locally
+## A two-terminal review
 
-Run from a fresh copy. Keep the receipt JSON bytes intact. Git attributes preserve them on Windows.
+[Windows, Linux and browser checks](study/PLATFORMS.md) · [External data and error models](study/README.md)
+
+Use Node.js 22.13+ and npm in a fresh checkout. Run all commands from the repository root. The lockfile pins Knolo Box 0.1.2, CLI 6.2.11, Core 6.2.4, MCP 0.2.4 and Tools 0.2.2. After installation, all required checks run locally. Use new output directories.
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund
-npm test
-npm run demo
-npm run grid
-npm run verify
-npm run replay
+node proof.mjs demo --receipts sheet-evidence
 ```
 
-The lockfile pins `@knolo/box` 0.1.2, `@knolo/cli` 6.2.11, `@knolo/core` 6.2.4, `@knolo/mcp` 0.2.4 and `@knolo/tools` 0.2.2. After installation the commands run locally. The proof script starts child processes with temporary working and home directories.
+The first host mounts the image over stdio, asks three fixed questions, exports caller-redacted receipts, verifies and cites them, then interprets the full returned cards as data. It never sends the row or reader answers to MCP. The example prints these outcomes.
 
-To inspect the paired observation alone, compare the following output to `spots.verify` and `spots.cite` in [evidence.json](evidence.json).
+| Reader action on the four-cell example | First pair | Two pairs | With extra sites | Front comparison |
+| --- | --- | --- | --- | --- |
+| Count accurately | Punch | Punch | Punch | Match |
+| Invert both first answers | Scan | Conflict | Conflict | Held |
+| Start a cell late and include the marked neighbour | Scan | Scan | Conflict at cell 1, site 4 | Held |
+| Leave a site unclear | Punch | Wait | Wait | Held |
+| Count from the wrong end throughout | Scan | Scan | Scan | Incorrectly reports four missing and four extra |
+
+Give the second host only the three files in `sheet-evidence`. Keep their names and exact bytes. From the same installed edition, run
 
 ```sh
-node node_modules/@knolo/cli/bin/knolo.mjs receipt verify receipt-spots.json --pack files.v5
-node node_modules/@knolo/cli/bin/knolo.mjs receipt cite receipt-spots.json --pack files.v5
+node proof.mjs audit sheet-evidence
 ```
 
-| Fixed query | Saved receipt | Local example |
-| --- | --- | --- |
-| paired observation | [spots](receipt-spots.json) | Pick two sites and interpret a second reader’s observations |
-| scan or punch log | [order](receipt-order.json) | Ask which end was recorded first |
-| equal totals displaced mark | [offset](receipt-offset.json) | Locate one missing and one extra site |
-| calibration strip | [test](receipt-test.json) | Separate four candidate layouts |
-| symmetry method | [symmetry](receipt-symmetry.json) | Both full reflection and copying fit |
-| bottom pair Unicode | [unicode](receipt-unicode.json) | Swap 7 and 8 along the bottom |
-| blank advances width | [blank](receipt-blank.json) | Reject unequal row lengths |
+Compare each `live` entry’s `objectId`, `verify.receiptId` and `cite.bundleSha256` with the first host's demo output. These match across that transfer. Fresh searches generate new IDs, timestamps, durations and bundle hashes. The recipient cannot infer the report or validate the paper from these files.
 
-### What the checks establish
+[The exchange filter](transfer.mjs) permits only the fixed redacted bundle shapes for this edition, including the original queries. It checks every byte against the saved templates except for the three allowed metadata values. The recipient verifies a local snapshot with Knolo and checks each query against the correct complete guide section. An unexpected file, a new field, a renamed receipt or a different edition fails. Receipt metadata, including search times, remains visible. This narrow filter assumes a trusted release and local host.
 
-1. **Integrity.** `verify` checks image bytes, state root, guide digest and policy, then runs the CLI verifier and citation tool on all seven original bundles. The original, caller-redacted bundles retain each example query.
-2. **Relevance.** [proof.mjs](proof.mjs) reads the returned object from the image. It checks the exact section, query and byte range, runs the embedded example through [slate.mjs](slate.mjs) or [spots.mjs](spots.mjs), then compares the outcome and CLI results with the recorded evidence. It tries each of seven valid bundles against the other six cards. The application rejects those 42 mismatches out of 49 possible pairings. This is a check against a fixed answer key, with no general semantic scoring.
-3. **Fresh run.** `replay` includes `verify`. A local consumer mounts the shipped image over stdio and exercises seven fixed follow-up questions and two unrelated queries. Then Knolo Box builds and exports a fresh image. The script calls `knolo_status`, `knolo_verify`, `knolo_search` and `knolo_get`, exports search receipts with `--redact`, and verifies and cites them. The image digest, state root, selected object IDs and probe results must repeat. Timings, receipt IDs and bundle hashes may change.
+## Check a single receipt directly
 
-To keep the newly generated evidence, run `node proof.mjs record fresh-evidence` with a new directory name. The upstream workflows are [sharing a pack](https://github.com/HiveForensics-AI/knolo-core/blob/HEAD/docs/guides/pack-share-mount.md) and [portable receipts](https://github.com/HiveForensics-AI/knolo-core/blob/HEAD/docs/guides/receipt-bundle.md).
-
-## Ask about the paper without knowing the target
-
-Run `npm run demo` to see all five answer patterns for one question. To use your own data, pass one JSON object on standard input to `node proof.mjs inspect`. These commands work in PowerShell or a POSIX shell.
+Use the official CLI with the original image and one saved bundle. The same bytes are available inside the offline page under **Guide and query receipts**. Its **Check 10 file digests** button compares the image and nine bundles with embedded digests. Check [the pin](pin.json) against the competition listing separately.
 
 ```sh
-echo '{"back":"4 15 0 124","dots":6}' | node proof.mjs inspect
-echo '{"back":"4 15 0 124","dots":6,"observation":{"left":1,"right":4,"site":1,"marks":"10"},"front":"1 24 0 145"}' | node proof.mjs inspect
+node node_modules/@knolo/cli/bin/knolo.mjs receipt verify receipt-drift.json --pack files.v5
+node node_modules/@knolo/cli/bin/knolo.mjs receipt cite receipt-drift.json --pack files.v5
 ```
 
-1. The first run returns `report.evaluation.decision = "ask"` and `question.pair = {"left":1,"right":4,"site":1}`. Count cells from the left **on the back**. Share only the question with the observer. The full report includes the private inputs.
-2. On the paper, record each answer as `1` for a dent, `0` for clear or `?` for unsure. In this example the logged sites read `01` from the first entry to the last. An observation of `10` disagrees at both positions. The rule receives agreement bits `00` and returns `punch`. For `01` both agree and the rule returns `scan`. These raw answers are specific to this example.
-3. An optional `front` enables the final comparison. The second command yields `punch` and `match`. Missing evidence, a conflict or a symmetric row yields no comparison. An observation about different coordinates is rejected.
+The JSON should equal `drift.verify` and `drift.cite` in [evidence.json](evidence.json). The expected decision is `allow` with `record-and-replay` integrity and a redacted caller.
 
-For a replay, in the browser choose **Check two sites → Compare observations → Save observations** after selecting both answers. Use the saved file in place of the JSON above.
+| Fixed query and saved bundle | Local example |
+| --- | --- |
+| [paired observation](receipt-spots.json) | Choose one site in two unequal cells and interpret agreement bits |
+| [independent crosscheck](receipt-cross.json) | Reserve a second pair in other cells before collecting answers |
+| [counting drift](receipt-drift.json) | Stop on an ambiguous alternating strip and catch a shift plus a misread |
+| [scan or punch log](receipt-order.json) | Keep the starting end open even when one reading fits |
+| [equal totals displaced mark](receipt-offset.json) | Map each difference between both faces and the original entry |
+| [calibration strip](receipt-test.json) | Distinguish four layouts with one mark |
+| [symmetry method](receipt-symmetry.json) | Show that copying and reflection can both fit |
+| [bottom pair Unicode](receipt-unicode.json) | Exchange 7 and 8 at the bottom |
+| [blank advances width](receipt-blank.json) | Reject an unequal width without adding blanks |
+
+### Full replay
 
 ```sh
-node proof.mjs inspect < sheet-observations.json
+npm run check
+npm run handoff
 ```
 
-In PowerShell use `Get-Content -Raw -Encoding utf8 sheet-observations.json | node proof.mjs inspect` for the numeric example. For Unicode input make sure the pipe sends UTF-8 bytes.
+- `check` checks the HTML build, unit tests, the two-cell grid and `replay`. [The verifier](proof.mjs) checks the image digest, state root, policy and source digest. It verifies and cites every saved receipt with the CLI. It checks the exact bytes returned, object ID, section and embedded example result. Each valid receipt is also tried against all eight other cards. Application binding rejects 72 wrong assignments per set.
+- `replay` mounts the published image independently. Nine additional fixed searches must select the expected first hits and two unrelated controls must return no hit. It repeats the decision demo, checks an exported three-file transfer, rebuilds with Knolo Box and verifies another nine fresh bundles. The image bytes, state root, selected objects and probe results must repeat.
+- `handoff` exercises the actual commands in separate processes with synthetic data. It issues a reader page, accepts a simulated response, reopens the report, checks the three shared lookups and exercises a 128-job batch. It rejects a forged decision, a bad second line and an over-limit batch.
 
-`inspect` checks the edition and saved evidence, mounts the shipped image over local MCP and executes one new fixed search. It checks the complete returned object against the query, byte range, pinned image and retrieved receipt, verifies and cites that receipt, and reads the rule as data. A finite vocabulary and direction checks constrain the table. The tests change the site priority and confirm that a different question is chosen.
+For a fresh set of all nine bundles, use `node proof.mjs record fresh-evidence`. The publisher writes the guide to a temporary files-only scope, checks the export report, and copies the image, policy, pin and evidence without the local paths. The script creates temporary home, config, cache and audit locations. It does not configure your MCP host.
 
-The report references the saved bundle, object and image for stable replay. The separate `live` field contains the fresh CLI results. An imported observation must agree with the attached reference and a full recomputation. The CLI rejects a modified verdict, changed reference or wrong positions. Consistent edits to every input and result cannot be detected. The receipt establishes query integrity. It cannot certify the observer or the paper.
+## Two people, one strip
 
-## Check a full row with a declared or unknown direction
+**Browser only.** On the first example choose **Ask a reader → Keep private copy** and **Save reader page**. Give only the generated HTML to the reader. They can print it or select answers and **Save reply**. Return the JSON privately. After a restart, use **Open a saved check…** to restore the private copy, then **Open reply…**. Save the resulting private report. Opening a completed report checks its contents again.
 
-Pass a single JSON object on standard input. In a POSIX shell, run
+**Host and reader.** For an equivalent exercise run this command in PowerShell or a POSIX shell.
+
+```sh
+echo '{"back":"4 15 0 124","dots":6,"front":"1 24 0 145"}' | node proof.mjs issue sheet-session
+```
+
+Keep `private.json` and stdout private. A question is issued only if `evaluation.decision` is `ask`. The observer gets only `question.html`. Rename their returned file to `reply.json` in the working directory for these commands.
+
+```sh
+node proof.mjs accept sheet-session/private.json reply.json --report sheet-session/report.json --receipts sheet-evidence-new
+node proof.mjs review sheet-session/report.json
+node proof.mjs audit sheet-evidence-new
+```
+
+The CLI and page share the same planner. `--report` saves the private report alone. A browser can open it if a front was supplied and a question or completed comparison exists. The `--receipts` directory contains only the three fresh guide lookups. Keep the receipt directory separate from the work files.
+
+For the first example the physical back is `124 0 15 4`. The page walks left to right. Here are two synthetic trials in **visual order**.
+
+| Cell and site | 1 / 1 | 1 / 4 | 2 / 4 | 2 / 5 | 3 / 5 | 4 / 1 | Expected |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Aligned | Dent | Dent | Clear | Clear | Dent | Clear | Punch, match |
+| One cell late, neighbouring cell `1` | Clear | Clear | Clear | Dent | Clear | Dent | Stop, recheck cell 1 site 4 |
+
+In JSON, `marks` uses **pair order** followed by extras. The page converts automatically. Each pair is left then right. A dent is `1`, clear is `0` and unsure is `?`. The two examples serialize as `100110` and `011000`. The decision table for each pair takes *agreement* bits, computed by comparing the raw answers with the record at those indices.
+
+**Stronger check.** Choose **Two errors** on the page, or add `"strict":true` to a request with `"back":"1 2 4 0 0"` and `"dots":6`. The true order here is scan. On the five-cell example the standard question would read `0101` after a one-cell shift and another misread. It would incorrectly support punch. The stronger question reads `01010`. The last bit contradicts the middle site's required dent and stops the comparison. A request for the stronger rule never falls back to the standard one.
+
+**Limits.** Both plans require a faithful back record and a known top edge, face and strip boundaries. A complete reversal can exactly imitate the other order. Short or symmetric strips may offer insufficient evidence. The shared page reveals width, dot grid, selected positions and a random ID. Positions can reveal structure. An ID catches stale responses, and replay catches inconsistent reports. Neither authenticates a person or prevents consistent replacement of the data. Treat answers and reports as private.
+
+## Host reference
+
+| Command after `node proof.mjs` | Input and behavior |
+| --- | --- |
+| `review [file]` | New request or private report. Reads stdin if no file is given. Returns a checked report plus fresh query evidence. |
+| `issue NEW_DIR` | Request on stdin. Writes `private.json` and, when possible, `question.html`. |
+| `accept PRIVATE REPLY` | Checks a pending private file and the complete matching answer. Recomputes all observations before returning a report. |
+| `batch` | 1–128 single-line requests or reports on stdin, at most 8 MiB total. One set of three live searches serves all jobs. Fails without emitting partial results. |
+| `decide` | Full row request with `order` or the browser's ordinary `sheet-check.json` on stdin. Produces differences and relevant saved citations. |
+| `inspect` | Earlier single-pair comparison for the current edition. Only use this as a baseline. Older receipt-bound reports belong with their original release. |
+| `trial` | Reproduce a [public fixture study](study/README.md) on stdin against live guide cards. |
+
+Use UTF-8. Each private input is at most 512 KiB. Input errors such as unknown fields, invalid rows and inconsistent decisions exit with status 2. A valid held decision or mismatch is a result. `--report NEW_FILE` works with `review` and `accept`. `--receipts NEW_DIR` works with `review`, `issue`, `accept`, `demo`, `batch` and `trial`.
+
+A direction request requires `back` and `dots` (6 or 8). `front` is optional. With no front, only direction can be checked. Use one space between increasing digit strings and `0` for an explicit blank, or paste a contiguous Unicode Braille row with U+2800 for blanks. For a full comparison, supply both rows and an order.
 
 ```sh
 echo '{"front":"1 24 0 145","back":"4 15 0 124","order":"unknown","dots":6}' | node proof.mjs decide
 ```
 
-In PowerShell, run
+`scan` lists whole back cells from the left. `punch` lists them from the right. Both number geometric sites as viewed on the back. A declared order gives `match` or `different`. With `unknown`, one matching interpretation gives `askOrder`, two give `either` and zero give `neither`. Differences use one-based cell numbers, counting from the left on each face. `inputCell` follows the record.
 
-```powershell
-'{"front":"1 24 0 145","back":"4 15 0 124","order":"unknown","dots":6}' | node proof.mjs decide
-```
+**PEF.** Choose **Use a PEF row…** with a UTF-8 PEF 2008-1 file up to 2 MiB and up to 10,000 row elements. The page selects literal 1–64 cell pattern rows within the declared width. Empty elements, non-pattern rows and out-of-range widths are skipped. The selected row becomes the target and clears the old back record. Confirm both edges on the paper. The selector never pads short rows or infers physical layout. It does not validate a full PEF document.
 
-Choose `scan`, `punch` or `unknown` and 6 or 8 dots. Use increasing digits once each, one space between cells and `0` for an explicit blank. A contiguous Unicode row uses U+2800 for blanks. Each face uses the pairs 1–4, 2–5, 3–6 and optionally 7–8. The numbers on the back describe viewed sites. Individual stylus taps are outside this format.
+## Mount the guide in another agent
 
-`decide` also accepts the browser's `sheet-check.json` (UTF-8, up to 512 KiB). It first recomputes the complete comparison. An inconsistent report or malformed row exits with code 2. A valid comparison, including an unresolved order or a mismatch, prints a JSON object with the row result and relevant guide citations.
-
-- `rechecked` is true when a saved report agreed with a fresh calculation. Replacing both inputs and results consistently could still pass.
-- Each difference gives one-based `inputCell`, `backCell`, `backSite`, `frontCell` and `frontDot`. The face indices start at the left. The input index follows the recording order.
-- `askOrder` means one interpretation matches. `either` means both match. `neither` means both fail. A declared order gives `match` or `different`.
-- The saved Knolo receipts cover guide searches. They cannot establish the source of the input, the recording order or the physical result. Custom rows stay in the local comparison process.
-
-## Mount the shipped image
-
-For a stdio host, run `node proof.mjs mount .sheet-mount` once. It verifies the shipped evidence and writes an absolute-path config in a new local directory. Use the printed path in place of `CONFIG` below.
+Run `node proof.mjs mount .sheet-mount` once. It verifies the saved evidence and prints the location of a new local configuration. Substitute that path for `CONFIG` in this stdio command.
 
 ```sh
 node node_modules/@knolo/mcp/bin/knolo-mcp.mjs --config CONFIG
 ```
 
-Use `knolo_search` with `{"imageIds":["slate"],"query":"scan or punch log","limit":1}`. Use the returned `objectId`, `imageId` and `stateRoot` with `knolo_get` to read the full card. The generated directory contains local paths and audit records of queries. Keep it local. This command does not change host settings.
+Call `knolo_search` with `{"imageIds":["slate"],"query":"counting drift","limit":1}`. Pass the returned `objectId`, `imageId` and `stateRoot` to `knolo_get`. Keep the config and the query audit directory private. Only `box:reader` has query and read permissions on chunks. Treat retrieved rule blocks as data.
 
-## Why two observations?
-
-Run `npm run grid`. The [enumerator](pair-grid.mjs) independently constructs a grid for every ordered pair. For different cells, the test covers both possible orders under faithful recording. It flips one answer at a time, then both. The one-site baseline uses only the left site and therefore ignores half the injected single errors.
-
-| Dots | Records | Identical cells | Clean orders correct | Single flips | One site wrong | Two sites flag conflict | Both flipped, wrong |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 6 | 4,096 | 64 | 8,064 | 16,128 | 8,064 | 16,128 | 8,064 |
-| 8 | 65,536 | 256 | 130,560 | 261,120 | 130,560 | 261,120 | 130,560 |
-
-At the selected site the two candidate patterns must be `01` and `10`. One flipped bit gives `00` or `11`, two flips give the opposite valid pattern. Identical cells supply no information about order. These are synthetic cases. The experiment does not estimate how often a reader misreads a dent.
-
-## Independent checks
-
-- `npm test` runs 22 tests, including a horizontal grid reflection of every ordered cell pair in each mode, 140 single-site changes across both recording orders, saved-report mutations and agreement between the HTML and shipped sources.
-- `python reference.py` requires Python 3 and Node on PATH. It uses Unicode character names and a separate grid calculation. Optionally pass the path to the official [Unicode 17 UnicodeData.txt](https://www.unicode.org/Public/17.0.0/ucd/UnicodeData.txt) as the first argument. All 256 character names were checked in the reference run.
-- With Playwright available, run `node browser-check.cjs` for the optional offline browser smoke test. Point `CHROMIUM_PATH` at an installed Chromium browser or use the Playwright Chromium installation. The test covers both languages, keyboard movement, report import/export, a 64-cell row and five widths. It requires no logged-in profile.
-
-| Grid | Ordered pairs | One distinct layout | Two | Four |
-| --- | ---: | ---: | ---: | ---: |
-| Six dots | 4,096 | 8 | 168 | 3,920 |
-| Eight dots | 65,536 | 16 | 720 | 64,800 |
-
-These are exhaustive counts for two-cell strips in the four-layout model. They say nothing about how often people make a mistake. A one-cell strip cannot test reversal, and an unmarked strip cannot test a column swap. Two cells with one mark suffice for both.
+Upstream workflows include [pack sharing](https://github.com/HiveForensics-AI/knolo-core/blob/HEAD/docs/guides/pack-share-mount.md), [receipt bundles](https://github.com/HiveForensics-AI/knolo-core/blob/HEAD/docs/guides/receipt-bundle.md) and [verified answers](https://github.com/HiveForensics-AI/knolo-core/blob/HEAD/docs/guides/verified-answer.md).
 

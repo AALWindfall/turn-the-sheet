@@ -1,0 +1,222 @@
+// SPDX-License-Identifier: Apache-2.0
+// Shared rendering for the checker and the separate, printable reader sheet.
+// Keep the generated reader self-contained: no predictions or evidence objects.
+import { questionFormat, replyFormat } from './crosscheck.mjs';
+
+export function readerPositions(q) {
+  const list = q.pairs.flatMap(({ left, right, site }) => [
+    { cell: left, site },
+    { cell: right, site },
+  ]);
+  return [...list, ...q.guards]
+    .map((p, index) => ({ ...p, index }))
+    .sort((a, b) => a.cell - b.cell || a.site - b.site);
+}
+export function renderPositions(host, q, zh, marks, onChange) {
+  const choose = (en, cn) => (zh ? cn : en);
+  const names = choose(
+    [
+      'upper left',
+      'row 2 left',
+      'row 3 left',
+      'upper right',
+      'row 2 right',
+      'row 3 right',
+      'bottom left',
+      'bottom right',
+    ],
+    ['左上', '第二排左侧', '第三排左侧', '右上', '第二排右侧', '第三排右侧', '最下排左侧', '最下排右侧']
+  );
+  const words = [
+    ['1', 'Dent', '有凹点'],
+    ['0', 'Clear', '无凹点'],
+    ['?', 'Unsure', '不确定'],
+  ];
+  const build = (tag, cls = '', value = '') => {
+    const node = document.createElement(tag);
+    node.className = cls;
+    node.textContent = value;
+    return node;
+  };
+  host.replaceChildren();
+  const positions = readerPositions(q);
+  const values = positions.map((_, i) => marks?.[i] ?? '');
+  for (const { cell, site, index } of positions) {
+    const field = build('fieldset', 'probeLine');
+    const where = choose('Cell ' + cell, '第 ' + cell + ' 方');
+    const hint = choose('Site ' + site + ' · ' + names[site - 1], '位置 ' + site + ' · ' + names[site - 1]);
+    const legend = build('legend', 'probeHidden', where + ' · ' + hint);
+    const label = build('div', 'probeWhere');
+    label.setAttribute('aria-hidden', 'true');
+    label.append(build('strong', '', where), build('span', '', hint));
+    const grid = build('div', 'probeMap');
+    grid.setAttribute('aria-hidden', 'true');
+    for (const n of [1, 4, 2, 5, 3, 6, 7, 8].slice(0, q.dots))
+      grid.append(build('span', n === site ? 'probeMark' : '', String(n)));
+    const options = build('div', 'probeOptions');
+    for (const [v, en, cn] of words) {
+      const option = build('label');
+      const radio = build('input');
+      radio.type = 'radio';
+      radio.name = 'point-' + index;
+      radio.autocomplete = 'off';
+      radio.id = 's' + index + '-' + (v === '?' ? 'x' : v);
+      radio.value = v;
+      radio.checked = values[index] === v;
+      radio.disabled = !onChange;
+      radio.addEventListener('change', () => {
+        values[index] = v;
+        onChange(values.slice());
+      });
+      option.append(radio, build('span', '', choose(en, cn)));
+      options.append(option);
+    }
+    field.append(legend, grid, label, options);
+    host.append(field);
+  }
+}
+export const positionStyles = `
+.probeLine{min-width:0;display:grid;grid-template-columns:46px minmax(120px,1fr) minmax(210px,1.35fr);align-items:center;gap:12px;border:0;border-bottom:1px solid #d1d5cb;padding:9px 1px;margin:0;break-inside:avoid}
+.probeLine:first-child{border-top:1px solid #d1d5cb}
+.probeHidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.probeWhere{display:grid;gap:1px;font-size:16px;line-height:1.32}
+.probeWhere span{font-size:13px;color:#35455b}
+.probeMap{display:grid;grid-template-columns:repeat(2,14px);justify-content:center;gap:3px 6px}
+.probeMap span{display:grid;place-items:center;font:600 10px/1 Consolas,monospace;border:1px solid #929da4;width:14px;height:14px;border-radius:50%;background:white;color:#485567}
+.probeMap .probeMark{background:#194d98;color:white;outline:2px solid #194d98;border-color:white}
+.probeOptions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.probeOptions label{position:relative;cursor:pointer;display:block;margin:0}
+.probeOptions input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;margin:0}
+.probeOptions span{display:grid;place-items:center;text-align:center;min-height:42px;font-size:14px;line-height:1.22;font-weight:600;padding:5px 3px;color:#263a48;background:#fffef9;border:1px solid #98a39f;border-radius:7px}
+.probeOptions input:checked+span{background:#174c40;border-color:#174c40;color:white}
+.probeOptions input:focus-visible+span{outline:3px solid #254baa;outline-offset:2px}
+.probeOptions input:not(:disabled):hover+span{box-shadow:0 0 0 1px #174c40}
+.probeOptions input:disabled:not(:checked)+span{color:#555f68;background:transparent;border-color:#c9cfc8}
+.probeOptions input:disabled{cursor:default}
+@media(max-width:540px){
+.probeLine{grid-template-columns:40px minmax(0,1fr);gap:7px 10px;padding:8px 2px}
+.probeWhere{display:flex;gap:4px 10px;flex-wrap:wrap;align-items:baseline}
+.probeOptions{grid-column:1/-1}
+.probeOptions span{min-height:40px}
+}
+@media(forced-colors:active){.probeMap .probeMark,.probeOptions input:checked+span{outline:3px solid Highlight}.probeOptions input:focus-visible+span{outline:3px dashed Highlight}}
+@media print{
+.probeMap .probeMark{outline:2px solid black;color:black;background:white;font-weight:bold}
+.probeOptions span,.probeOptions input:checked+span{color:black;border:0;background:white;display:flex;align-items:center;gap:5px}
+.probeOptions span::before{content:'□';font-size:20px}
+.probeOptions input:checked+span::before{content:'☒'}
+.probeLine{grid-template-columns:46px 1fr 1.4fr;gap:8px}
+.probeOptions{grid-column:auto}
+}`;
+
+function readerApp(q, replyTag) {
+  const byID = (id) => document.getElementById(id);
+  let zh = document.documentElement.lang === 'zh-CN',
+    answers = [];
+  const lang = (a, b) => (zh ? b : a);
+  function status() {
+    const n = answers.filter(Boolean).length;
+    byID('progress').textContent = lang(
+      n + ' of ' + readerPositions(q).length + ' answered',
+      '已答 ' + n + ' / ' + readerPositions(q).length + ' 项'
+    );
+    byID('return').disabled = n !== readerPositions(q).length;
+  }
+  function display() {
+    document.documentElement.lang = zh ? 'zh-CN' : 'en';
+    byID('language').textContent = lang('中文', 'English');
+    byID('language').lang = zh ? 'en' : 'zh-CN';
+    byID('print').textContent = lang('Print', '打印');
+    byID('tag').textContent = lang('RETURN ID · ', '回传编号 · ') + q.id.slice(0, 8);
+    byID('title').textContent = document.title = lang('Read the back of the sheet', '观察纸张背面');
+    byID('intro').textContent = lang(
+      'Top edge up, dents facing you. Count all ' +
+        q.width +
+        ' cells from the left, including blanks. Check only the circled positions. Stop if the face or boundaries are uncertain.',
+      '将纸张顶边朝上，凹点面朝向自己。从左数共 ' +
+        q.width +
+        ' 方，空方也计入。只检查圈出的位置。如果纸面或边界不确定，请先停下核实。'
+    );
+    byID('return').textContent = lang('Save reply', '保存答复');
+    byID('help').textContent = lang(
+      'Return the saved JSON to the person who asked. Nothing is sent automatically.',
+      '请将保存的 JSON 交回提问人。本页不会自动发送任何内容。'
+    );
+    renderPositions(byID('rows'), q, zh, answers, (x) => {
+      answers = x;
+      status();
+    });
+    status();
+  }
+  byID('language').addEventListener('click', () => {
+    zh = !zh;
+    display();
+  });
+  byID('print').addEventListener('click', () => window.print());
+  byID('return').addEventListener('click', () => {
+    const marks = answers.join('');
+    if (marks.length !== readerPositions(q).length) return;
+    const packet = { ...q, format: replyTag, marks };
+    const link = document.createElement('a');
+    link.download = 'reply-' + q.id.slice(0, 8) + '.json';
+    link.href = URL.createObjectURL(
+      new Blob([JSON.stringify(packet, null, 2) + '\n'], { type: 'application/json' })
+    );
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+  });
+  display();
+}
+export function readerHTML(q, zh = false) {
+  // Reconstruct the public payload from a narrow allow-list even if a caller
+  // attached a private input, an answer key or predictions to the question.
+  const valid = (n, max) => Number.isInteger(n) && n >= 1 && n <= max;
+  if (
+    q?.format !== questionFormat ||
+    typeof q.id !== 'string' ||
+    !/^[a-f0-9]{32}$/.test(q.id) ||
+    ![6, 8].includes(q.dots) ||
+    !valid(q.width, 64) ||
+    !Array.isArray(q.pairs) ||
+    q.pairs.length !== 2 ||
+    !Array.isArray(q.guards) ||
+    q.guards.length > 2
+  )
+    throw Error('No releasable question');
+  const shared = {
+    format: questionFormat,
+    id: q.id,
+    width: q.width,
+    dots: q.dots,
+    pairs: q.pairs.map(({ left, right, site }) => ({ left, right, site })),
+    guards: q.guards.map(({ cell, site }) => ({ cell, site })),
+  };
+  if (readerPositions(shared).some(({ cell, site }) => !valid(cell, q.width) || !valid(site, q.dots)))
+    throw Error('Invalid position');
+  const payload = JSON.stringify(shared).replaceAll('<', '\\u003c');
+  return `<!doctype html>
+<html lang="${zh ? 'zh-CN' : 'en'}"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Turn the Sheet</title><style>
+*{box-sizing:border-box}body{font:16px/1.48 'Segoe UI',system-ui,'Microsoft YaHei',sans-serif;color:#19293b;background:#f6f5ef;margin:0;padding:clamp(10px,3vw,32px)}
+main{max-width:700px;margin:auto;padding:clamp(12px,3vw,30px);background:#fffef9;border:1px solid #cdcec3;border-top:5px solid #1d5c4c;border-radius:10px}
+header,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#tag,#progress{margin-right:auto;color:#174c40;letter-spacing:.04em;font-weight:650;font-size:14px}
+h1{font:500 clamp(25px,4vw,34px)/1.2 Georgia,serif;margin:18px 0 10px}p{margin:8px 0 16px;color:#35455b}
+button{font-weight:600;line-height:1.35;font-family:inherit;font-size:15px;cursor:pointer;border-radius:7px;padding:9px 12px;border:1px solid #9dafaa;color:#174c40;background:white}
+button:focus-visible{outline:3px solid #254baa;outline-offset:3px}
+#return{background:#194d40;color:white;border-color:#194d40}#return:disabled{background:#e3e6e1;color:#4a555e;cursor:default;border-color:#bfc7c0}
+footer{margin-top:17px}#help{font-size:14px;margin-bottom:0}
+${positionStyles}
+@media print{body,main{background:white;color:black;padding:0;border:none}button,footer,#help{display:none}}
+</style></head><body><main><header><span id="tag"></span><button id="language"></button><button id="print"></button></header>
+<h1 id="title"></h1><p id="intro"></p><div id="rows"></div><footer><span id="progress" role="status"></span><button id="return" disabled></button></footer><p id="help"></p></main>
+<noscript>Enable local JavaScript. 请启用本地 JavaScript。</noscript>
+<script>
+${readerPositions}
+${renderPositions}
+(${readerApp})(${payload},${JSON.stringify(replyFormat)});
+<\/script></body></html>`;
+}

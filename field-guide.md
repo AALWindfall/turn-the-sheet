@@ -115,3 +115,45 @@ Probe
 {"back":"4 15 0 124","dots":6,"pair":[1,4,1],"raw":{"10":"punch","01":"scan","00":"conflict","11":"conflict","?0":"wait"}}
 ```
 
+# Independent crosscheck · Reserve a second pair before collecting answers
+
+Two inverted answers can agree on the wrong end. Keep the first pair. Reserve a second from other cells before taking either answer. Withhold both rows and predictions. The coordinates reveal some structure.
+
+Continue inward. Prefer the first unequal mirrored pair with a new differing site in priority order. Fall back to the first unequal pair at the same site. Use the two-site rule twice.
+
+Require two complete pairs to agree. On conflict check the face, top, edges and source. Otherwise wait for unclear answers. One pair is limited. Symmetric rows offer no direction.
+
+With the example below, changing 1001 to 0101 splits the votes. Changing all four to 0110 still fools both checks. Separate cells cannot ensure independent errors.
+
+先定两组不同的方，再观察。冲突就停，只有一组证据不足。整行弄反仍可能误判。
+
+Rule
+```json
+{"id":"independent-crosscheck/1","reserve":"different-site-first","table":{"scan+scan":"scan","punch+punch":"punch","opposed":"conflict","invalid":"conflict","partial":"wait","single":"limited","none":"indistinguishable"}}
+```
+
+Probe
+```json
+{"back":"4 15 0 124","dots":6,"pairs":[[1,4,1],[2,3,5]],"raw":{"1001":"punch","0110":"scan","0101":"conflict","10?1":"wait","0001":"conflict"}}
+```
+
+# Counting drift · Can a one-cell shift mimic the opposite end?
+
+Keep the first pair. Try every disjoint, unequal mirrored pair and each differing site. Model a whole strip counted one cell left or right, in either true order. Off-strip answers are unconstrained.
+
+For each mistake require one in-bounds answer that would contradict the opposite order. Strict mode requires two, so one extra misread cannot hide the shift. Also use a different site number for the second pair and add a control whose value is the same in either order. These catch consistent inversion at a single site number or of all answers.
+
+Minimize extra sites before applying the reserve preference. Require all answers to fit. Stop if no plan works. A faithful record is essential. Counting from the wrong end can still fool either check.
+
+整行偏一方时，普通模式至少要有一处能排除误判。加强模式要求两处，另设对照。始终从另一端数仍会误判。
+
+Rule
+```json
+{"id":"counting-drift/2","offsets":[-1,1],"edge":"unknown","budget":2,"onAlias":"realign","strict":{"differentSite":true,"control":true,"minimum":2}}
+```
+
+Probe
+```json
+{"drift":true,"back":"0 1 0 1","dots":6,"expect":"realign","strictBack":"1 2 4 0 0","raw":"01010"}
+```
+

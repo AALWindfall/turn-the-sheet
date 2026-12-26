@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Optional Playwright smoke test. Use a local Chromium executable or the installed Playwright browser.
-const { chromium } = require('playwright');
+// Optional Playwright smoke test. Use an installed Chromium or Playwright Firefox.
+const { chromium, firefox } = require('playwright');
 const { pathToFileURL } = require('node:url');
 const { join } = require('node:path');
+const { readFileSync } = require('node:fs');
 const assert = require('node:assert/strict');
 async function run(browser) {
   const { readReport } = await import('./report.mjs');
@@ -16,20 +17,116 @@ async function run(browser) {
     if (r.url() !== file && !r.url().startsWith('blob:')) failures.push('Unexpected request');
   });
   await page.goto(file);
+  await page.setInputFiles('#pefFile', join(__dirname, 'practice.pef'));
+  await page.waitForSelector('#pef[open]');
+  assert.equal(await page.innerText('#pefValue'), '1 24 0 145');
+  await page.selectOption('#pefRow', '1');
+  assert.equal(await page.innerText('#pefValue'), '0 1 0 0');
+  await page.selectOption('#pefRow', '2');
+  assert.match(await page.innerText('#pefSpace'), /Short row/);
+  await page.selectOption('#pefPage', '2');
+  assert.equal(await page.innerText('#pefValue'), '7 8 1247');
+  await page.click('#applyPEF');
+  assert.equal(await page.inputValue('#front'), '7 8 1247');
+  assert.equal(await page.inputValue('#back'), '');
+  assert.ok(await page.isChecked('#eight'));
+  assert.equal(await page.inputValue('#order'), 'unknown');
+  assert.ok(await page.isDisabled('#save'));
+  await page.fill('#back', '1458 7 8');
+  await page.selectOption('#order', 'scan');
+  assert.ok(!(await page.isDisabled('#save')));
+  const invalid = ['<xml/>', '<!DOCTYPE pef><pef/>', '<pef>', '<?xml-stylesheet href="file.xml"?><pef/>'];
+  for (const s of invalid) {
+    await page.setInputFiles('#pefFile', {
+      name: 'invalid.pef',
+      mimeType: 'application/x-pef+xml',
+      buffer: Buffer.from(s),
+    });
+    await page.waitForSelector('#restored.problem:not(:empty)');
+    assert.equal(await page.inputValue('#front'), '7 8 1247');
+    assert.equal(await page.inputValue('#back'), '1458 7 8');
+    await page.fill('#back', '1458 7 8');
+  }
+  await page.click('#case0');
+  await page.click('#openTour');
+  assert.match(await page.innerText('#tourResult'), /catch the slip/);
+  for (const [i, outcome] of ['front matches', 'would be wrong', 'catch the slip', 'still fools'].entries()) {
+    await page.click('#tour' + i);
+    assert.ok((await page.innerText('#tourResult')).includes(outcome));
+  }
+  await page.click('#seeEvidence');
+  assert.equal(await page.locator('#sources details[open]').count(), 3);
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'note-spots');
+  await page.click('#checkBytes');
+  await page.waitForSelector('#byteStatus.agrees');
+  assert.match(await page.innerText('#byteStatus'), /10 of 10/);
+  assert.equal(
+    await page.evaluate(async () => {
+      const other = structuredClone(spotBundle);
+      other.files['files.v5'] = btoa('different bytes');
+      return checkDigests(other);
+    }),
+    false
+  );
+  for (const [selector, filename] of [
+    ['#getImage', 'files.v5'],
+    ['#receipt-drift', 'receipt-drift.json'],
+  ]) {
+    const downloading = page.waitForEvent('download');
+    await page.click(selector);
+    const published = await downloading;
+    assert.equal(published.suggestedFilename(), filename);
+    const bytes = [];
+    for await (const b of await published.createReadStream()) bytes.push(b);
+    assert.deepEqual(Buffer.concat(bytes), readFileSync(join(__dirname, filename)));
+  }
+  await page.click('#trace > summary');
+  await page.check('#strict');
+  assert.equal(await page.isVisible('#openSpots'), false);
+  assert.match(await page.innerText('#spotIntro'), /No stronger plan/);
+  await page.click('#case5');
+  assert.ok(await page.isChecked('#strict'));
+  await page.click('#openTour');
+  assert.match(await page.innerText('#tourResult'), /middle cell/);
+  await page.click('#tryHandoff');
+  assert.equal(await page.locator('#spotCards fieldset').count(), 5);
+  for (const [i, v] of [...'01010'].entries()) await page.check('#s' + i + '-' + v);
+  await page.click('#checkPair');
+  assert.match(await page.innerText('#spotSummary'), /cell 3 site 4/);
+  await page.click('#closeSpots');
+  await page.uncheck('#strict');
+  await page.click('#openSpots');
+  assert.equal(await page.locator('#spotCards fieldset').count(), 4);
+  for (const [i, v] of [...'0101'].entries()) await page.check('#s' + i + '-' + v);
+  await page.click('#checkPair');
+  assert.match(await page.innerText('#spotVerdict'), /punch/);
+  await page.click('#closeSpots');
+  await page.click('#case0');
+  assert.equal(await page.isChecked('#strict'), false);
   await page.click('#openSpots');
   assert.equal(await page.isDisabled('#checkPair'), true);
-  assert.match(await page.innerText('#spotInstructions'), /site 1 .*cells 1 and 4/);
+  assert.match(await page.innerText('#spotInstructions'), /Count all 4 cells/);
+  assert.equal(await page.locator('#spotCards fieldset').count(), 6);
   for (const [marks, decision] of [
-    ['00', /conflict/],
-    ['01', /scan/],
-    ['x0', /unclear/],
-    ['10', /punch/],
+    ['000110', /conflict/],
+    ['010110', /conflict/],
+    ['011000', /conflict/],
+    ['011010', /scan/],
+    ['x00110', /unclear/],
+    ['100110', /punch/],
   ]) {
-    await page.check('#s0-' + marks[0]);
-    await page.check('#s1-' + marks[1]);
+    for (const [i, v] of [...marks].entries()) await page.check('#s' + i + '-' + v);
     await page.click('#checkPair');
     assert.match(await page.innerText('#spotVerdict'), decision);
-    if (marks !== '10') await page.click('#repeatSpots');
+    if (marks === '011000') {
+      assert.match(await page.innerText('#spotSummary'), /cell 1 site 4/);
+      assert.equal(await page.locator('#spotCards .checkAgain').count(), 1);
+      assert.match(
+        await page.locator('#spotCards .checkAgain legend').textContent(),
+        /Cell 1 · Site 4 .*Recheck/
+      );
+    }
+    if (marks !== '100110') await page.click('#repeatSpots');
   }
   const savePair = page.waitForEvent('download');
   await page.click('#saveSpots');
@@ -122,10 +219,14 @@ async function run(browser) {
   console.log('Offline browser checks passed.');
 }
 (async () => {
-  const browser = await chromium.launch({
-    headless: true,
-    executablePath: process.env.CHROMIUM_PATH || undefined,
-  });
+  const browser =
+    process.env.SHEET_BROWSER === 'firefox'
+      ? await firefox.launch({ headless: true })
+      : await chromium.launch({
+          headless: true,
+          executablePath: process.env.CHROMIUM_PATH || undefined,
+        });
+  console.log(browser.browserType().name(), browser.version());
   try {
     await run(browser);
   } finally {

@@ -60,31 +60,38 @@ export function readRule(card) {
 
 // The target never enters the selection or interpretation of observations.
 // Counts are measured left to right on the physical back, both at the SAME site.
-export function compilePair(row, dots, rule) {
-  for (let i = 0, j = row.length - 1; i < j; i++, j--) {
+export function compilePair(row, dots, rule, start = 0, avoid = 0) {
+  for (let i = start, j = row.length - 1 - start; i < j; i++, j--) {
     if (row[i] === row[j]) continue;
-    const site = rule.priority.find((k) => k <= dots && ((row[i] ^ row[j]) & (1 << (k - 1))) !== 0);
+    const site = rule.priority.find((k) => k !== avoid && k <= dots && ((row[i] ^ row[j]) & (1 << (k - 1))) !== 0);
+    if (!site && avoid) continue;
     if (!site) reject('missing site');
     const flag = 1 << (site - 1);
     const first = row[i] & flag ? '1' : '0',
       last = row[j] & flag ? '1' : '0';
     const pair = Object.freeze({ left: i + 1, right: j + 1, site });
-    return {
-      pair,
-      resolve(marks) {
-        if (typeof marks !== 'string' || !/^[01?]{2}$/u.test(marks)) reject('marks');
-        const key = marks.includes('?')
-          ? 'partial'
-          : Number(marks[0] === first).toString() + Number(marks[1] === last);
-        return rule.table[key];
-      },
-    };
+    return fixedPair(pair,first,last,rule);
   }
   return {
     pair: null,
     resolve(marks) {
       if (marks !== undefined) reject('no pair');
       return rule.table.flat;
+    },
+  };
+}
+
+// Also used for a reserve site fixed by the drift planner.
+export function fixedPair(pair,first,last,rule) {
+  if (!['01','10'].includes(first+last)) reject('missing site');
+  return {
+    pair,
+    resolve(marks) {
+      if (typeof marks !== 'string' || !/^[01?]{2}$/u.test(marks)) reject('marks');
+      const key = marks.includes('?')
+        ? 'partial'
+        : Number(marks[0] === first).toString() + Number(marks[1] === last);
+      return rule.table[key];
     },
   };
 }

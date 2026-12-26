@@ -150,6 +150,6 @@ test('the offline page shares the two-site interpreter and the same rule', () =>
       .trim()
   );
   const data = JSON.parse(html.match(/<script type="application\/json" id="notes">([\s\S]*?)<\/script>/u)[1]);
-  assert.deepEqual(readRule(data.guide.at(-1)), rule);
+  assert.deepEqual(readRule(data.guide.find((s) => s.includes('paired-sites/1'))), rule);
   assert.deepEqual(spotReference(data.evidence.spots), ref);
 });
