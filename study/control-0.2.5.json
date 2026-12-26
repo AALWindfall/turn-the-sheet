@@ -1,0 +1,108 @@
+{
+  "version": "knolo-receipt-bundle-v1",
+  "type": "openclaw-knolo-query-v1",
+  "pack": {
+    "byteSha256": "9bd0f6c0649229f1d5f5b2b4e94ab12b4403ac86dfca3c0ae084fafc3a9e80c8",
+    "stateRoot": "sha256-20588febb4d54f7d98ae1150f56d8033a2185e59895cf1ebfe2e99117e1ab8f2"
+  },
+  "principal": "box:reader",
+  "policy": {
+    "version": 1,
+    "default": "deny",
+    "rules": [
+      {
+        "effect": "allow",
+        "action": "query",
+        "principal": "box:reader",
+        "kind": "chunk"
+      },
+      {
+        "effect": "allow",
+        "action": "read",
+        "principal": "box:reader",
+        "kind": "chunk"
+      }
+    ]
+  },
+  "redacted": {
+    "caller": true
+  },
+  "receipt": {
+    "version": "openclaw-knolo-query-v1",
+    "receiptId": "qr_97add39909084c9292a67baf",
+    "createdAt": "2026-12-26T07:44:32.267Z",
+    "imageId": "slate",
+    "byteSha256": "9bd0f6c0649229f1d5f5b2b4e94ab12b4403ac86dfca3c0ae084fafc3a9e80c8",
+    "stateRoot": "sha256-20588febb4d54f7d98ae1150f56d8033a2185e59895cf1ebfe2e99117e1ab8f2",
+    "query": "Can counting drift by one cell?",
+    "match": "all",
+    "hitCount": 1,
+    "durationMs": 4,
+    "queryResult": {
+      "version": 1,
+      "stateRoot": "sha256-20588febb4d54f7d98ae1150f56d8033a2185e59895cf1ebfe2e99117e1ab8f2",
+      "plan": {
+        "version": 1,
+        "source": "knowledge-image-v5",
+        "kind": "chunk",
+        "filters": [],
+        "search": null,
+        "limit": 1,
+        "textQuery": {
+          "mode": "all",
+          "terms": [
+            {
+              "text": "counting",
+              "phrase": false
+            },
+            {
+              "text": "drift",
+              "phrase": false
+            },
+            {
+              "text": "one",
+              "phrase": false
+            },
+            {
+              "text": "cell",
+              "phrase": false
+            }
+          ],
+          "rank": "relevance"
+        }
+      },
+      "planRoot": "sha256-24a39ef0bf5b25ec9f252be0b3cb398e50ffc82b278eae49a03f19edc6fb5ffa",
+      "hits": [
+        {
+          "objectId": "sha256-14113c910811e51148ae3dba176a27c2cc59878f9716ade7816a6aa030e57fab",
+          "kind": "chunk"
+        }
+      ],
+      "resultRoot": "sha256-81e3ea7488b5a48d830d473b52e16a3a77f6647b7da16c00b30adc904245cbb6"
+    },
+    "authorization": {
+      "version": 1,
+      "stateRoot": "sha256-20588febb4d54f7d98ae1150f56d8033a2185e59895cf1ebfe2e99117e1ab8f2",
+      "policyRoot": "sha256-f8a22a5f1cc3700af15056343ba8372c80927fe5c618bd69a9ffeb46608df336",
+      "planRoot": "sha256-24a39ef0bf5b25ec9f252be0b3cb398e50ffc82b278eae49a03f19edc6fb5ffa",
+      "principal": "box:reader",
+      "action": "query",
+      "decision": "allow",
+      "allowedHits": [
+        {
+          "objectId": "sha256-14113c910811e51148ae3dba176a27c2cc59878f9716ade7816a6aa030e57fab",
+          "kind": "chunk"
+        }
+      ],
+      "deniedHits": [],
+      "authorizationRoot": "sha256-68d0fa4cc7b84889e08b5466b266e9187221414e1a3d56d2c25bcf3f92fd9816"
+    },
+    "returned": [
+      {
+        "objectId": "sha256-14113c910811e51148ae3dba176a27c2cc59878f9716ade7816a6aa030e57fab",
+        "start": 0,
+        "end": 1301
+      }
+    ]
+  }
+}

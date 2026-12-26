@@ -1,0 +1,44 @@
+{
+  "tools": [
+    {
+      "file": "tools-0.2.2.json",
+      "tools": "0.2.2",
+      "key": "spots",
+      "sha256": "a0ce8083cb703b4d0d0ac068ebe3ff11d6c9f8b4def664656c5ca8c75bff5b48"
+    },
+    {
+      "file": "tools-0.2.5.json",
+      "tools": "0.2.5",
+      "key": "blank",
+      "sha256": "1b15cca9fcbd13dec8ce4b89c8c902517e540194dfff79db119e6177889e2f9c"
+    }
+  ],
+  "short": [
+    {
+      "file": "short-0.2.2.json",
+      "tools": "0.2.2",
+      "key": "spots",
+      "sha256": "428824a137f51e4db1b6dfdeaee2f58fd7f6f8f7ea0e52791e10dfe60f3f2781"
+    },
+    {
+      "file": "short-0.2.5.json",
+      "tools": "0.2.5",
+      "key": "spots",
+      "sha256": "8037d0656fd68546302e3f51771c1272f456b1b2dd0369ffe9f60147b0822461"
+    }
+  ],
+  "control": [
+    {
+      "file": "control-0.2.2.json",
+      "tools": "0.2.2",
+      "key": "drift",
+      "sha256": "8156141bf4882198a56954f6d573f63bf8f25a7daabe7f088165b4f76ef2fb57"
+    },
+    {
+      "file": "control-0.2.5.json",
+      "tools": "0.2.5",
+      "key": "drift",
+      "sha256": "5ddccad8da5451cc48b6e95a6058fce919bbf2597da6812022c4c67295265bf8"
+    }
+  ]
+}
