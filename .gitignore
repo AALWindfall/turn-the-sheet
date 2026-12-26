@@ -5,6 +5,7 @@ sheet-check*.json
 sheet-private*.json
 reply-*.json
 reader-*.html
+!/Reader-check.html
 private.json
 reply.json
 report.json

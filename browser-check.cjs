@@ -490,6 +490,47 @@ async function run(browser) {
   assert.deepEqual(failures, []);
   console.log('Offline browser checks passed.');
 }
+
+async function upgradeViewer(browser) {
+  const context = await browser.newContext({ offline: true });
+  const p = await context.newPage(), errors = [];
+  const file = pathToFileURL(join(__dirname, 'Reader-check.html')).href;
+  p.setDefaultTimeout(5000);
+  p.on('pageerror', (e) => errors.push(e.message));
+  p.on('request', (r) => { if (r.url() !== file) errors.push('Unexpected request'); });
+  await p.goto(file);
+  for (const width of [1200, 320]) {
+    await p.setViewportSize({ width, height: 850 });
+    for (const [id, all, first] of [[43, false, true], [39, true, false], [138, false, true], [35, false, false]]) {
+      await p.click('[data-case="' + id + '"]');
+      for (const [mode, ok] of [['all', all], ['first', first]]) {
+        await p.focus('#' + mode);
+        await p.keyboard.press('Space');
+        assert.equal(await p.locator('#verdict.ok').count(), Number(ok));
+        assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      }
+    }
+    await p.click('#lang');
+  }
+  const examples = JSON.parse(await p.textContent('#saved'));
+  const rows = examples.map(({ firstProbe, ...r }, i) => ({ ...r, input: i + 1 }));
+  const report = { before: '0.2.2', after: '0.2.5', excerptBytes: 1600, require: 'all-ranges', checked: 4, failed: 3, rows };
+  const open = (r) => p.setInputFiles('#file', {
+    name: 'report.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(r)),
+  });
+  await open(report);
+  await p.waitForSelector('#pager:not([hidden])');
+  assert.equal(await p.locator('#pick option').count(), 4);
+  assert.match(await p.innerText('#probeText'), /734/);
+  await open({ ...report, failed: 0 });
+  await p.waitForSelector('#notice:not([hidden])');
+  assert.ok(await p.isHidden('#work'));
+  await p.click('#reset');
+  assert.ok(await p.isVisible('#samples'));
+  assert.deepEqual(errors, []);
+  await context.close();
+  console.log('Offline upgrade viewer passed.');
+}
 (async () => {
   const browser =
     process.env.SHEET_BROWSER === 'firefox'
@@ -501,6 +542,7 @@ async function run(browser) {
   console.log(browser.browserType().name(), browser.version());
   try {
     await run(browser);
+    await upgradeViewer(browser);
   } finally {
     await browser.close();
   }

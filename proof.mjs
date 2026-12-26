@@ -47,7 +47,7 @@ import { compareReads } from './receipt-diff.mjs';
 import { checkBaseline } from './baseline.mjs';
 import { checkCoverage } from './coverage.mjs';
 import { explainPartial } from './notice.mjs';
-import { consumerQuestions, compareReaders, describeExample, runRoute } from './study/readers.mjs';
+import { consumerQuestions, compareReaders, describeExample, runRoute, readerProgram } from './study/readers.mjs';
 import { cardTexts, recordedGet } from './recovery.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -970,6 +970,50 @@ async function readers(wording = false, codex) {
       run(cli, ['receipt', 'export', id, '--config', cfg, '--out', file, '--redact']),
   });
 }
+async function deliver(args) {
+  try {
+    const { onWorksheet, onAnotherPack } = await import('./delivery-run.mjs');
+    const host = {
+      root, scratch, snapshot, checkedReceipt, session,
+      runCLI: (options) => run(cli, options),
+    };
+    const both = args[0] === 'both';
+    const codex = both && args[1] === 'codex';
+    const inputs = args.slice(both ? 1 : 0);
+    const external = inputs.length > 0 && !codex;
+    if (external && ![2, 5].includes(inputs.length)) throw Error();
+    if (codex) {
+      assert.equal(args.length, 3);
+      const { codexSession } = await import('./study/codex-session.mjs');
+      host.session = codexSession(args[2], env);
+    }
+    let evidence;
+    if (!external) {
+      bindEdition(read(join(root, 'pin.json')));
+      assert.equal(digest(readFileSync(join(root, 'files.v5'))), release.sha256);
+      evidence = read(join(root, 'evidence.json'));
+    }
+    const versions = both ? ['0.2.2', '0.2.5'] : ['0.2.2'];
+    const runs = [];
+    for (const tools of versions) {
+      host.program = readerProgram(tools === '0.2.2' ? root : join(root, 'study'), tools);
+      const outcome = external ? await onAnotherPack(host, inputs, both) : await onWorksheet(host, evidence);
+      runs.push({ tools, ...outcome });
+    }
+    return {
+      client: codex ? 'codex-app-server' : 'mcp-stdio',
+      scope: 'Live searches and separate authorized reads. Search receipts do not cover gets.' +
+        (external ? '' : ' Simulated paper.'),
+      runs,
+    };
+  } catch {
+    const tip = args[0] === 'both' ? 'Install both lockfiles.' : 'Install the root lockfile.';
+    throw new RowError(
+      'Delivery held. ' + tip + ' Check arguments, pins, permissions and byte ranges. ' +
+      'If over the read budget, choose a smaller reviewed span. See DELIVERY.md.', 'deliver'
+    );
+  }
+}
 async function decide() {
   // Only fixed guide queries travel to MCP during record/replay. Custom data stays in this process.
   const report = readReport(await readBounded(524288));
@@ -1031,6 +1075,8 @@ try {
     const result = coverageFiles(args);
     console.log(JSON.stringify(result, null, 2));
     if (!result.covered) process.exitCode = 1;
+  } else if (command === 'deliver') {
+    console.log(JSON.stringify(await deliver(args), null, 2));
   } else if (command === 'recover' && !args.length) {
     const edition = verify(root, false);
     const saved = compareSaved();
@@ -1063,7 +1109,7 @@ try {
   } else if (command === 'decide' && args.length === 0) await decide();
   else
     throw new RowError(
-      'Use demo, review [private.json], issue <new-directory>, accept <private.json> <reply.json>, batch, trial, audit <receipt-directory>, compare [image before after], baseline <image before after>, coverage <image reviewed candidate> [entry start end], recover, readers, wording [codex absolute-path], verify, replay, inspect, decide, mount <new-directory> or record <new-directory>',
+      'Use demo, review [private.json], issue <new-directory>, accept <private.json> <reply.json>, batch, trial, audit <receipt-directory>, compare [image before after], baseline <image before after>, coverage <image reviewed candidate> [entry start end], deliver [both] [image reviewed [entry start end]], recover, readers, wording [codex absolute-path], verify, replay, inspect, decide, mount <new-directory> or record <new-directory>',
       'usage'
     );
 } catch (error) {

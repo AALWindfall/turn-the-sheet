@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Turn the Sheet · Reader upgrade</title>
+<style>
+:root{--ink:#112e44;--muted:#4c6271;--blue:#174990;--line:#ced7da;--paper:#fffefa;--red:#9a3716;--green:#086252;--orange-bg:#fff0e7;--green-bg:#e1f3eb;--pale:#e9eff9;--mono:Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#f7f5ee;color:var(--ink);font:16px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;border-top:5px solid var(--blue)}
+main,header,footer{width:min(1100px,91%);margin:auto}
+header,.name,.actions,.modes,.bar,.samples,.pager,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer,.bar,.line{justify-content:space-between}
+header{min-height:86px;border-bottom:1px solid var(--line);padding:12px 0;gap:14px}
+.name{font-weight:700;letter-spacing:-.02em;font-size:21px}
+svg{display:block}
+.name span{font-size:16px;color:var(--muted);font-weight:500;border-left:1px solid #b4c0c5;padding-left:15px;margin-left:3px}
+button,select{font:inherit;min-height:44px;padding:7px 16px;cursor:pointer;font-weight:600;border:1px solid #899ca6;color:var(--ink);background:var(--paper);border-radius:7px;max-width:100%}
+button:hover:not(:disabled),select:hover{background:var(--pale)}
+button:disabled{cursor:default;opacity:.65}
+:focus-visible{outline:3px solid #b54c14;outline-offset:4px}
+button[aria-pressed="true"],button[aria-pressed="true"]:hover{background:var(--blue);border-color:var(--blue);color:white}
+button.plain{border-color:transparent;background:transparent;color:var(--blue);padding:7px 10px;text-decoration:underline;text-underline-offset:.22em}
+#open{color:var(--blue);border-color:var(--blue);display:flex;align-items:center;gap:10px}
+h1,h2,h3,p{margin:0}
+h1{font:600 clamp(31px,4.2vw,50px)/1.14 Georgia,"Times New Roman",serif;letter-spacing:-.03em;margin:30px 0 9px}
+:lang(zh) h1{font:700 clamp(29px,4vw,44px)/1.26 "Microsoft YaHei",sans-serif}
+#intro,#sub,footer,details p{color:var(--muted)}
+#intro{font-size:17px;max-width:860px}
+.bar{border-bottom:1px solid var(--line);padding:24px 0 16px;gap:15px}
+.samples,.pager{gap:8px}
+.samples button{border-radius:4px;font:600 16px var(--mono);padding:7px 12px}
+.small{font-size:14px;color:var(--muted);font-weight:600}
+.modes{gap:0;padding:4px;border:1px solid #a9b7bf;border-radius:11px;background:#ebece9}
+.modes button:not([aria-pressed="true"]){background:transparent;border-color:transparent}
+.modes button:hover:not([aria-pressed="true"]):not(:disabled){text-decoration:underline}
+.ledger{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px;align-items:start;margin-top:22px}
+h2{font-size:22px;line-height:1.3;letter-spacing:-.02em}
+#cap{font-size:14px;color:var(--muted)}
+#sub{margin:7px 0 16px;font-size:15px}
+table{width:100%;border-collapse:collapse;text-align:center;font-variant-numeric:tabular-nums;table-layout:fixed}
+thead{background:#e9e8e0}
+th,td{padding:7px 5px;border-bottom:1px solid var(--line)}
+th{font-size:14px}
+th:first-child{text-align:left;padding-left:14px}
+th[scope=row]{font-size:16px;font-weight:600}
+tr.out{color:#536671}
+tr.out th{font-weight:400}
+td b{display:inline-block;padding:1px 7px;min-width:38px;border-radius:4px;font:600 17px/1.6 var(--mono)}
+td .keep{background:var(--green-bg);color:var(--green)}
+td .miss{color:var(--red);background:var(--orange-bg)}
+td .move{color:#19478a;background:#e2eafb}
+td .rest{font-weight:400;font-size:15px}
+#record{color:var(--muted);font:13px/1.5 var(--mono);overflow-wrap:anywhere;margin-top:13px}
+#card{background:var(--paper);border:1px solid #bbc8cf;box-shadow:0 4px 0 #e5e3da;border-radius:12px;padding:23px 26px}
+#verdict{border-radius:4px;color:var(--red);background:var(--orange-bg);font-weight:700;font-size:14px;line-height:1.4;padding:4px 9px;display:inline-block;letter-spacing:.04em}
+#verdict.ok{color:var(--green);background:var(--green-bg)}
+#headline{margin:13px 0 9px;font-size:26px}
+#explain,#probeText{color:#364f63}
+.probe{border-top:1px solid var(--line);margin-top:18px;padding-top:15px}
+.probe h3{font-size:16px;margin-bottom:5px}
+#probeText{font-size:15px}
+#lesson{background:#e7ecf5;border-left:4px solid var(--blue);padding:11px 15px;margin:20px 0 0;color:#203f65}
+details{margin:20px 0 10px;border-top:1px solid var(--line)}
+summary{cursor:pointer;color:var(--blue);font-weight:600;padding:13px 0}
+details p{max-width:920px;margin:9px 0}
+code{display:block;color:#112e44;background:#eaedef;padding:14px;font:14px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+footer{font-size:14px;padding:0 0 26px}
+#notice{margin:22px 0 0;color:var(--red);font-weight:bold}
+@media(max-width:830px){.ledger{gap:18px;grid-template-columns:1fr}#card{padding:18px 21px}header{padding:12px 0}h1{margin-top:20px}.bar{padding-top:16px}.name span{font-size:15px}.line{gap:4px}#headline{font-size:22px}}
+@media(max-width:525px){body{font-size:15px}main,header,footer{width:92%}.name{font-size:18px;gap:7px}.name span{padding-left:10px;font-size:14px}.name svg{width:31px}.actions{gap:6px}.modes{display:grid;grid-template-columns:1fr 1fr;width:100%}.samples{gap:5px}.samples button,.modes button{padding:6px 10px}.samples .small{width:100%}.small{font-size:13px}#intro{font-size:16px}#sub{margin-bottom:11px}h2{font-size:20px}th:first-child{padding-left:5px}th{font-size:13px}td b{font-size:15px}.pager{gap:6px}.pager button{padding:6px 9px}select{padding:6px 9px}#card{padding:17px 15px}.bar{gap:12px}#lesson{font-size:14px}}
+@media(forced-colors:active){button[aria-pressed=true],#verdict{outline:2px solid Highlight}td b{border:1px solid}}
+</style>
+</head>
+<body>
+<header>
+<div class="name"><svg width="40" height="42" viewBox="0 0 40 42" aria-hidden="true"><path fill="#174990" d="M1 1H30L39 10V41H1Z"/><path fill="#b2caef" d="M30 1V10H39Z"/><g fill="#fffefa"><circle cx="12" cy="12" r="3"/><circle cx="22" cy="12" r="3"/><circle cx="12" cy="21" r="3"/><circle cx="22" cy="30" r="3"/></g><circle cx="12" cy="30" r="2.4" fill="#ef9453"/></svg>Turn the Sheet <span id="topic"></span></div>
+<div class="actions">
+<button type="button" class="plain" id="lang">中文</button>
+<button type="button" id="reset" class="plain" hidden></button>
+<button type="button" id="open"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><path d="M2 16V4H8L10 6H17V9M2 16L5 9H19L16 16Z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6"/></svg><span id="choose"></span></button>
+<input id="file" type="file" accept=".json,application/json" hidden>
+</div>
+</header>
+<main>
+<h1 id="title"></h1>
+<p id="intro"></p>
+<p id="notice" role="alert" hidden></p>
+<div id="work">
+<div class="bar">
+<div class="samples" id="samples" role="group">
+<span id="from" class="small"></span>
+<button data-case="43">#43</button><button data-case="39">#39</button><button data-case="138">#138</button><button data-case="35">#35</button>
+</div>
+<div class="pager" id="pager" hidden>
+<label for="pick" class="small" id="batch"></label>
+<select id="pick"></select>
+<button type="button" id="previous"></button><button type="button" id="next"></button>
+</div>
+<div class="modes" role="group" id="modes">
+<button id="first"></button><button id="all"></button>
+</div>
+</div>
+<div class="ledger">
+<div>
+<div class="line"><h2 id="label"></h2><span id="cap"></span></div>
+<p id="sub"></p>
+<table aria-labelledby="label" aria-describedby="sub">
+<thead><tr><th scope="col" id="source"></th><th scope="col">0.2.2</th><th scope="col">0.2.5</th></tr></thead>
+<tbody id="ranks"></tbody>
+</table>
+<p id="record"></p>
+</div>
+<div id="card" role="status" aria-live="polite" aria-atomic="true">
+<div id="verdict"></div>
+<h2 id="headline"></h2>
+<p id="explain"></p>
+<div class="probe"><h3 id="probeHead"></h3><p id="probeText"></p></div>
+</div>
+</div>
+<p id="lesson"></p>
+</div>
+<details id="help">
+<summary id="helpTitle"></summary>
+<p id="helpText"></p>
+<code>npm ci --ignore-scripts --no-audit --no-fund
+npm ci --prefix study --ignore-scripts --no-audit --no-fund
+node upgrade.mjs --probe files.v5 receipt-spots.json study/tools-0.2.2.json &gt; report.json</code>
+<p id="exit"></p>
+<p id="warning"></p>
+</details>
+</main>
+<footer id="foot"></footer>
+<script id="saved" type="application/json">[{"input":43,"reviewedSha256":"27f6b9e1a9659726079e82fc4568b6f3bd92f8f39dba6c63dfd3c9b94359a4c1","outcome":"lost","before":{"usable":true,"at":[1,2,3,4,5],"reason":null},"after":{"usable":false,"at":[1,2,3,4,null],"reason":"missing-object"},"probe":{"status":"recovered","gets":1,"bytes":734}},{"input":39,"reviewedSha256":"bf8347bf695fe5e5a5eef522779f84ccc0ed4ea47c40f7b4447de3cc7a423a43","outcome":"kept","before":{"usable":true,"at":[1,2,3],"reason":null},"after":{"usable":true,"at":[5,1,2],"reason":null},"firstProbe":{"status":"reordered","gets":0,"bytes":0}},{"input":138,"reviewedSha256":"1d66c11f9207c309f06f9b23a039f951b47a24fe4259cb78bebf590abfe5ae45","outcome":"lost","before":{"usable":true,"at":[1,2,3,4,5],"reason":null},"after":{"usable":false,"at":[1,null,null,null,null],"reason":"missing-object"},"probe":{"status":"recovered","gets":4,"bytes":3431}},{"input":35,"reviewedSha256":"b6b8b3720d57647b80b9d9b72870841c774dcd5809d0e32f8ed1a750d8a9b5b5","outcome":"lost","before":{"usable":true,"at":[1,2,3,4,5],"reason":null},"after":{"usable":false,"at":[3,4,5,null,null],"reason":"missing-object"},"probe":{"status":"recovered","gets":2,"bytes":1571},"firstProbe":{"status":"reordered","gets":0,"bytes":0}}]</script>
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const put = (id, string) => { $(id).textContent = string; };
+const samples = JSON.parse($('saved').textContent);
+const sample = { rows: samples, excerptBytes: 1600, require: 'all-ranges' };
+let report = sample, current = 0, first = false, zh = false;
+const say = (en, cn) => zh ? cn : en;
+const accepts = (at) => first ? at[0] === 1 : !!at.length && !at.includes(null);
+const press = (btn, yes) => btn.setAttribute('aria-pressed', String(yes));
+const row = () => report.rows[current];
+
+function labels() {
+  document.documentElement.lang = say('en', 'zh-CN');
+  document.title = say('Turn the Sheet · Reader upgrade', '翻面核点 · 升级复查');
+  put('topic', say('Reader upgrade', '升级复查'));
+  put('lang', say('中文', 'English'));
+  $('lang').lang = say('zh-CN', 'en');
+  put('reset', say('Use examples', '回到示例'));
+  put('choose', say('Open local report', '打开本地报告'));
+  put('title', say('Can your host still use this search?', '工具升级后，检索结果还够用吗？'));
+  put('from', say('Selected cases', '公开样例'));
+  $('samples').setAttribute('aria-label', $('from').textContent);
+  $('modes').setAttribute('aria-label', say('Host requirement', '宿主要求'));
+  put('all', say('All passages', '需要全部段落'));
+  put('first', say('First hit only', '只用第一条'));
+  put('label', say('Position in search results', '在检索结果中的位置'));
+  put('source', say('Passage', '原段落'));
+  put('probeHead', say('Separate read check', '单独检查补读'));
+  put('batch', say('Input', '输入序号'));
+  put('previous', say('Back', '上一份'));
+  put('next', say('Next', '下一份'));
+  put('helpTitle', say('How to check your own pack', '怎么检查自己的知识包'));
+  put('helpText', say('Run at the repository root with Node.js 22.13+ and npm. Use a shell that writes UTF-8. Substitute your trusted V5 and reviewed caller-redacted query exports. Open the resulting JSON here.', '用 Node.js 22.13 以上和 npm 在仓库根目录运行，使用输出 UTF-8 的终端。把文件名换成可信的 V5 镜像和已审定、隐藏调用者的检索回执。在这里打开输出的 JSON。'));
+  put('exit', say('This example exits 1 because input 2 loses its required card. The optional read recovers the bytes. The original search still fails. See UPGRADE.md for options.', '示例的第二份查询缺少原卡片，命令会返回 1。另行补读可以找回原文，初次搜索仍未达标。参数见 UPGRADE.md。'));
+  put('warning', say('Open only the JSON from upgrade.mjs. It contains hashes and positions. Keep your original receipts private. This viewer checks report structure only. Run the CLI to verify the underlying searches.', '只打开 upgrade.mjs 导出的结果，其中包含摘要和位置。原回执留在本地。页面仅检查报告格式，复验检索需要运行命令。'));
+  put('foot', say('Offline viewer · Knolo Tools 0.2.2 and 0.2.5 · No network or persistent storage', '离线查看 · Knolo Tools 0.2.2 与 0.2.5 · 不联网，不持久保存'));
+}
+
+function describe(before, after, entry) {
+  const at = entry.after.at;
+  const count = at.length;
+  const gaps = at.filter((n) => n === null).length;
+  const reason = entry.after.reason;
+  let title, detail;
+  if (!count) {
+    title = say('No reviewed passages', '没有指定原段落');
+    detail = say('An empty reference cannot establish a requirement. Choose a nonempty reviewed search.', '空回执不能指定要保留的内容。请选择包含所需段落的回执。');
+  } else if (first) {
+    if (at[0] === 1) {
+      title = say('The first passage is still first.', '原来的第一段仍是首条。');
+      detail = gaps
+        ? say('Another passage is missing. Switch to All passages to see why that matters.', '只读首条就能满足这项要求。后面仍有段落缺失，切换到「需要全部段落」查看影响。')
+        : say('This check only requires the original first interval to remain at rank 1.', '这项检查只要求原第一段仍完整出现在首位。');
+    } else if (at[0] !== null) {
+      title = say('The first passage moved to rank ' + at[0] + '.', '原第一段移到了第 ' + at[0] + ' 位。');
+      detail = say('A host that always takes the first result will use a different passage. The original one is farther down the list.', '只读首条的宿主会拿到另一段。原段落还在列表里，需要按对象和范围定位。');
+    } else {
+      title = say('The first passage is incomplete.', '未完整拿到原第一段。');
+      detail = say('The original first interval is missing or cut short. No single hit covers it.', '原第一段没有返回或内容被截短。没有一条结果完整覆盖它。');
+    }
+  } else if (after) {
+    const moved = at.some((n, i) => n !== i + 1);
+    title = moved ? say('All passages survived the move.', '顺序变了，原段落都在。') : say('Every required passage is here.', '所需段落齐全。');
+    detail = moved ? say('Match each passage by object and range, then restore the review order. No new read is needed.', '按对象和字节范围找到每一段，再排回原顺序。无需再读。') : say('The returned text covers every required byte range. This result says nothing about the accuracy of the source.', '本次返回的文字覆盖了全部所需字节。内容本身是否正确仍需判断。');
+  } else {
+    title = gaps === 1
+      ? say('Passage ' + (at.indexOf(null) + 1) + (reason === 'missing-object' ? ' is missing.' : ' ends early.'), '第 ' + (at.indexOf(null) + 1) + (reason === 'missing-object' ? ' 段没有返回。' : ' 段被截短。'))
+      : say(gaps + ' passages are incomplete.', '有 ' + gaps + ' 段未取齐。');
+    detail = reason === 'short-range'
+      ? say('The reader found the object but its excerpt stopped too soon.', '找到了原对象，但摘录提前结束了。')
+      : say('At least one required object did not appear. Even a verified search can leave a host without the text it needs.', '至少有一个原对象没有返回。检索能通过验证，宿主仍可能缺少需要的正文。');
+  }
+  const status = !count ? say('HOLD', '暂停') : after
+    ? (before ? say('PASS · BOTH', '两版都通过') : say('PASS · NEW READER', '新版通过'))
+    : (before ? say('HOLD · NEW GAP', '新版出现缺口') : say('HOLD · BOTH', '两版都暂停'));
+  put('verdict', status);
+  $('verdict').className = after ? 'ok' : '';
+  put('headline', title);
+  put('explain', detail);
+  const probe = first && report === sample ? entry.firstProbe : !first || report.require === 'first-at-first' ? entry.probe : undefined;
+  const message = !count ? say('No read requested.', '没有发起补读。')
+    : after ? say('Search alone meets this requirement.', '仅凭这次检索就能满足要求。')
+    : !probe ? say('No separate probe for this view. Run the command with the same requirement and --probe.', '当前要求没有对应的补读记录。用同样的要求和 --probe 参数运行命令。')
+    : probe.status === 'reordered' ? say('Already available at a later rank. Selecting it explicitly took zero extra reads.', '原段落出现在后面。改为明确选取这段，无需额外读取。')
+    : probe.status === 'held' ? say('Delivery stopped after ' + probe.gets + ' read attempts. No partial text was released.', '尝试读取 ' + probe.gets + ' 次后交付停止。没有交付不完整的正文。')
+    : say(probe.gets + (probe.gets === 1 ? ' read recovered ' : ' reads recovered ') + probe.bytes.toLocaleString('en-US') + ' bytes. The original search still fails this check.', '另读 ' + probe.gets + ' 次，补齐 ' + probe.bytes.toLocaleString('en-US') + ' 字节。初次检索仍未通过。');
+  put('probeText', message);
+}
+
+function render() {
+  labels();
+  const demo = report === sample;
+  $('notice').hidden = !!report;
+  $('work').hidden = !report;
+  $('reset').hidden = demo;
+  put('intro', demo
+    ? say('Same image, same question. Change what the host needs and watch the verdict change. Try cases 43 and 39.', '镜像和问题不变。切换宿主要求，看看结论怎么变。先试第 43 和第 39 例。')
+    : say('Local report from upgrade.mjs. Results reflect the search alone. Separate reads cannot change that verdict.', '本地 upgrade.mjs 报告。这里按检索本身判定，单独补读不改变结果。'));
+  if (!report) {
+    put('notice', say('Could not read this report. Choose an unedited UTF-8 JSON report from upgrade.mjs, up to 8 MiB.', '无法读取。请选择 upgrade.mjs 生成的原始 UTF-8 JSON 报告，最大 8 MiB。'));
+    return;
+  }
+  $('samples').hidden = !demo;
+  $('pager').hidden = demo;
+  $('all').disabled = report.require === 'first-at-first';
+  $('previous').disabled = current === 0;
+  $('next').disabled = current + 1 === report.rows.length;
+  $('pick').selectedIndex = current;
+  press($('first'), first);
+  press($('all'), !first);
+  const entry = row();
+  for (const btn of document.querySelectorAll('[data-case]')) press(btn, Number(btn.dataset.case) === entry.input);
+  put('cap', report.excerptBytes.toLocaleString('en-US') + say(' bytes per hit', ' 字节上限'));
+  put('sub', first ? say('The first reviewed passage must still rank first. Only row 1 counts.', '原第一段必须仍在第一位。只核对第一行。')
+    : say('Every reviewed passage must be present. The order may change.', '原来的每一段都要取齐，允许顺序改变。'));
+  const tbody = $('ranks');
+  tbody.replaceChildren();
+  entry.before.at.forEach((n, i) => {
+    const tr = tbody.insertRow();
+    const name = document.createElement('th');
+    name.scope = 'row';
+    name.textContent = say('Passage ' + (i + 1), '第 ' + (i + 1) + ' 段');
+    tr.append(name);
+    const included = !first || i === 0;
+    if (!included) tr.className = 'out';
+    for (const value of [n, entry.after.at[i]]) {
+      const b = document.createElement('b');
+      b.className = !included ? 'rest' : value === null || (first && value !== 1) ? 'miss' : value !== i + 1 ? 'move' : 'keep';
+      b.textContent = value === null ? say('Gap', '未取齐') : value;
+      tr.insertCell().append(b);
+    }
+  });
+  if (!entry.after.at.length) {
+    const td = tbody.insertRow().insertCell();
+    td.colSpan = 3;
+    td.textContent = say('Empty reference', '空回执');
+  }
+  put('record', say('Reference SHA-256 · ', '参考回执 SHA-256 · ') + entry.reviewedSha256.slice(0, 16) + '…');
+  describe(accepts(entry.before.at), accepts(entry.after.at), entry);
+  const failed = report.rows.filter((r) => !accepts(r.after.at)).length;
+  const prefix = failed + ' / ' + report.rows.length;
+  put('lesson', demo
+    ? say('Across 264 nonempty cases, 28 kept the first passage at rank 1 but lost a later passage. Six kept every passage but changed the first. All 34 came from the project used in these four examples. See UPGRADE.md for limits.', '264 例非空参考中，28 例首条未变却缺了后文，另有 6 例内容齐全但首条换了。这 34 例与展示的四个样例都来自同一个项目。详见 UPGRADE.md。')
+    : say(prefix + ' inputs held on 0.2.5 in this view. The command held ' + report.failed + ' under its original setting.', '按当前要求，新版有 ' + prefix + ' 份未通过。命令最初的设置下有 ' + report.failed + ' 份未通过。'));
+}
+
+function requireValue(test) { if (!test) throw Error(); }
+function keys(value, list) {
+  requireValue(value && typeof value === 'object' && !Array.isArray(value));
+  requireValue(Object.keys(value).length === list.length && list.every((k) => Object.hasOwn(value, k)));
+}
+function number(x, min, max) { return Number.isSafeInteger(x) && x >= min && x <= max; }
+function validate(data) {
+  keys(data, ['before','after','excerptBytes','require','checked','failed','rows']);
+  const top = data.require === 'first-at-first';
+  requireValue(top || data.require === 'all-ranges');
+  requireValue(data.before === '0.2.2' && data.after === '0.2.5' && number(data.excerptBytes, 1, 65536));
+  requireValue(number(data.checked, 1, 256) && Array.isArray(data.rows) && data.checked === data.rows.length);
+  for (const [i, entry] of data.rows.entries()) {
+    const fields = ['input','reviewedSha256','outcome','before','after'];
+    if (entry.probe) fields.push('probe');
+    keys(entry, fields);
+    requireValue(entry.input === i + 1 && typeof entry.reviewedSha256 === 'string' && /^[a-f0-9]{64}$/.test(entry.reviewedSha256));
+    for (const side of [entry.before, entry.after]) {
+      keys(side, ['usable','at','reason']);
+      const { at, reason } = side;
+      requireValue(Array.isArray(at) && at.length <= (top ? 1 : 1000));
+      requireValue(at.every((n) => n === null || number(n, 1, 1000)));
+      const present = at.filter((n) => n !== null);
+      requireValue(new Set(present).size === present.length);
+      const ok = at.length > 0 && !at.includes(null) && (!top || at[0] === 1);
+      requireValue(side.usable === ok);
+      requireValue(ok ? reason === null : !at.length ? reason === 'empty-reference'
+        : at.includes(null) ? ['missing-object','short-range'].includes(reason) : reason === 'moved');
+    }
+    requireValue(entry.before.at.length === entry.after.at.length);
+    const status = !entry.after.at.length ? 'empty-reference' : entry.before.usable
+      ? (entry.after.usable ? 'kept' : 'lost') : (entry.after.usable ? 'gained' : 'gap-on-both');
+    requireValue(entry.outcome === status);
+    if (entry.probe) {
+      const p = entry.probe;
+      requireValue(!entry.after.usable && entry.after.at.length > 0 && number(p.gets, 0, 32));
+      if (p.status === 'held') keys(p, ['status','gets']);
+      else {
+        keys(p, ['status','gets','bytes']);
+        requireValue(p.status === 'reordered' ? entry.after.reason === 'moved' && !p.gets && p.bytes === 0
+          : p.status === 'recovered' && p.gets > 0 && number(p.bytes, 1, 262144));
+      }
+    }
+  }
+  requireValue(data.failed === data.rows.filter((r) => !r.after.usable).length);
+  return data;
+}
+
+let serial = 0;
+$('lang').onclick = () => { zh = !zh; render(); };
+$('first').onclick = () => { first = true; render(); };
+$('all').onclick = () => { first = false; render(); };
+$('previous').onclick = () => { current--; render(); };
+$('next').onclick = () => { current++; render(); };
+$('pick').onchange = () => { current = $('pick').selectedIndex; render(); };
+for (const btn of document.querySelectorAll('[data-case]')) btn.onclick = () => {
+  current = samples.findIndex((e) => e.input === Number(btn.dataset.case));
+  render();
+};
+$('reset').onclick = () => {
+  serial++;
+  report = sample;
+  current = 0;
+  first = false;
+  $('pick').replaceChildren();
+  render();
+  $('open').focus();
+};
+$('open').onclick = () => $('file').click();
+$('file').onchange = async () => {
+  const file = $('file').files[0];
+  if (!file) return;
+  $('file').value = '';
+  const id = ++serial;
+  try {
+    requireValue(file.size > 0 && file.size <= 8 * 1024 * 1024);
+    const text = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer());
+    if (serial !== id) return;
+    report = validate(JSON.parse(text));
+    first = report.require === 'first-at-first';
+    current = Math.max(0, report.rows.findIndex((r) => !r.after.usable));
+    $('pick').replaceChildren();
+    for (const e of report.rows) $('pick').add(new Option('#' + e.input + ' · ' + e.reviewedSha256.slice(0, 6)));
+  } catch {
+    if (serial !== id) return;
+    report = null;
+    $('pick').replaceChildren();
+  }
+  render();
+};
+render();
+
+</script>
+</body>
+</html>

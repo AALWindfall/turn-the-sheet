@@ -14,34 +14,42 @@ On this sheet, start at the **upper left of the first and last cells** on the ba
 
 <img src="lookups.png" width="600" alt="The same question returns Paired observation with Tools 0.2.2 and Blank advances with 0.2.5. The host pauses and offers a shorter query.">
 
-## Verify and run
+## Run a live check
 
-From the root with Node.js 22.13+ and npm. `recover` verifies 15 saved receipts with CLI 6.2.11 and replays the off-target result and retry. `demo` makes three fresh MCP searches using fixed phrases. `audit` checks their receipts without seeing the worksheet.
+**What if the receipt verifies but the closing `}` is missing?** A host can keep the useful part of a search, read just the missing bytes with permission, and withhold the whole decision if any read fails. No second query or fallback phrase is needed when the required passages are known.
+
+Run at the root with Node.js 22.13+ and npm.
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund
-node proof.mjs recover
+node proof.mjs deliver
 node proof.mjs demo --receipts sheet-evidence
 node proof.mjs audit sheet-evidence
 npm run check
 ```
 
-[Guide](field-guide.md) · [Verify and cite outputs](evidence.json) · [Pin](pin.json) · [Repeat 40 MCP searches](study/RETRIEVAL.md) · [Windows, Linux and Orca](study/PLATFORMS.md)
+- [`deliver`](DELIVERY.md) runs three MCP searches. The first rule needs one more byte, the second needs 19 and the third is missing entirely. Three separate reads supply **1 + 19 + 149** bytes. The parser receives all 534 bytes. The simulated one-cell slip stops the comparison. The search receipts remain unchanged.
+- [`demo` and `audit`](VERIFY.md) share three fresh query receipts without the worksheet or answers. [`recover`](study/RETRIEVAL.md) replays the HTML's retry with 15 saved receipts.
+
+[Guide](field-guide.md) · [Verify and cite outputs](evidence.json) · [Pin](pin.json) · [1.3.0 Windows, Linux and Orca tests](study/PLATFORMS.md)
 
 ```text
 sha256     9bd0f6c0649229f1d5f5b2b4e94ab12b4403ac86dfca3c0ae084fafc3a9e80c8
 stateRoot  sha256-20588febb4d54f7d98ae1150f56d8033a2185e59895cf1ebfe2e99117e1ab8f2
 ```
 
-## Reuse the checks in another host
+## Before you upgrade a reader
 
-**Two clients can agree and still miss.** [Direct MCP and Codex app-server](study/WORDING.md) agreed on 24 agent-written searches. Six of 18 searches with a required card missed it. All six out-of-scope requests returned hits.
+[Open the offline viewer](Reader-check.html) or [check your own receipt folder](UPGRADE.md). Does your host take the first hit or collect every reviewed passage? Try **First hit only** on #43, then **All passages** on #39.
 
-Try [three real exports](study/WORDING.md#check-three-saved-searches). `baseline` accepts two identical reads. `coverage` flags the missing rule and accepts the retry.
+| [Replay two public cases](DELIVERY.md#replay-public-queries) | First still first? | All passages still available? |
+| --- | --- | --- |
+| 39 · original entries now at 5, 1, 2 | No | Yes |
+| 43 · first four unchanged, fifth gone | Yes | No |
 
-**Why look past the first hit?** Both versions agreed on [121 search cases from 25 public projects](study/PUBLIC.md). We appended one ASCII question mark to each. Ordered results differed in 56 cases, **44 after an identical first entry**. In [case 14](study/COVERAGE.md#when-the-first-change-and-the-first-gap-differ), both tools returned five passages and agreed on the first three. With the added `?`, 0.2.2 moved the original fourth passage to fifth and omitted the original fifth.
+We replayed 264 nonempty exports from 21 projects at their original hit limits with 1,600-byte excerpts. Tools 0.2.2 covered all the recorded ranges. With 0.2.5, 40 sets had gaps, all in one project. Wider searches filled 38. Reading the missing ranges directly filled all 40 in 51 calls. This measures access to specific earlier bytes.
 
-[Node and CI](study/RETRIEVAL.md#use-it-in-a-host-or-ci) · [Catch a single missing byte](study/COVERAGE.md) · [Python MCP client](study/SDK.md)
+[Node adapter](DELIVERY.md#integrate-in-a-node-host) · [Compare two receipts](study/RETRIEVAL.md#use-it-in-a-host-or-ci) · [Check coverage](study/COVERAGE.md) · [24 query wordings through two clients](study/WORDING.md) · [Punctuation experiment](study/PUBLIC.md) · [Python MCP client](study/SDK.md)
 
 ## Check a real exercise
 

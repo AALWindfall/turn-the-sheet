@@ -4,7 +4,7 @@ The [image](files.v5) contains only [nine original guide cards](field-guide.md).
 
 ## A two-terminal review
 
-[Orca, Windows and Linux checks](study/PLATFORMS.md) · [External data and error models](study/README.md) · [Compare MCP search results](study/RETRIEVAL.md)
+[1.3.0 platform tests on the same HTML and image](study/PLATFORMS.md) · [External data and error models](study/README.md) · [Compare MCP search results](study/RETRIEVAL.md)
 
 Use Node.js 22.13+ and npm in a fresh checkout. Run all commands from the repository root. The lockfile pins Knolo Box 0.1.2, CLI 6.2.11, Core 6.2.4, MCP 0.2.4 and Tools 0.2.2. After installation, all required checks run locally. Use new output directories.
 
@@ -31,7 +31,15 @@ Give the second host only the three files in `sheet-evidence`. Keep their names 
 node proof.mjs audit sheet-evidence
 ```
 
-Compare each `live` entry’s `objectId`, `verify.receiptId` and `cite.bundleSha256` with the first host's demo output. These match across that transfer. Fresh searches generate new IDs, timestamps, durations and bundle hashes. The recipient cannot infer the report or validate the paper from these files.
+Match entries in `live` by `query`. The demo prints an array. The audit groups results by rule. Check these three values for each query.
+
+| First host · demo | Second host · audit |
+| --- | --- |
+| `objectId` | `objectId` |
+| `receipt` | `verify.receiptId` |
+| `bundle` | `cite.bundleSha256` |
+
+All three should match across that transfer. Fresh searches generate new IDs, timestamps, durations and bundle hashes. The recipient cannot infer the report or validate the paper from these files.
 
 [The exchange filter](transfer.mjs) permits only the fixed redacted bundle shapes for this edition, including the original queries. It checks every byte against the saved templates except for the three allowed metadata values. The recipient verifies a local snapshot with Knolo and checks each query against the correct complete guide section. An unexpected file, a new field, a renamed receipt or a different edition fails. Receipt metadata, including search times, remains visible. This narrow filter assumes a trusted release and local host.
 
@@ -60,7 +68,7 @@ The JSON should equal `drift.verify` and `drift.cite` in [evidence.json](evidenc
 
 ### Full replay
 
-The root suite runs 73 tests. Eleven additional [host checks](study/RETRIEVAL.md#use-it-in-a-host-or-ci) require both lockfiles.
+The root suite runs 82 tests. Eleven additional [host checks](study/RETRIEVAL.md#use-it-in-a-host-or-ci) and five [batch upgrade tests](UPGRADE.md#run-on-this-guide) require both lockfiles. Run them with `npm run host` and `npm run upgrade-check`.
 
 ```sh
 npm run check
@@ -69,6 +77,7 @@ npm run handoff
 
 - `check` runs the HTML build check, unit tests, two-cell grid and `replay`. [The verifier](proof.mjs) checks the image digest, state root, policy and source digest. It verifies and cites all 15 saved receipts with the CLI. The nine fixed guide searches are bound to exact bytes, object IDs, sections and example results. Trying every other card rejects 72 wrong assignments per set. The six other receipts form three [before and after comparisons](study/RETRIEVAL.md).
 - `replay` mounts the published image independently. Nine pre-existing consumer questions must select the expected first hits with the locked tools. Two unrelated controls must return no hit. It repeats the decision demo, checks an exported three-file transfer, rebuilds with Knolo Box and verifies another nine fresh bundles. The image bytes, state root, selected objects and probe results must repeat.
+- The last step of `check` runs [`deliver`](DELIVERY.md). Look for three searches, three separate reads, 365 reused bytes, 169 fetched bytes and a withheld decision for the shifted row. Each exported search still ends at the same byte after the reads.
 - `handoff` exercises the actual commands in separate processes with synthetic data. It issues a reader page, accepts a simulated response, reopens the report, checks the three shared lookups and exercises a 128-job batch. It rejects a forged decision, a bad second line and an over-limit batch.
 
 For a fresh set of the nine guide bundles, use `node proof.mjs record fresh-evidence`. The publisher writes the guide to a temporary files-only scope, checks the export report, and copies the image, policy, pin and evidence without the local paths. The script creates temporary home, config, cache and audit locations. It does not configure your MCP host.
@@ -133,6 +142,7 @@ In JSON, `marks` uses **pair order** followed by extras. The page converts autom
 | `compare [image.v5 before.json after.json]` | Verify and cite two caller-redacted query bundles against one image. Compare context, plan, hits and byte ranges. Without arguments, run the three saved comparisons. |
 | `baseline IMAGE BEFORE AFTER` | [Check read stability](study/RETRIEVAL.md#use-it-in-a-host-or-ci). Exit 0 on matching nonempty results, possibly with a warning. Exit 1 for changed scope, hits, returned entries or empty results. Exit 2 for invalid inputs. |
 | `coverage IMAGE REVIEWED CANDIDATE [ENTRY START END]` | [Find required bytes](study/COVERAGE.md) using one-based entry numbers and half-open byte ranges. Exit 0 for coverage, 1 for a gap, different scope or empty reference, 2 for invalid inputs. |
+| `deliver [both] [IMAGE REVIEWED [ENTRY START END]]` | [Exercise a host](DELIVERY.md#use-your-own-image) with real search and read calls. Omit files to try the three rules. Supply trusted files to test another pack. Add `both` after installing the second reader. Exit 0 for complete or recovered, 2 for failure. |
 | `recover` | Verify and cite 15 saved searches. Replay the [recovery decisions](study/RETRIEVAL.md) on complete cards from the pinned image. |
 | `readers` | Run the [two-version experiment](study/RETRIEVAL.md) after installing the optional second reader. |
 | `wording` | Try [24 agent-written searches](study/WORDING.md) with both locks. An optional second client takes `wording codex ABSOLUTE_PATH`. |
