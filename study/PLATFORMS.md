@@ -1,17 +1,20 @@
 # Portability notes · 26 December 2026
 
-The reference runs used the release image in [pin.json](../pin.json). The HTML was generated from the same repository. Its SHA-256 is `e7d1b53dd258ccf018e7520f4dc5cbf57acd767d8086c866e032482e023c4882`. No service or logged-in browser profile is needed for the checker.
+The reference runs used the release image in [pin.json](../pin.json). The HTML was generated from the same repository. Its SHA-256 is `2068471ffcdb6a809dba9e867a6a89a0c069fd38410c4fade9727625e7f38dae`. No service or logged-in browser profile is needed for the checker.
 
 ## Tests performed
 
 | Environment | Checks |
 | --- | --- |
-| Windows x64 · Node 24.22.1 | Clean offline npm install from a populated cache, 47 tests, pair grid, full replay, caller-redacted demo export, four external trials with fresh guide queries, [two search tool versions](RETRIEVAL.md) |
-| Windows x64 · Node 22.14.0 | Rebuild check, 47 tests, pair grid, full replay, host handoff, repeated CLI audit of the Node 24 receipt transfer, Unicode reference |
-| Windows · Edge 138.0.3351.109 and Firefox 153.0 | Offline Playwright contexts, both languages, keyboard navigation, PEF, HTML asset downloads, reload after closing the first session, stale and edited files |
-| Linux x64 guest · Node 22.14.0 | Standalone build check, 47 tests, pair grid, Knolo replay, both Windows browser handoffs, reserved Dotify trial and the two-tool comparison over MCP |
+| Windows x64 · Node 22.13.0 | [README](../README.md) commands with just the root install, including 73 tests. Then a separate study install, 11 host tests, 40 live searches and the [direct wording comparison](WORDING.md). Both installs used npm 11.19.1, separate empty caches and the public npm registry. The project path contained Chinese characters and a space. |
+| Windows x64 · Node 24.22.1 | Clean npm installs from populated caches, 73 tests plus 11 host tests, pair grid, full replay, caller-redacted demo and recipient audit, four external trials with fresh guide queries, [two search tool versions](RETRIEVAL.md), [public fixtures](PUBLIC.md) |
+| Windows x64 · Node 22.14.0 | Standalone rebuild check, 73 tests plus 11 host tests, pair grid, full replay, host handoff, repeated CLI audit of the Node 24 receipt transfer, Unicode reference |
+| Windows · Edge 138.0.3351.109 and Firefox 153.0 | Offline Playwright contexts, both languages, keyboard navigation, PEF row selection, separate reader sessions, saved route and file downloads, partial replies, six rejected replay edits, stale and edited files |
+| Linux x64 guest · Node 22.14.0 | Standalone rebuild check, 73 tests plus 11 host tests, pair grid, Knolo replay, both Windows browser handoffs, reserved Dotify trial, saved and live two-tool routes |
 
 The guest ran on the same PC using QEMU 11.2.0 with software CPU emulation, an Alpine 6.12.115-0-virt kernel and a minimal userspace from Ubuntu Base 24.04.5. It booted without network or host file shares. The test image carried the release code, official Linux Node binary, installed JavaScript dependencies, a public Dotify fixture stream and synthetic handoff files. This exercises a different OS and runtime. It does not test npm registry access from Linux or constitute an independent reader study.
+
+After installing both lockfiles, run `npm run check` for the main suite, grid and replay, `npm run host` for the eleven host tests and `npm run handoff` for a separate recipient and batch exercise. The [Python SDK test](SDK.md) also passed against both Tools versions on both Windows Node runtimes.
 
 ## Reader keyboard check
 
@@ -24,7 +27,17 @@ We used a second offline guest with Alpine 3.22.8, Firefox ESR 140.11.0, Orca 48
 
 The CLI accepted both downloaded replies and reproduced the browser reports. Only compare reply bytes for the very same question, since a new question gets a new ID. Use an isolated test profile for any screen reader debugging. Debug logs can include text from other applications.
 
-On the main page, open **Knolo receipts** with Space and tab from **Close** through the three examples. Orca’s output included the explanation for each button on focus. Expand **Check the files with Knolo** to reach the three file buttons. Escape returned focus to **Knolo receipts**.
+### Keyboard checks on the main page
+
+1. Focus **Replay the search**, press Space and tab from **Close** through the three examples. Orca reported the short findings and the three file buttons under **Check the files with Knolo**. Escape returned to the opener.
+2. Reopen the dialog. Follow **Try “paired observation” → Check the simulated paper**. The output included one retry, three complete rules, the contradiction at site 4 in cell 1 and a warning on **Wrong end** that a full reversal still fools the checker. Expand **Four searches behind this replay** and tab to the first download. It was announced as **Save tools-0.2.5.json**.
+3. Select **How it works → Try a sample PEF page → Find the row**. The initial controls carried the page width, grid and counting instructions. Enable the Tab and Space option. **Clear, Dent** gave no matching row. Use **Clear observations**, then **Clear, Clear**. Orca reported that only row 2 fit and that the physical row and both ends should be checked. **Preview row 2** returned focus to the row selector.
+
+A toggle change or the opening of a nested dialog could interrupt an announcement in earlier runs. The checker attaches the findings to focusable controls as well as displaying them. The two final keyboard passes both exposed the reversal warning and row instructions. The second included the no-match and reset steps. We did not test other screen readers.
+
+### Layout and contrast spot checks
+
+We ran axe-core 4.11.1 over 43 states in Edge, including narrow, Chinese and button-mode views. No definite violation or measured horizontal overflow was reported. For 140 contrast items needing review, we compared screenshot backgrounds with computed text colors. The 133 ordinary measurements had ratios above 5.56 to 1. For the other seven, emulated light and dark forced colors each showed 21 to 1 at the highest-contrast text pixels. These samples do not establish general conformance.
 
 ### Additional PEF checks
 

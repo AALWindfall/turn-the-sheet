@@ -31,7 +31,7 @@ def reflect(pattern, height):
     return result
 
 
-def read_archive(path, held=False):
+def read_archive(path, held=False, pages=None):
     rows = collections.Counter()
     skips = collections.Counter()
     digest = hashlib.sha256()
@@ -53,6 +53,21 @@ def read_archive(path, held=False):
             root = ET.fromstring(data)
             if root.tag != PEF + 'pef':
                 raise ValueError('Unexpected XML vocabulary')
+            if pages is not None:
+                page = 0
+                for volume in root.findall(PEF + 'body/' + PEF + 'volume'):
+                    for section in volume.findall(PEF + 'section'):
+                        cols = int(section.get('cols', volume.get('cols')))
+                        for sheet in section.findall(PEF + 'page'):
+                            page += 1
+                            group = []
+                            for i, item in enumerate(sheet.findall(PEF + 'row'), 1):
+                                value = item.text or ''
+                                if (not len(item) and len(value) <= cols and
+                                        re.fullmatch(r'[\u2800-\u28ff]{1,64}', value)):
+                                    group.append(dict(page=page, row=i, value=value, back=reflect(value, 4)))
+                            if group:
+                                pages.append(group)
             for item in root.iter(PEF + 'row'):
                 pattern = item.text or ''
                 if len(item) or re.search(r'[^\u2800-\u28ff]', pattern):
@@ -86,7 +101,21 @@ def run(path, held=False):
         print(json.dumps(dict(front=row, count=count, dots=dots, scan=reflect(row, dots // 2))))
 
 
+def emit_pages(path):
+    pages = []
+    for held, saved in ((False, 'results.json'), (True, 'held.json')):
+        _, source = read_archive(path, held, pages)
+        expected = json.loads(Path(__file__).with_name(saved).read_bytes())
+        if expected['source']['sourceDigest'] != source['sourceDigest']:
+            raise ValueError('Unexpected PEF sources')
+    for page in pages:
+        print(json.dumps(page, separators=(',', ':')))
+
+
 if __name__ == '__main__':
-    if len(sys.argv) != 2 and not (len(sys.argv) == 3 and sys.argv[2] == '--held'):
-        raise SystemExit('Usage: python study/fixtures.py dotify.zip [--held]')
-    run(sys.argv[1], len(sys.argv) == 3)
+    if len(sys.argv) == 3 and sys.argv[2] == '--pages':
+        emit_pages(sys.argv[1])
+    elif len(sys.argv) == 2 or (len(sys.argv) == 3 and sys.argv[2] == '--held'):
+        run(sys.argv[1], len(sys.argv) == 3)
+    else:
+        raise SystemExit('Usage: python study/fixtures.py dotify.zip [--held | --pages]')

@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { RowError } from '../slate.mjs';
 import { checkEnvelope } from '../transfer.mjs';
+import { recoverRules, routeQueries, simulatePaper } from '../recovery.mjs';
 
 export const consumerQuestions = [
   ['order', 'Was the punch log recorded from the right?'],
@@ -13,9 +14,9 @@ export const consumerQuestions = [
   ['symmetry', 'Can symmetry hide the method?'],
   ['unicode', 'Where is the bottom pair in Unicode?'],
   ['blank', 'Can I trim blank advances at the ends?'],
-  ['spots', 'Which paired observation can test both ends?'],
+  ['spots', routeQueries.tools],
   ['cross', 'Independent crosscheck with a second pair'],
-  ['drift', 'Can counting drift by one cell?'],
+  ['drift', routeQueries.control],
   [null, 'weather forecast'],
   [null, 'guitar tuning'],
 ];
@@ -41,12 +42,30 @@ export function describeExample({ notes, report }, evidence, pin) {
     question,
     reads,
     ...report,
-    action: 'Hold the second result. Search for paired observation and check the returned section before use.',
+    replay: 'node proof.mjs recover',
   };
 }
 
+// The version-specific expectations are assertions AFTER the decision.
+// Only the returned bytes, pinned guide and required role govern the retry.
+export async function runRoute(index, read, catalog) {
+  const path = await recoverRules(read, catalog);
+  assert.equal(path.status, 'ready');
+  assert.deepEqual(
+    path.trace.map(({ card, action }) => [card, action]),
+    [...(index === 1 ? [['blank', 'retry']] : []), ['spots', 'use'], ['cross', 'use'], ['drift', 'use']]
+  );
+  const { marks, evaluation } = simulatePaper(2, path.rules, path.references);
+  assert.equal(marks, '011000');
+  assert.deepEqual(evaluation.findings, ['scan', 'scan']);
+  assert.equal(evaluation.reason, 'guard');
+  assert.deepEqual(evaluation.revisit, [{ cell: 1, site: 4 }]);
+  assert.equal(evaluation.comparison, null);
+  return { tools: versions[index], trace: path.trace, paper: { marks, ...evaluation } };
+}
+
 const load = (path) => JSON.parse(readFileSync(path, 'utf8'));
-function readerProgram(folder, tools) {
+export function readerProgram(folder, tools) {
   const packages = join(folder, 'node_modules');
   const expected = {
     '@knolo/core': '6.2.4',
@@ -75,42 +94,76 @@ export async function compareReaders({
   session,
   exportReceipt,
   checkPair,
+  checkedReceipt,
+  catalog,
 }) {
   const programs = [root, join(root, 'study')].map((folder, i) => readerProgram(folder, versions[i]));
   const queries = [...consumerQuestions, ...topics];
-  const captures = new Map([
-    [question, 'tools'],
-    [evidence.spots.query, 'short'],
-    [consumerQuestions.find(([key]) => key === 'drift')[1], 'control'],
-  ]);
-  const results = [];
+  const captures = new Map(Object.entries(routeQueries).map(([key, query]) => [query, key]));
+  const template = (key, i) =>
+    key === 'cross' ? join(root, 'receipt-cross.json') : join(root, 'study', key + '-' + versions[i] + '.json');
+  const results = [],
+    recovery = [];
+  const pack = join(root, 'files.v5');
+  assert.equal(new Set(queries.map(([, query]) => query)).size, queries.length);
   for (const [i, program] of programs.entries()) {
     const folder = join(scratch, 'trial-' + i);
     const cfg = mountConfig(root, pin, folder);
-    const rows = [];
+    const rows = new Array(queries.length);
     await session(
       cfg,
       async (call) => {
-        for (const [n, [key, query]] of queries.entries()) {
+        const check = await call('knolo_verify', { imageId: 'slate' });
+        assert.equal(check.results[0].valid, true);
+        assert.equal(check.results[0].byteSha256, pin.sha256);
+        assert.equal(check.results[0].stateRoot, pin.stateRoot);
+
+        async function search(n) {
+          const [key, query] = queries[n];
+          if (Object.hasOwn(rows, n)) return rows[n];
           const answer = await call('knolo_search', { query, imageIds: ['slate'], limit: 1 });
           if (key === null) {
             assert.equal(answer.hits.length, 0);
-            rows.push(null);
-            continue;
+            rows[n] = null;
+            return null;
           }
           assert.equal(answer.hits.length, 1);
-          const { objectId, imageId, stateRoot } = answer.hits[0];
+          const hit = answer.hits[0];
+          const { objectId, imageId, stateRoot } = hit;
           assert.equal(imageId, 'slate');
           assert.equal(stateRoot, pin.stateRoot);
           const got = Object.keys(evidence).find((k) => evidence[k].objectId === objectId);
-          const expected = i === 1 && query === question ? 'blank' : key;
-          assert.equal(got, expected, query);
           const id = answer.receipts[0].receiptId;
+          assert.equal(hit.receiptId, id);
           assert.match(id, /^qr_[0-9a-f]{24}$/);
           const path = join(folder, n + '.json');
           exportReceipt(id, cfg, path);
-          rows.push({ got, id, path });
+          rows[n] = { got, id, path, hit };
+          return rows[n];
         }
+
+        async function read(_key, query) {
+          const n = queries.findIndex(([, q]) => q === query);
+          assert.ok(n >= 0);
+          const { path, id, hit } = await search(n);
+          const { verify, cite } = checkedReceipt(path, pack);
+          assert.equal(verify.receiptId, id);
+          assert.equal(cite.pack.byteSha256, pin.sha256);
+          // Do not consult the expected tool-specific capture to pick a rule.
+          // Compare snapshots only once the complete decision is recorded.
+          const note = load(path);
+          assert.equal(note.receipt.receiptId, id);
+          const { imageId, objectId, stateRoot } = hit;
+          const doc = await call('knolo_get', { imageId, objectId, stateRoot });
+          assert.equal(hit.start, doc.start);
+          assert.equal(hit.end, doc.end);
+          assert.equal(hit.excerpt, doc.content);
+          return { note, doc, bundleSha256: cite.bundleSha256 };
+        }
+        // A second search for the primary rule is made here only if needed.
+        // Finish the fixed regression matrix afterwards without a second export.
+        recovery.push(await runRoute(i, read, catalog));
+        for (let n = 0; n < queries.length; n++) await search(n);
       },
       program
     );
@@ -131,13 +184,13 @@ export async function compareReaders({
         row = rows[i];
       assert.equal(receipt.receiptId, row.id);
       assert.equal(receipt.query, query);
+      assert.equal(row.got, i === 1 && query === question ? 'blank' : key, query);
       const saved = load(join(root, evidence[row.got].filename));
       assert.deepEqual(receipt.returned, saved.receipt.returned);
-      // Reproduce each of the six downloads including byte formatting.
+      // Reproduce the six downloads and the shared crosscheck including byte formatting.
       // Only receipt ID, timestamp and elapsed time can change.
       if (captures.has(query)) {
-        const name = captures.get(query) + '-' + versions[i] + '.json';
-        checkEnvelope(readFileSync(row.path), load(join(root, 'study', name)));
+        checkEnvelope(readFileSync(row.path), load(template(captures.get(query), i)));
       }
     }
     if (query === question) example = describeExample(pair, evidence, pin);
@@ -154,5 +207,7 @@ export async function compareReaders({
     consumer: outcomes.filter((x) => !x.fixed).map(({ key, status }) => ({ key, status })),
     stableFixedQueries: outcomes.filter((x) => x.fixed).length,
     example,
+    fullCardGets: recovery.reduce((n, r) => n + r.trace.length, 0),
+    recovery,
   };
 }

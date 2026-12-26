@@ -1,0 +1,124 @@
+{
+  "version": "knolo-receipt-bundle-v1",
+  "type": "openclaw-knolo-query-v1",
+  "pack": {
+    "byteSha256": "9bd0f6c0649229f1d5f5b2b4e94ab12b4403ac86dfca3c0ae084fafc3a9e80c8",
+    "stateRoot": "sha256-20588febb4d54f7d98ae1150f56d8033a2185e59895cf1ebfe2e99117e1ab8f2"
+  },
+  "principal": "box:reader",
+  "policy": {
+    "version": 1,
+    "default": "deny",
+    "rules": [
+      {
+        "effect": "allow",
+        "action": "query",
+        "principal": "box:reader",
+        "kind": "chunk"
+      },
+      {
+        "effect": "allow",
+        "action": "read",
+        "principal": "box:reader",
+        "kind": "chunk"
+      }
+    ]
+  },
+  "redacted": {
+    "caller": true
+  },
+  "receipt": {
+    "version": "openclaw-knolo-query-v1",
+    "receiptId": "qr_11cc8115b6ca4bbea04497b6",
+    "createdAt": "2026-12-26T10:02:07.133Z",
+    "imageId": "slate",
+    "byteSha256": "9bd0f6c0649229f1d5f5b2b4e94ab12b4403ac86dfca3c0ae084fafc3a9e80c8",
+    "stateRoot": "sha256-20588febb4d54f7d98ae1150f56d8033a2185e59895cf1ebfe2e99117e1ab8f2",
+    "query": "Braille direction check one cell offset and one dot error",
+    "match": "partial",
+    "hitCount": 1,
+    "durationMs": 17,
+    "queryResult": {
+      "version": 1,
+      "stateRoot": "sha256-20588febb4d54f7d98ae1150f56d8033a2185e59895cf1ebfe2e99117e1ab8f2",
+      "plan": {
+        "version": 1,
+        "source": "knowledge-image-v5",
+        "kind": "chunk",
+        "filters": [],
+        "search": null,
+        "limit": 1,
+        "textQuery": {
+          "mode": "partial",
+          "terms": [
+            {
+              "text": "braille",
+              "phrase": false
+            },
+            {
+              "text": "direction",
+              "phrase": false
+            },
+            {
+              "text": "check",
+              "phrase": false
+            },
+            {
+              "text": "one",
+              "phrase": false
+            },
+            {
+              "text": "cell",
+              "phrase": false
+            },
+            {
+              "text": "offset",
+              "phrase": false
+            },
+            {
+              "text": "dot",
+              "phrase": false
+            },
+            {
+              "text": "error",
+              "phrase": false
+            }
+          ],
+          "rank": "relevance"
+        }
+      },
+      "planRoot": "sha256-6657d1f244f12de85b99680f1a216b1d559a140a0a723d5d42998be33014c11b",
+      "hits": [
+        {
+          "objectId": "sha256-5db5c862eb07c365a17b6529ae1d39076234b80af3e8b35edb037b3e27686e64",
+          "kind": "chunk"
+        }
+      ],
+      "resultRoot": "sha256-f015728ad0973370573ae91cab35353f8e68afd85992d45cd41d518b327044a2"
+    },
+    "authorization": {
+      "version": 1,
+      "stateRoot": "sha256-20588febb4d54f7d98ae1150f56d8033a2185e59895cf1ebfe2e99117e1ab8f2",
+      "policyRoot": "sha256-f8a22a5f1cc3700af15056343ba8372c80927fe5c618bd69a9ffeb46608df336",
+      "planRoot": "sha256-6657d1f244f12de85b99680f1a216b1d559a140a0a723d5d42998be33014c11b",
+      "principal": "box:reader",
+      "action": "query",
+      "decision": "allow",
+      "allowedHits": [
+        {
+          "objectId": "sha256-5db5c862eb07c365a17b6529ae1d39076234b80af3e8b35edb037b3e27686e64",
+          "kind": "chunk"
+        }
+      ],
+      "deniedHits": [],
+      "authorizationRoot": "sha256-10982c8f2477e8a692a28643e35c94c7f0535c18b9cb0ce042be08ff38db5fee"
+    },
+    "returned": [
+      {
+        "objectId": "sha256-5db5c862eb07c365a17b6529ae1d39076234b80af3e8b35edb037b3e27686e64",
+        "start": 0,
+        "end": 1355
+      }
+    ]
+  }
+}

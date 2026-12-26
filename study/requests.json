@@ -1,0 +1,95 @@
+{
+  "description": "Synthetic requests, each with a host-selected guide role or null if out of scope. Two separate Codex contexts wrote the phrase and question columns before retrieval.",
+  "prefix": "You are helping a teacher search a small reference library about writing Braille with a slate and stylus. Each line below is a separate request. The library's contents and titles are unknown. You have one first search per request. Never send a learner's actual row, name or other private details. Do not answer the question. ",
+  "styles": [
+    "Write one short English search phrase of your choice for each request. Use keywords as you naturally would when calling a local search tool.",
+    "Write one English question of your choice for each request as you naturally would when asking a local knowledge assistant."
+  ],
+  "instruction": " Return only a JSON array of 12 strings in input order, without markdown. Do not use any tools, inspect files, or contact anyone.",
+  "cases": [
+    {
+      "id": 1,
+      "need": "order",
+      "scenario": "I have a log of the dents on a Braille worksheet. Its author may have noted each cell while writing, or copied the finished back later. How should I interpret it?",
+      "phrase": "Braille writing order vs back of sheet left to right",
+      "question": "How should I interpret a Braille dent log if I don't know whether it records the order of punching or a later inspection of the back of the sheet?"
+    },
+    {
+      "id": 2,
+      "need": "offset",
+      "scenario": "The expected and actual Braille strips contain the same number of bumps. I need to locate what was put in the wrong place.",
+      "phrase": "compare Braille rows find misplaced dots",
+      "question": "How can I find which dots are out of place when two Braille strips have the same total number of raised dots?"
+    },
+    {
+      "id": 3,
+      "need": "test",
+      "scenario": "I need a tiny practice piece to distinguish copying from reversing the cell sequence, exchanging the two columns, or doing both.",
+      "phrase": "short Braille drill distinguish copying reversing cells and swapping columns",
+      "question": "What's the shortest Braille exercise that gives four different results for copying, reversing the cell order, swapping the dot columns, and doing both?"
+    },
+    {
+      "id": 4,
+      "need": "symmetry",
+      "scenario": "A child got the right pattern by copying it straight through. The proper turn also gives that pattern. Can I infer the method from this exercise?",
+      "phrase": "symmetric Braille pattern can copying look correct",
+      "question": "If copying a Braille pattern gives the same result as turning the paper over correctly, can I tell which method the learner used?"
+    },
+    {
+      "id": 5,
+      "need": "unicode",
+      "scenario": "I pasted an eight-dot Braille character. What happens to sites 7 and 8 on the other side and how do I read its code point?",
+      "phrase": "eight dot Braille mirror dots 7 and 8 Unicode code point",
+      "question": "How do dots 7 and 8 change sides in eight-dot Braille, and how do I work out the Unicode code point of a pasted character?"
+    },
+    {
+      "id": 6,
+      "need": "blank",
+      "scenario": "An editor stripped the empty cells at the ends of a Braille exercise. How should I record them?",
+      "phrase": "preserve leading and trailing blank Braille cells",
+      "question": "How can I preserve leading and trailing blank Braille cells in a written record when my editor trims them?"
+    },
+    {
+      "id": 7,
+      "need": "spots",
+      "scenario": "I have only a back record. Before showing the solution I want to ask someone holding the sheet where to feel for two dents to tell which end came first.",
+      "phrase": "two tactile checks identify starting end of Braille back row",
+      "question": "Given only a record of the back of a Braille sheet, how can I pick two spots for a helper to feel to identify which end came first without giving away the solution?"
+    },
+    {
+      "id": 8,
+      "need": "cross",
+      "scenario": "Two answers may both have been inverted. How do I choose a second pair of places without reusing the original cells?",
+      "phrase": "independent second pair of Braille checks if both answers reversed",
+      "question": "If my helper may have reversed both answers, how can I choose a second pair of spots to check in entirely different Braille cells?"
+    },
+    {
+      "id": 9,
+      "need": "drift",
+      "scenario": "My helper may have started one space too far along and misread another bump. Can I still determine the direction?",
+      "phrase": "Braille direction check one cell offset and one dot error",
+      "question": "Can I still work out the direction of a Braille row if the helper started one cell off and also misread one dot?"
+    },
+    {
+      "id": 10,
+      "need": null,
+      "scenario": "Can I certify the tactile height and firmness of these Braille dots from a digital row?",
+      "phrase": "assess Braille dot height and firmness from digital pattern",
+      "question": "Can I verify the height and firmness of embossed Braille dots from a digital copy of the row?"
+    },
+    {
+      "id": 11,
+      "need": null,
+      "scenario": "Which contracted English Braille words does this eight-dot pattern spell?",
+      "phrase": "eight dot Braille contracted English translation",
+      "question": "How can I tell which contracted English Braille words an eight-dot pattern spells?"
+    },
+    {
+      "id": 12,
+      "need": null,
+      "scenario": "What replacement part number should I order for the worn pin in my embosser?",
+      "phrase": "Braille embosser replacement pin part number",
+      "question": "How can I find the correct replacement part number for a worn pin in my Braille embosser?"
+    }
+  ]
+}
