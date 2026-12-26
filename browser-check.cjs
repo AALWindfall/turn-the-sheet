@@ -17,6 +17,63 @@ async function run(browser) {
     if (r.url() !== file && !r.url().startsWith('blob:')) failures.push('Unexpected request');
   });
   await page.goto(file);
+  await page.focus('#openReads');
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('#readCase[open]');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'closeReads');
+  const before = await page.inputValue('#back');
+  async function checkFinding(key) {
+    const id = await page.getAttribute('#choose-' + key, 'aria-describedby');
+    const headline = await page.innerText('#readHeadline');
+    assert.ok(headline.length > 4);
+    assert.equal(id, 'finding-' + key);
+    assert.equal(await page.textContent('#' + id), headline);
+  }
+  await page.click('#compareFiles summary');
+  for (const [key, expected, lastTerms, cards] of [
+    ['tools', 'review-return', ['ends?', 'ends'], ['Paired observation', 'Blank advances']],
+    ['short', 'same-read', ['observation', 'observation'], ['Paired observation', 'Paired observation']],
+    ['control', 'review-plan', ['cell?', 'cell'], ['Counting drift', 'Counting drift']],
+  ]) {
+    await page.click('#choose-' + key);
+    assert.equal(await page.getAttribute('#readFinding', 'data-result'), expected);
+    await checkFinding(key);
+    assert.deepEqual(await page.locator('#readCards .terms code:last-child').allTextContents(), lastTerms);
+    assert.deepEqual(await page.locator('#readCards h3').allTextContents(), cards);
+    for (const [i, version] of ['0.2.2', '0.2.5'].entries()) {
+      const filename = key + '-' + version + '.json';
+      const pending = page.waitForEvent('download');
+      await page.click('#saveRead' + i);
+      const item = await pending;
+      assert.equal(item.suggestedFilename(), filename);
+      const raw = [];
+      for await (const c of await item.createReadStream()) raw.push(c);
+      assert.deepEqual(Buffer.concat(raw), readFileSync(join(__dirname, 'study', filename)));
+    }
+  }
+  await page.keyboard.press('Escape');
+  assert.equal(await page.inputValue('#back'), before);
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'openReads');
+  await page.click('#lang');
+  await page.click('#openReads');
+  assert.match(await page.innerText('#readFinding'), /首条结果/);
+  assert.equal(await page.getAttribute('#searchPhrase', 'lang'), 'en');
+  for (const width of [320, 390, 640, 880, 1280]) {
+    await page.setViewportSize({ width, height: 720 });
+    for (const key of ['short', 'control', 'tools']) {
+      await page.click('#choose-' + key);
+      await checkFinding(key);
+      assert.ok(
+        await page.evaluate(() => {
+          const d = document.getElementById('readCase');
+          return d.scrollWidth <= d.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1;
+        }),
+        key + ' ' + width
+      );
+    }
+  }
+  await page.click('#closeReads');
+  await page.click('#lang');
   await page.setInputFiles('#pefFile', join(__dirname, 'practice.pef'));
   await page.waitForSelector('#pef[open]');
   assert.equal(await page.innerText('#pefValue'), '1 24 0 145');
@@ -59,7 +116,15 @@ async function run(browser) {
   assert.equal(await page.evaluate(() => document.activeElement.id), 'note-spots');
   await page.click('#checkBytes');
   await page.waitForSelector('#byteStatus.agrees');
-  assert.match(await page.innerText('#byteStatus'), /10 of 10/);
+  assert.match(await page.innerText('#byteStatus'), /16 of 16/);
+  assert.equal(
+    await page.evaluate(async () => {
+      const other = structuredClone(spotBundle);
+      other.files['tools-0.2.5.json'] = other.files['tools-0.2.2.json'];
+      return checkDigests(other);
+    }),
+    false
+  );
   assert.equal(
     await page.evaluate(async () => {
       const other = structuredClone(spotBundle);

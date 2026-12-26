@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const app = fileURLToPath(new URL('./proof.mjs', import.meta.url));
+const source = (name) => fileURLToPath(new URL(name, import.meta.url));
 const folder = mkdtempSync(join(tmpdir(), 'sheet-host-'));
 const load = (name) => JSON.parse(readFileSync(join(folder, name), 'utf8'));
 const save = (name, data) => writeFileSync(join(folder, name), JSON.stringify(data), { flag: 'wx' });
@@ -76,6 +77,31 @@ try {
   console.log(
     'A separate recipient reproduced the three citations with only the query files and this edition.'
   );
+  const compare = (a, b) => run(['compare', source('files.v5'), a, b]);
+  const original = source('receipt-spots.json');
+  assert.equal(compare(original, 'proof/receipt-spots.json').status, 'same-read');
+  assert.equal(compare(original, 'proof/receipt-cross.json').status, 'different-context');
+  const changed = compare(source('study/tools-0.2.2.json'), source('study/tools-0.2.5.json'));
+  assert.equal(changed.status, 'review-return');
+  assert.equal(changed.firstDifference, 1);
+  assert.equal(changed.details.firstTermDifference, 5);
+  assert.equal(changed.details.firstHitDifference, 1);
+  assert.equal(changed.details.returnChange, 'object');
+  assert.equal(changed.citations.length, 2);
+  assert.ok(!JSON.stringify(changed).includes('both ends'));
+  // The locked CLI permits a shorter read. The host must still flag it.
+  const shorter = load('proof/receipt-spots.json');
+  shorter.receipt.returned[0].end--;
+  save('private-example.json', shorter);
+  const sliced = compare(original, 'private-example.json');
+  assert.equal(sliced.status, 'review-return');
+  assert.deepEqual(sliced.changes, ['returned']);
+  assert.equal(sliced.details.returnChange, 'range');
+  assert.equal(sliced.details.firstHitDifference, null);
+  assert.equal(sliced.sameRead, false);
+  run(['compare', source('practice.pef'), original, original], undefined, /verifiable/);
+  run(['compare', source('files.v5'), original, 'report.json'], undefined, /verifiable/);
+  console.log('Compared live and archived queries, held a changed first hit and rejected invalid inputs.');
   const large = {
     back: ['78', '8', ...Array(60).fill('0'), '1', '12345678'].join(' '),
     front: Array(64).fill('0').join(' '),

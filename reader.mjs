@@ -41,6 +41,72 @@ export function renderPositions(host, q, zh, marks, onChange) {
   host.replaceChildren();
   const positions = readerPositions(q);
   const values = positions.map((_, i) => marks?.[i] ?? '');
+  const groups = [];
+  const mode = build('input');
+  function fill(options, index) {
+    options.replaceChildren();
+    for (const [v, en, cn] of words) {
+      const id = 's' + index + '-' + (v === '?' ? 'x' : v);
+      if (onChange && mode.checked) {
+        const button = build('button', 'probeChoice', choose(en, cn));
+        button.id = id;
+        button.type = 'button';
+        button.value = v;
+        button.setAttribute('aria-pressed', String(values[index] === v));
+        button.addEventListener('click', () => {
+          values[index] = values[index] === v ? '' : v;
+          for (const b of options.children)
+            b.setAttribute('aria-pressed', String(b.value === values[index]));
+          onChange(values.slice());
+        });
+        options.append(button);
+        continue;
+      }
+      const option = build('label');
+      const radio = build('input');
+      radio.type = 'radio';
+      radio.name = 'point-' + index;
+      radio.autocomplete = 'off';
+      radio.id = id;
+      radio.value = v;
+      radio.checked = values[index] === v;
+      radio.disabled = !onChange;
+      radio.addEventListener('change', () => {
+        values[index] = v;
+        onChange(values.slice());
+      });
+      option.append(radio, build('span', '', choose(en, cn)));
+      options.append(option);
+    }
+  }
+  if (onChange) {
+    // In browse mode a screen reader can consume the arrow keys. Keep
+    // ordinary radio groups by default and offer a button for every choice.
+    const label = build('label', 'probeMode');
+    const caption = build('span');
+    const hint = build('span', 'probeTip');
+    mode.id = 'tabChoices';
+    mode.type = 'checkbox';
+    mode.autocomplete = 'off';
+    mode.checked = host.dataset.tabChoices === 'true';
+    const describe = () => {
+      hint.textContent = mode.checked
+        ? choose('Press Space again to clear an answer.', '再按一次空格可取消选择。')
+        : choose('Useful if arrow keys read text.', '读屏器占用方向键时可开启。');
+    };
+    describe();
+    caption.append(
+      build('strong', '', choose('Use Tab and Space for all choices', '用 Tab 和空格键逐项作答')),
+      hint
+    );
+    label.append(mode, caption);
+    host.append(label);
+    mode.addEventListener('change', () => {
+      host.dataset.tabChoices = String(mode.checked);
+      describe();
+      for (const [options, index] of groups) fill(options, index);
+    });
+  }
   for (const { cell, site, index } of positions) {
     const field = build('fieldset', 'probeLine');
     const where = choose('Cell ' + cell, '第 ' + cell + ' 方');
@@ -54,30 +120,21 @@ export function renderPositions(host, q, zh, marks, onChange) {
     for (const n of [1, 4, 2, 5, 3, 6, 7, 8].slice(0, q.dots))
       grid.append(build('span', n === site ? 'probeMark' : '', String(n)));
     const options = build('div', 'probeOptions');
-    for (const [v, en, cn] of words) {
-      const option = build('label');
-      const radio = build('input');
-      radio.type = 'radio';
-      radio.name = 'point-' + index;
-      radio.autocomplete = 'off';
-      radio.id = 's' + index + '-' + (v === '?' ? 'x' : v);
-      radio.value = v;
-      radio.checked = values[index] === v;
-      radio.disabled = !onChange;
-      radio.addEventListener('change', () => {
-        values[index] = v;
-        onChange(values.slice());
-      });
-      option.append(radio, build('span', '', choose(en, cn)));
-      options.append(option);
-    }
+    groups.push([options, index]);
+    fill(options, index);
     field.append(legend, grid, label, options);
     host.append(field);
   }
 }
 export const positionStyles = `
 .probeLine{min-width:0;display:grid;grid-template-columns:46px minmax(120px,1fr) minmax(210px,1.35fr);align-items:center;gap:12px;border:0;border-bottom:1px solid #d1d5cb;padding:9px 1px;margin:0;break-inside:avoid}
-.probeLine:first-child{border-top:1px solid #d1d5cb}
+.probeMode{display:flex;align-items:center;gap:10px;background:#eef3ed;color:#174c40;border-radius:7px;padding:9px 12px;margin:8px 0 12px;font:14px/1.45 'Segoe UI',system-ui,'Microsoft YaHei',sans-serif;cursor:pointer}
+.probeMode input{accent-color:#174c40;flex:none;width:18px;height:18px;margin:0;cursor:pointer}
+.probeMode input:focus-visible{outline:3px solid #254baa;outline-offset:3px}
+.probeMode input:focus-visible+span{outline:0}
+.probeMode span{display:flex;flex-wrap:wrap;gap:1px 10px}
+.probeTip{color:#35455b}
+.probeLine:first-of-type{border-top:1px solid #d1d5cb}
 .probeHidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .probeWhere{display:grid;gap:1px;font-size:16px;line-height:1.32}
 .probeWhere span{font-size:13px;color:#35455b}
@@ -87,24 +144,28 @@ export const positionStyles = `
 .probeOptions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
 .probeOptions label{position:relative;cursor:pointer;display:block;margin:0}
 .probeOptions input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;margin:0}
-.probeOptions span{display:grid;place-items:center;text-align:center;min-height:42px;font-size:14px;line-height:1.22;font-weight:600;padding:5px 3px;color:#263a48;background:#fffef9;border:1px solid #98a39f;border-radius:7px}
-.probeOptions input:checked+span{background:#174c40;border-color:#174c40;color:white}
-.probeOptions input:focus-visible+span{outline:3px solid #254baa;outline-offset:2px}
-.probeOptions input:not(:disabled):hover+span{box-shadow:0 0 0 1px #174c40}
+.probeOptions span,.probeOptions button.probeChoice{display:grid;min-width:0;place-items:center;text-align:center;min-height:42px;font-size:14px;line-height:1.22;font-weight:600;padding:5px 3px;color:#263a48;background:#fffef9;border:1px solid #98a39f;border-radius:7px}
+.probeOptions input:checked+span,.probeOptions button.probeChoice[aria-pressed=true]{text-decoration:underline;text-underline-offset:3px;background:#174c40;border-color:#174c40;color:white}
+.probeOptions input:focus-visible+span,.probeOptions button.probeChoice:focus-visible{outline:3px solid #254baa;outline-offset:2px}
+.probeOptions input:not(:disabled):hover+span,.probeOptions button.probeChoice:hover{box-shadow:inset 0 0 0 1px #174c40}
 .probeOptions input:disabled:not(:checked)+span{color:#555f68;background:transparent;border-color:#c9cfc8}
 .probeOptions input:disabled{cursor:default}
 @media(max-width:540px){
 .probeLine{grid-template-columns:40px minmax(0,1fr);gap:7px 10px;padding:8px 2px}
 .probeWhere{display:flex;gap:4px 10px;flex-wrap:wrap;align-items:baseline}
 .probeOptions{grid-column:1/-1}
-.probeOptions span{min-height:40px}
+.probeOptions span,.probeOptions button.probeChoice{min-height:40px}
 }
-@media(forced-colors:active){.probeMap .probeMark,.probeOptions input:checked+span{outline:3px solid Highlight}.probeOptions input:focus-visible+span{outline:3px dashed Highlight}}
+@media(forced-colors:active){
+.probeMap .probeMark,.probeOptions input:checked+span,.probeOptions button.probeChoice[aria-pressed=true]{outline:3px solid Highlight}
+.probeOptions input:focus-visible+span,.probeOptions button.probeChoice:focus-visible{outline:3px dashed Highlight}
+}
 @media print{
+.probeMode{display:none}
 .probeMap .probeMark{outline:2px solid black;color:black;background:white;font-weight:bold}
-.probeOptions span,.probeOptions input:checked+span{color:black;border:0;background:white;display:flex;align-items:center;gap:5px}
-.probeOptions span::before{content:'□';font-size:20px}
-.probeOptions input:checked+span::before{content:'☒'}
+.probeOptions span,.probeOptions input:checked+span,.probeOptions button.probeChoice,.probeOptions button.probeChoice[aria-pressed=true]{color:black;text-decoration:none;border:0;background:white;display:flex;align-items:center;gap:5px}
+.probeOptions span::before,.probeOptions button.probeChoice::before{content:'□';font-size:20px}
+.probeOptions input:checked+span::before,.probeOptions button.probeChoice[aria-pressed=true]::before{content:'☒'}
 .probeLine{grid-template-columns:46px 1fr 1.4fr;gap:8px}
 .probeOptions{grid-column:auto}
 }`;

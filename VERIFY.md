@@ -4,7 +4,7 @@ The [image](files.v5) contains only [nine original guide cards](field-guide.md).
 
 ## A two-terminal review
 
-[Windows, Linux and browser checks](study/PLATFORMS.md) · [External data and error models](study/README.md)
+[Orca, Windows and Linux checks](study/PLATFORMS.md) · [External data and error models](study/README.md) · [Compare MCP search results](study/RETRIEVAL.md)
 
 Use Node.js 22.13+ and npm in a fresh checkout. Run all commands from the repository root. The lockfile pins Knolo Box 0.1.2, CLI 6.2.11, Core 6.2.4, MCP 0.2.4 and Tools 0.2.2. After installation, all required checks run locally. Use new output directories.
 
@@ -35,7 +35,7 @@ Compare each `live` entry’s `objectId`, `verify.receiptId` and `cite.bundleSha
 
 ## Check a single receipt directly
 
-Use the official CLI with the original image and one saved bundle. The same bytes are available inside the offline page under **Guide and query receipts**. Its **Check 10 file digests** button compares the image and nine bundles with embedded digests. Check [the pin](pin.json) against the competition listing separately.
+Use the official CLI with the original image and one saved bundle. The same bytes are available inside the offline page under **Guide and query receipts**. Its **Check 16 file digests** button compares the image, nine guide receipts and six search comparison receipts with embedded digests. Check [the pin](pin.json) against the competition listing separately.
 
 ```sh
 node node_modules/@knolo/cli/bin/knolo.mjs receipt verify receipt-drift.json --pack files.v5
@@ -63,15 +63,15 @@ npm run check
 npm run handoff
 ```
 
-- `check` checks the HTML build, unit tests, the two-cell grid and `replay`. [The verifier](proof.mjs) checks the image digest, state root, policy and source digest. It verifies and cites every saved receipt with the CLI. It checks the exact bytes returned, object ID, section and embedded example result. Each valid receipt is also tried against all eight other cards. Application binding rejects 72 wrong assignments per set.
-- `replay` mounts the published image independently. Nine additional fixed searches must select the expected first hits and two unrelated controls must return no hit. It repeats the decision demo, checks an exported three-file transfer, rebuilds with Knolo Box and verifies another nine fresh bundles. The image bytes, state root, selected objects and probe results must repeat.
+- `check` runs the HTML build check, unit tests, two-cell grid and `replay`. [The verifier](proof.mjs) checks the image digest, state root, policy and source digest. It verifies and cites all 15 saved receipts with the CLI. The nine fixed guide searches are bound to exact bytes, object IDs, sections and example results. Trying every other card rejects 72 wrong assignments per set. The six other receipts form three [before and after comparisons](study/RETRIEVAL.md).
+- `replay` mounts the published image independently. Nine pre-existing consumer questions must select the expected first hits with the locked tools. Two unrelated controls must return no hit. It repeats the decision demo, checks an exported three-file transfer, rebuilds with Knolo Box and verifies another nine fresh bundles. The image bytes, state root, selected objects and probe results must repeat.
 - `handoff` exercises the actual commands in separate processes with synthetic data. It issues a reader page, accepts a simulated response, reopens the report, checks the three shared lookups and exercises a 128-job batch. It rejects a forged decision, a bad second line and an over-limit batch.
 
-For a fresh set of all nine bundles, use `node proof.mjs record fresh-evidence`. The publisher writes the guide to a temporary files-only scope, checks the export report, and copies the image, policy, pin and evidence without the local paths. The script creates temporary home, config, cache and audit locations. It does not configure your MCP host.
+For a fresh set of the nine guide bundles, use `node proof.mjs record fresh-evidence`. The publisher writes the guide to a temporary files-only scope, checks the export report, and copies the image, policy, pin and evidence without the local paths. The script creates temporary home, config, cache and audit locations. It does not configure your MCP host.
 
 ## Two people, one strip
 
-**Browser only.** On the first example choose **Ask a reader → Keep private copy** and **Save reader page**. Give only the generated HTML to the reader. They can print it or select answers and **Save reply**. Return the JSON privately. After a restart, use **Open a saved check…** to restore the private copy, then **Open reply…**. Save the resulting private report. Opening a completed report checks its contents again.
+**Browser only.** On the first example choose **Ask a reader → Keep private copy** and **Save reader page**. Give only the generated HTML to the reader. They can print it or select answers and **Save reply**. If arrow keys move the reading cursor, [switch to Tab and Space](study/PLATFORMS.md#reader-keyboard-check). Return the JSON privately. After a restart, use **Open a saved check…** to restore the private copy, then **Open reply…**. Save the resulting private report. Opening a completed report checks its contents again.
 
 **Host and reader.** For an equivalent exercise run this command in PowerShell or a POSIX shell.
 
@@ -106,6 +106,8 @@ In JSON, `marks` uses **pair order** followed by extras. The page converts autom
 
 | Command after `node proof.mjs` | Input and behavior |
 | --- | --- |
+| `compare [image.v5 before.json after.json]` | Verify and cite two caller-redacted query bundles against one image. Compare context, plan, hits and byte ranges. Without arguments, run the three saved comparisons. |
+| `readers` | Run the [two-version experiment](study/RETRIEVAL.md) after installing the optional second reader. |
 | `review [file]` | New request or private report. Reads stdin if no file is given. Returns a checked report plus fresh query evidence. |
 | `issue NEW_DIR` | Request on stdin. Writes `private.json` and, when possible, `question.html`. |
 | `accept PRIVATE REPLY` | Checks a pending private file and the complete matching answer. Recomputes all observations before returning a report. |

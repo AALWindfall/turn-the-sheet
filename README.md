@@ -2,9 +2,9 @@
 
 A teacher has a Braille exercise and a record of the dents on the back. A second reader has the paper. Nobody wrote down which end came first. **The same record can be perfect or eight marks off. What should the reader check without seeing the answer key?**
 
-[Download the project](https://github.com/AALWindfall/turn-the-sheet/archive/refs/heads/main.zip), extract it and open [Turn-the-Sheet.html](Turn-the-Sheet.html). The single file works offline in English and 中文. It carries the Knolo image, all nine query receipts and the checker.
+[Download the project](https://github.com/AALWindfall/turn-the-sheet/archive/refs/heads/main.zip), extract it and open [Turn-the-Sheet.html](Turn-the-Sheet.html). The offline file includes the checker, the Knolo image, nine guide receipts and six receipts from a comparison of two search tool versions. Choose **Try a miscount** for the paper or **Knolo receipts** for the search experiment.
 
-中文用户可直接打开 HTML，选「试试看数偏一方」，再试「错位加误读」。分享时只给持纸人「保存问题页」生成的文件。私有底稿含完整记录。
+打开 HTML，选「试试看数偏一方」或「Knolo 回执」。只把「保存问题页」生成的文件发给持纸人。读屏器占用方向键时，可勾选「用 Tab 和空格键逐项作答」。
 
 ## Try a miscount
 
@@ -18,7 +18,15 @@ A teacher has a Braille exercise and a record of the dents on the back. A second
 
 Choose **Ask a reader**. Keep the private copy and share only the [reader page](question.png). It gives positions, the grid size and a return ID. The reader can print it or send back a saved reply. **Open reply…** checks the ID and coordinates. The target never decides which question to ask or which order to accept.
 
+If a screen reader uses arrow keys to read text, select **Use Tab and Space for all choices**. Tab moves through each answer. Space selects it or clears it. [Repeat the keyboard check with Orca](study/PLATFORMS.md#reader-keyboard-check).
+
 Already know the order? [Trace a misplaced mark across both faces](positions.png). You can also take a target from [a PEF file](practice.pef). Use one complete, aligned strip of 1–64 cells, back facing you, top edge up. [Both interpretations](order.png) remain available when the order is unknown.
+
+## Same pin, same question, different card
+
+Ask `Which paired observation can test both ends?` against this one image. With Knolo Tools 0.2.2 the first hit is **Paired observation**. With 0.2.5 the last search term changes from `ends?` to `ends` and **Blank advances** comes first. Both receipts verify. [Inspect the two recorded reads](lookups.png) or [repeat the experiment and compare your own receipts](study/RETRIEVAL.md).
+
+The checker uses `paired observation` and checks the entire returned section before using it. All nine fixed lookups stayed stable in this experiment. The same comparison command can [locate a missing third passage in another publisher’s pack](study/RETRIEVAL.md#try-a-second-image-from-a-different-publisher).
 
 ## Replay with Knolo
 
@@ -28,11 +36,12 @@ Run with Node.js 22.13+ and npm.
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund
+npm run compare
 npm run demo
 npm run check
 ```
 
-[Guide](field-guide.md) · [Verification and citation outputs](evidence.json) · [Pin](pin.json) · [Reproduce the comparisons](study/README.md) · [Windows and Linux tests](study/PLATFORMS.md)
+[Guide](field-guide.md) · [Verification and citation outputs](evidence.json) · [Pin](pin.json) · [Reproduce the observation study](study/README.md) · [Orca, Windows and Linux](study/PLATFORMS.md)
 
 ```text
 sha256     9bd0f6c0649229f1d5f5b2b4e94ab12b4403ac86dfca3c0ae084fafc3a9e80c8

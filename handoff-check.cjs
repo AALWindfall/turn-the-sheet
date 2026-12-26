@@ -70,6 +70,9 @@ async function inspect(browser, tmp) {
   assert.match(await peer.innerText('#intro'), /空方/);
   const focus = () => peer.evaluate(() => document.activeElement.id);
   await peer.focus('#print');
+  await peer.keyboard.press('Tab');
+  assert.equal(await focus(), 'tabChoices');
+  assert.ok(!(await peer.isChecked('#tabChoices')));
   // Physical order on the page: C1/S1, C1/S4, C2/S4, C2/S5, C3/S5, C4/S1.
   // Simulate a reader one cell too far right: clear, clear, clear, dent, clear, dent.
   for (const [i, dent] of [
@@ -92,6 +95,71 @@ async function inspect(browser, tmp) {
   assert.equal(reply.marks, '011000');
   assert.deepEqual(Object.keys(reply).sort(), ['dots', 'format', 'guards', 'id', 'marks', 'pairs', 'width']);
   assert.equal(reply.id, first.question.id);
+  // Screen readers can use the arrow keys for browsing. Test this path with
+  // Tab and Space alone from the first focusable element in a new session.
+  const keys = await open(pathToFileURL(name).href, 'en-US', { width: 320, height: 720 });
+  const tab = async (id) => {
+    await keys.keyboard.press('Tab');
+    assert.equal(await keys.evaluate(() => document.activeElement.id), id);
+  };
+  const space = () => keys.keyboard.press('Space');
+  await tab('language');
+  await tab('print');
+  await tab('tabChoices');
+  await space();
+  assert.equal(await keys.locator('#rows button[aria-pressed]').count(), 18);
+  assert.ok(await keys.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  for (const [i, answer] of [[0, '0'], [4, '0'], [5, '0'], [2, '1'], [3, '0'], [1, '1']]) {
+    for (const v of ['1', '0', 'x']) {
+      const id = 's' + i + '-' + v;
+      await tab(id);
+      if (v !== answer) continue;
+      await space();
+      assert.equal(await keys.getAttribute('#' + id, 'aria-pressed'), 'true');
+      assert.ok(await keys.isDisabled('#return') === (i !== 1));
+    }
+  }
+  await tab('return');
+  const keyDownload = keys.waitForEvent('download');
+  await space();
+  const streams = [];
+  for await (const part of await (await keyDownload).createReadStream()) streams.push(part);
+  assert.deepEqual(JSON.parse(Buffer.concat(streams).toString('utf8')), reply);
+  await keys.click('#s0-x');
+  assert.equal(await keys.getAttribute('#s0-0', 'aria-pressed'), 'false');
+  assert.equal(await keys.locator('#rows button[aria-pressed=true]').count(), 6);
+  assert.equal(JSON.parse(await download(keys, '#return')).marks, '?11000');
+  await keys.click('#s0-x');
+  assert.ok(await keys.isDisabled('#return'));
+  await keys.click('#language');
+  assert.ok(await keys.isChecked('#tabChoices'));
+  assert.equal(await keys.locator('#rows button[aria-pressed=true]').count(), 5);
+  assert.equal(await keys.innerText('#s0-0'), '无凹点');
+  await keys.click('#s0-0');
+  await keys.uncheck('#tabChoices');
+  assert.ok(await keys.isChecked('#s0-0'));
+  assert.deepEqual(JSON.parse(await download(keys, '#return')), reply);
+  await keys.check('#tabChoices');
+  await keys.emulateMedia({ media: 'print' });
+  assert.ok(!(await keys.isVisible('#tabChoices')));
+  assert.equal(await keys.locator('#rows button:visible').count(), 18);
+  await keys.context().close();
+  // The private form uses the same controls. Toggling input style must
+  // preserve partial work without adding anything to the shared question.
+  await owner.check('#s0-0');
+  await owner.check('#tabChoices');
+  assert.equal(await owner.getAttribute('#s0-0', 'aria-pressed'), 'true');
+  await owner.click('#s0-0');
+  for (const [i, v] of [...'011000'].entries()) {
+    assert.ok(await owner.isDisabled('#checkPair'));
+    await owner.click('#s' + i + '-' + v);
+  }
+  assert.ok(await owner.isEnabled('#checkPair'));
+  assert.deepEqual(await download(owner, '#getQuestion'), sheet);
+  await owner.click('#checkPair');
+  assert.equal(await owner.locator('#tabChoices').count(), 0);
+  const direct = JSON.parse(await download(owner, '#saveSpots'));
+  assert.deepEqual(direct.reply, reply);
   writeFileSync(join(tmp, 'reply.json'), JSON.stringify(reply, null, 2) + '\n');
   if (process.argv[2]) {
     await peer.screenshot({ path: join(tmp, 'observer.png'), fullPage: true });
@@ -126,8 +194,10 @@ async function inspect(browser, tmp) {
   await transfer(fresh, '#replyFile', reply);
   await fresh.waitForSelector('#spotResult');
   assert.match(await fresh.innerText('#spotSummary'), /cell 1 site 4/);
+  assert.equal(await fresh.locator('#tabChoices').count(), 0);
   assert.ok(!(await fresh.isVisible('#inspectPair')));
   const result = JSON.parse(await download(fresh, '#saveSpots'));
+  assert.deepEqual(direct, result);
   assert.equal(result.evaluation.comparison, null);
   assert.equal(result.evaluation.reason, 'guard');
   assert.deepEqual(result.evaluation.revisit, [{ cell: 1, site: 4 }]);
@@ -146,7 +216,7 @@ async function inspect(browser, tmp) {
   assert.equal(await fresh.inputValue('#order'), 'unknown');
   assert.deepEqual(errors, []);
   console.log(
-    'Offline handoff passed. Keyboard response, language switch, new owner session, stale reply, wrong location and edited report checked.'
+    'Offline handoff passed. Radio groups and Tab/Space buttons agreed across sessions and languages. Stale replies, wrong locations and edited reports were rejected.'
   );
 }
 (async () => {

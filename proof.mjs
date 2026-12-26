@@ -17,6 +17,7 @@ import {
   realpathSync,
   copyFileSync,
   statSync,
+  lstatSync,
 } from 'node:fs';
 import { check, layouts, textRow, transform, describe, RowError, parseRow } from './slate.mjs';
 import { openKnowledgeImageV5 } from '@knolo/core';
@@ -42,6 +43,8 @@ import {
 } from './crosscheck.mjs';
 import { readerHTML } from './reader.mjs';
 import { queryKeys, readExchange, writeExchange } from './transfer.mjs';
+import { compareReads } from './receipt-diff.mjs';
+import { consumerQuestions, compareReaders, describeExample } from './study/readers.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const cli = fileURLToPath(new URL('bin/knolo.mjs', import.meta.resolve('@knolo/cli/package.json')));
@@ -134,8 +137,8 @@ function build(out) {
   write(join(out, 'pin.json'), pin);
   return pin;
 }
-async function session(cfg, body) {
-  const child = spawn(process.execPath, [mcp, '--config', cfg], {
+async function session(cfg, body, program = mcp) {
+  const child = spawn(process.execPath, [program, '--config', cfg], {
     ...options,
     stdio: ['pipe', 'pipe', 'pipe'],
   });
@@ -167,7 +170,7 @@ async function session(cfg, body) {
     const init = await request('initialize', {
       protocolVersion: '2025-11-25',
       capabilities: {},
-      clientInfo: { name: 'sheet-reader', version: '1.1.0' },
+      clientInfo: { name: 'sheet-reader', version: read(join(root, 'package.json')).version },
     });
     assert.equal(init.serverInfo.name, 'knolo');
     send({ method: 'notifications/initialized' });
@@ -747,6 +750,10 @@ function verify(folder, verbose = true) {
 }
 async function replay() {
   const { pin, evidence } = verify(root);
+  const difference = compareFiles([]);
+  console.log(
+    'Same question / ' + difference.status + ' / ' + difference.reads.map((x) => x.card).join(' -> ')
+  );
   await tryReceiver(pin, evidence);
   const demo = walkthrough(await liveSpots(pin, evidence));
   const sessionRules = await liveReview(pin, evidence);
@@ -777,26 +784,106 @@ async function replay() {
 // These are fixed regression cases, not a measure of arbitrary search accuracy.
 async function tryReceiver(pin, evidence) {
   const cfg = mountConfig(root, pin, join(scratch, 'consumer'));
-  const probes = [
-    ['order', 'Was the punch log recorded from the right?'],
-    ['offset', 'How can two equal totals hide a missing mark?'],
-    ['test', 'Which calibration strip distinguishes the four layouts?'],
-    ['symmetry', 'Can symmetry hide the method?'],
-    ['unicode', 'Where is the bottom pair in Unicode?'],
-    ['blank', 'Can I trim blank advances at the ends?'],
-    ['spots', 'Which paired observation can test both ends?'],
-    ['cross', 'Independent crosscheck with a second pair'],
-    ['drift', 'Can counting drift by one cell?'],
-    [null, 'weather forecast'],
-    [null, 'guitar tuning'],
-  ];
   await session(cfg, async (call) => {
-    for (const [key, query] of probes) {
+    for (const [key, query] of consumerQuestions) {
       const result = await call('knolo_search', { query, imageIds: ['slate'], limit: 1 });
-      assert.equal(result.hits[0]?.objectId, key === null ? undefined : evidence[key].objectId, query);
+      assert.equal(
+        result.hits[0]?.objectId,
+        key === null ? undefined : evidence[key].objectId,
+        query + ' / Unexpected first hit. Restore the locked dependencies and run node proof.mjs compare.'
+      );
     }
   });
   console.log('Consumer mount / nine top hits and two empty controls as expected.');
+}
+function snapshot(source, path, bound) {
+  const file = lstatSync(source);
+  assert.ok(file.isFile() && file.size > 0 && file.size <= bound);
+  const bytes = readFileSync(source);
+  assert.equal(bytes.length, file.size);
+  writeFileSync(path, bytes, { flag: 'wx', mode: 0o600 });
+  return bytes;
+}
+
+// Read each input once. Both official CLI calls and the comparison use
+// the same snapshot. Avoid putting queries, names or paths in the output.
+function checkPair([image, left, right], folder) {
+  const pack = join(folder, 'input.v5');
+  snapshot(image, pack, 32 * 1024 * 1024);
+  const citations = [];
+  const notes = [left, right].map((input, i) => {
+    const path = join(folder, i + '.json');
+    const bytes = snapshot(input, path, 1024 * 1024);
+    const note = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+    assert.equal(note.version, 'knolo-receipt-bundle-v1');
+    assert.equal(note.type, 'openclaw-knolo-query-v1');
+    assert.equal(note.redacted?.caller, true);
+    const { verify, cite } = checkedReceipt(path, pack);
+    assert.equal(verify.receiptId, note.receipt.receiptId);
+    assert.equal(verify.principal, note.principal);
+    assert.equal(cite.version, 'knolo-verified-answer-v1');
+    assert.deepEqual(cite.pack, { byteSha256: verify.byteSha256, stateRoot: verify.stateRoot });
+    assert.equal(note.pack.byteSha256, cite.pack.byteSha256);
+    assert.equal(note.pack.stateRoot, cite.pack.stateRoot);
+    assert.ok(Array.isArray(note.receipt.returned) && Array.isArray(note.receipt.queryResult.hits));
+    citations.push(cite);
+    return note;
+  });
+  return { notes, report: { ...compareReads(...notes), citations } };
+}
+function compareFiles(args) {
+  const local = () => mkdtempSync(join(scratch, 'compare-'));
+  if (!args.length) {
+    bindEdition(read(join(root, 'pin.json')));
+    const evidence = read(join(root, 'evidence.json'));
+    const manifest = read(join(root, 'study', 'reads.json'));
+    const stored = {};
+    for (const [key, expected, query, cards] of [
+      ['tools', 'review-return', consumerQuestions[6][1], ['spots', 'blank']],
+      ['short', 'same-read', evidence.spots.query, ['spots', 'spots']],
+      ['control', 'review-plan', consumerQuestions[8][1], ['drift', 'drift']],
+    ]) {
+      const files = ['0.2.2', '0.2.5'].map((tools, i) => {
+        const item = manifest[key][i];
+        assert.equal(item.tools, tools);
+        assert.equal(item.key, cards[i]);
+        assert.equal(item.file, key + '-' + tools + '.json');
+        return join(root, 'study', item.file);
+      });
+      const result = checkPair([join(root, 'files.v5'), ...files], local());
+      assert.equal(result.report.status, expected);
+      for (const [i, note] of result.notes.entries()) {
+        assert.equal(result.report.citations[i].bundleSha256, 'sha256-' + manifest[key][i].sha256);
+        assert.equal(note.receipt.query, query);
+        const saved = read(join(root, 'receipt-' + cards[i] + '.json'));
+        assert.deepEqual(note.receipt.returned, saved.receipt.returned);
+        assert.deepEqual(note.policy, saved.policy);
+      }
+      stored[key] = result;
+    }
+    const example = describeExample(stored.tools, evidence, release);
+    return { ...example, shortQuery: stored.short.report.status, control: stored.control.report.status };
+  }
+  try {
+    return checkPair(args, local()).report;
+  } catch {
+    throw new RowError('expected one image and two verifiable caller-redacted query bundles', 'compare');
+  }
+}
+async function readers() {
+  const { pin, evidence } = verify(root, false);
+  return compareReaders({
+    root,
+    scratch,
+    pin,
+    evidence,
+    topics,
+    mountConfig,
+    session,
+    checkPair,
+    exportReceipt: (id, cfg, file) =>
+      run(cli, ['receipt', 'export', id, '--config', cfg, '--out', file, '--redact']),
+  });
 }
 async function decide() {
   // Only fixed guide queries travel to MCP during record/replay. Custom data stays in this process.
@@ -848,6 +935,9 @@ try {
   )
     await reviewCommand(command, args, receipts, privateOutput);
   else if (['batch', 'trial'].includes(command) && !args.length) await runBatch(command === 'trial', receipts);
+  else if (command === 'compare' && [0, 3].includes(args.length))
+    console.log(JSON.stringify(compareFiles(args), null, 2));
+  else if (command === 'readers' && !args.length) console.log(JSON.stringify(await readers(), null, 2));
   else if (command === 'audit' && args.length === 1 && arg)
     console.log(
       JSON.stringify(
@@ -866,7 +956,7 @@ try {
   } else if (command === 'decide' && args.length === 0) await decide();
   else
     throw new RowError(
-      'Use demo, review [private.json], issue <new-directory>, accept <private.json> <reply.json>, batch, trial, audit <receipt-directory>, verify, replay, inspect, decide, mount <new-directory> or record <new-directory>',
+      'Use demo, review [private.json], issue <new-directory>, accept <private.json> <reply.json>, batch, trial, audit <receipt-directory>, compare [image before after], readers, verify, replay, inspect, decide, mount <new-directory> or record <new-directory>',
       'usage'
     );
 } catch (error) {
