@@ -37,10 +37,18 @@ try {
   const initial = run(['issue', 'practice'], JSON.stringify(base));
   const pending = load('practice/private.json');
   assert.deepEqual(initial.report, pending);
+  assert.equal(initial.partialConflict, null);
   const q = pending.question;
   const page = readFileSync(join(folder, 'practice', 'question.html'), 'utf8');
   assert.ok(page.includes(q.id));
-  for (const hidden of [base.back, base.front, 'stateRoot', 'reconstructedFront'])
+  for (const hidden of [
+    base.back,
+    base.front,
+    'stateRoot',
+    'reconstructedFront',
+    'explainPartial',
+    'partialConflict',
+  ])
     assert.ok(!page.includes(hidden));
   const answer = { ...q, format: 'turn-the-sheet/reply/1', marks: '011000' };
   save('reply.json', answer);
@@ -54,11 +62,54 @@ try {
     'proof',
   ]);
   const { report, live } = checked;
+  assert.equal(checked.partialConflict, null);
   assert.equal(report.evaluation.reason, 'guard');
   assert.equal(report.evaluation.comparison, null);
   assert.deepEqual(report.evaluation.revisit, [{ cell: 1, site: 4 }]);
   assert.deepEqual(load('report.json'), report);
   assert.deepEqual(run(['review', 'report.json']).report, report);
+  // A partial conflict is a fresh private explanation. The versioned report
+  // still contains only the original decision and the unanswered positions.
+  const certain = [{ cell: 1, site: 4 }];
+  const opposed = [
+    { cell: 1, site: 1 },
+    { cell: 3, site: 5 },
+    { cell: 4, site: 1 },
+  ];
+  const partials = [
+    ['011?00', { reason: 'fixed', certain, opposed: [] }, 3],
+    ['10?010', { reason: 'split', certain: [], opposed }, 2],
+    ['10?000', { reason: 'both', certain, opposed }, 2],
+    ['10?110', null, 2],
+  ];
+  const reports = partials.map(([marks, expected, cell], i) => {
+    const file = 'partial-' + i + '.json';
+    const saved = 'partial-report-' + i + '.json';
+    save(file, { ...answer, marks });
+    const accepted = run(['accept', 'practice/private.json', file, '--report', saved]);
+    const stored = load(saved);
+    assert.deepEqual(accepted.partialConflict, expected);
+    assert.deepEqual(stored, accepted.report);
+    assert.equal(Object.hasOwn(stored, 'partialConflict'), false);
+    assert.deepEqual(stored.evaluation, {
+      findings: [i === 0 ? 'scan' : 'punch', 'wait'],
+      reason: 'partial',
+      decision: 'wait',
+      revisit: [{ cell, site: 5 }],
+      comparison: null,
+    });
+    return stored;
+  });
+  const reopened = run(['review', 'partial-report-2.json']);
+  assert.deepEqual(reopened.report, reports[2]);
+  assert.deepEqual(reopened.partialConflict, partials[2][1]);
+  const lines = (jobs) => jobs.map((j) => JSON.stringify(j)).join('\n') + '\n';
+  const mixed = run(['batch'], lines([report, ...reports, pending]));
+  assert.deepEqual(mixed.jobs, [report, ...reports, pending]);
+  assert.deepEqual(mixed.partialConflicts, [null, ...partials.map((p) => p[1]), null]);
+  console.log(
+    'Partial replies kept their original reports. Accept, review and batch agreed on private warnings.'
+  );
   run(['batch'], linesForOverflow(), /too many jobs/);
   function linesForOverflow() {
     return (JSON.stringify(base) + '\n').repeat(129);
@@ -108,9 +159,9 @@ try {
     dots: 8,
   };
   const batch = [report, large, { back: '0 1 0 1', dots: 6 }, ...Array(125).fill(base)];
-  const lines = (jobs) => jobs.map((j) => JSON.stringify(j)).join('\n') + '\n';
-  const { jobs } = run(['batch'], lines(batch));
+  const { jobs, partialConflicts } = run(['batch'], lines(batch));
   assert.equal(jobs.length, 128);
+  assert.deepEqual(partialConflicts, Array(128).fill(null));
   assert.deepEqual(jobs[0], report);
   assert.equal(jobs[1].question.width, 64);
   assert.equal(jobs[1].evaluation.decision, 'ask');

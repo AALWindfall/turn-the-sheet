@@ -44,7 +44,11 @@ import {
 import { readerHTML } from './reader.mjs';
 import { queryKeys, readExchange, writeExchange } from './transfer.mjs';
 import { compareReads } from './receipt-diff.mjs';
-import { consumerQuestions, compareReaders, describeExample } from './study/readers.mjs';
+import { checkBaseline } from './baseline.mjs';
+import { checkCoverage } from './coverage.mjs';
+import { explainPartial } from './notice.mjs';
+import { consumerQuestions, compareReaders, describeExample, runRoute } from './study/readers.mjs';
+import { cardTexts, recordedGet } from './recovery.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const cli = fileURLToPath(new URL('bin/knolo.mjs', import.meta.resolve('@knolo/cli/package.json')));
@@ -163,9 +167,13 @@ async function session(cfg, body, program = mcp) {
       return msg.result;
     }
   }
-  const call = async (name, args = {}) =>
-    (await request('tools/call', { name, arguments: args })).structuredContent;
-  const watchdog = setTimeout(() => child.kill(), 120000);
+  const call = async (name, args = {}) => {
+    const reply = await request('tools/call', { name, arguments: args });
+    assert.ok(reply.content.length === 1 && reply.content[0].type === 'text');
+    assert.deepEqual(JSON.parse(reply.content[0].text), reply.structuredContent);
+    return reply.structuredContent;
+  };
+  const watchdog = setTimeout(() => child.kill(), 240000);
   try {
     const init = await request('initialize', {
       protocolVersion: '2025-11-25',
@@ -275,7 +283,7 @@ function checkedReceipt(path, pack) {
   assert.equal(cite.bundleSha256, 'sha256-' + digest(readFileSync(path)));
   return { verify, cite };
 }
-function mountConfig(folder, pin, dest) {
+function mountConfig(folder, pin, dest, maxHits) {
   const cfg = join(dest, 'knolo-mcp.json'),
     auditDir = join(dest, 'audit');
   mkdirSync(dest, { mode: 0o700 });
@@ -283,6 +291,7 @@ function mountConfig(folder, pin, dest) {
   write(cfg, {
     agentId: 'reader',
     auditDir,
+    maxHits,
     mounts: [
       {
         id: 'slate',
@@ -555,7 +564,12 @@ async function runBatch(trial, receipts) {
   });
   exportQueries(receipts, live);
   console.log(
-    JSON.stringify({ jobs, live, scope: 'Private reports. All jobs used the same three live guide queries.' })
+    JSON.stringify({
+      jobs,
+      partialConflicts: jobs.map(explainPartial),
+      live,
+      scope: 'Private reports. All jobs used the same three live guide queries.',
+    })
   );
 }
 async function reviewCommand(command, files, receipts, privateOutput) {
@@ -612,6 +626,7 @@ async function reviewCommand(command, files, receipts, privateOutput) {
       {
         rechecked,
         report,
+        partialConflict: explainPartial(report),
         live,
         scope: 'Private output. Share only the generated question.html. Receipts cover the guide queries.',
       },
@@ -746,14 +761,28 @@ function verify(folder, verbose = true) {
     console.log(
       'Rejected ' + rejected + ' mismatched bindings. All ' + notes.length + ' receipts verified and cited.'
     );
-  return { pin, evidence };
+  return { pin, evidence, image, notes, policy };
 }
 async function replay() {
-  const { pin, evidence } = verify(root);
-  const difference = compareFiles([]);
+  const edition = verify(root);
+  const { pin, evidence } = edition;
+  const stored = compareSaved();
+  const difference = comparisonSummary(stored);
   console.log(
     'Same question / ' + difference.status + ' / ' + difference.reads.map((x) => x.card).join(' -> ')
   );
+  for (const path of await recoverSaved(edition, stored))
+    console.log(
+      'Tools ' +
+        path.tools +
+        ' / ' +
+        path.trace.map((t) => t.card + ' ' + t.action).join(' -> ') +
+        ' / ' +
+        path.paper.marks +
+        ' / ' +
+        path.paper.reason +
+        ' / recheck cell 1 site 4.'
+    );
   await tryReceiver(pin, evidence);
   const demo = walkthrough(await liveSpots(pin, evidence));
   const sessionRules = await liveReview(pin, evidence);
@@ -822,65 +851,121 @@ function checkPair([image, left, right], folder) {
     assert.equal(verify.receiptId, note.receipt.receiptId);
     assert.equal(verify.principal, note.principal);
     assert.equal(cite.version, 'knolo-verified-answer-v1');
-    assert.deepEqual(cite.pack, { byteSha256: verify.byteSha256, stateRoot: verify.stateRoot });
-    assert.equal(note.pack.byteSha256, cite.pack.byteSha256);
-    assert.equal(note.pack.stateRoot, cite.pack.stateRoot);
+    const identity = { byteSha256: verify.byteSha256, stateRoot: verify.stateRoot };
+    const reference = note.pack.reference;
+    if (reference !== undefined) assert.equal(typeof reference, 'string');
+    assert.deepEqual(note.pack, reference === undefined ? identity : { ...identity, reference });
+    assert.deepEqual(cite.pack, note.pack);
     assert.ok(Array.isArray(note.receipt.returned) && Array.isArray(note.receipt.queryResult.hits));
-    citations.push(cite);
+    // Keep publisher labels in the comparison but out of the host log.
+    citations.push({ version: cite.version, bundleSha256: cite.bundleSha256, pack: identity });
     return note;
   });
   return { notes, report: { ...compareReads(...notes), citations } };
 }
-function compareFiles(args) {
+function compareSaved() {
   const local = () => mkdtempSync(join(scratch, 'compare-'));
-  if (!args.length) {
-    bindEdition(read(join(root, 'pin.json')));
-    const evidence = read(join(root, 'evidence.json'));
-    const manifest = read(join(root, 'study', 'reads.json'));
-    const stored = {};
-    for (const [key, expected, query, cards] of [
-      ['tools', 'review-return', consumerQuestions[6][1], ['spots', 'blank']],
-      ['short', 'same-read', evidence.spots.query, ['spots', 'spots']],
-      ['control', 'review-plan', consumerQuestions[8][1], ['drift', 'drift']],
-    ]) {
-      const files = ['0.2.2', '0.2.5'].map((tools, i) => {
-        const item = manifest[key][i];
-        assert.equal(item.tools, tools);
-        assert.equal(item.key, cards[i]);
-        assert.equal(item.file, key + '-' + tools + '.json');
-        return join(root, 'study', item.file);
-      });
-      const result = checkPair([join(root, 'files.v5'), ...files], local());
-      assert.equal(result.report.status, expected);
-      for (const [i, note] of result.notes.entries()) {
-        assert.equal(result.report.citations[i].bundleSha256, 'sha256-' + manifest[key][i].sha256);
-        assert.equal(note.receipt.query, query);
-        const saved = read(join(root, 'receipt-' + cards[i] + '.json'));
-        assert.deepEqual(note.receipt.returned, saved.receipt.returned);
-        assert.deepEqual(note.policy, saved.policy);
-      }
-      stored[key] = result;
+  bindEdition(read(join(root, 'pin.json')));
+  const evidence = read(join(root, 'evidence.json'));
+  const manifest = read(join(root, 'study', 'reads.json'));
+  const stored = {};
+  for (const [key, expected, query, cards] of [
+    ['tools', 'review-return', consumerQuestions[6][1], ['spots', 'blank']],
+    ['short', 'same-read', evidence.spots.query, ['spots', 'spots']],
+    ['control', 'review-plan', consumerQuestions[8][1], ['drift', 'drift']],
+  ]) {
+    const files = ['0.2.2', '0.2.5'].map((tools, i) => {
+      const item = manifest[key][i];
+      assert.equal(item.tools, tools);
+      assert.equal(item.key, cards[i]);
+      assert.equal(item.file, key + '-' + tools + '.json');
+      return join(root, 'study', item.file);
+    });
+    const result = checkPair([join(root, 'files.v5'), ...files], local());
+    assert.equal(result.report.status, expected);
+    for (const [i, note] of result.notes.entries()) {
+      assert.equal(result.report.citations[i].bundleSha256, 'sha256-' + manifest[key][i].sha256);
+      assert.equal(note.receipt.query, query);
+      const saved = read(join(root, 'receipt-' + cards[i] + '.json'));
+      assert.deepEqual(note.receipt.returned, saved.receipt.returned);
+      assert.deepEqual(note.policy, saved.policy);
     }
-    const example = describeExample(stored.tools, evidence, release);
-    return { ...example, shortQuery: stored.short.report.status, control: stored.control.report.status };
+    stored[key] = result;
   }
+  return stored;
+}
+function comparisonSummary(stored) {
+  const example = describeExample(stored.tools, read(join(root, 'evidence.json')), release);
+  return { ...example, shortQuery: stored.short.report.status, control: stored.control.report.status };
+}
+function makeCatalog({ pin, evidence, image, policy }) {
+  return { pin, evidence, policy, guide: sections, documents: cardTexts(image, evidence) };
+}
+async function recoverSaved(edition, stored) {
+  const catalog = makeCatalog(edition);
+  const cross = edition.notes[topics.findIndex(([k]) => k === 'cross')];
+  return Promise.all(
+    [0, 1].map((i) =>
+      runRoute(
+        i,
+        (key) => {
+          const shared = key === 'cross';
+          const note = shared ? cross : stored[key].notes[i];
+          const cite = shared ? edition.evidence.cross.cite : stored[key].report.citations[i];
+          const file = shared
+            ? edition.evidence.cross.filename
+            : 'study/' + key + '-' + ['0.2.2', '0.2.5'][i] + '.json';
+          return { note, doc: recordedGet(note, catalog), bundleSha256: cite.bundleSha256, file };
+        },
+        catalog
+      )
+    )
+  );
+}
+function compareFiles(args) {
+  if (!args.length) return comparisonSummary(compareSaved());
   try {
-    return checkPair(args, local()).report;
+    return checkPair(args, mkdtempSync(join(scratch, 'compare-'))).report;
   } catch {
     throw new RowError('expected one image and two verifiable caller-redacted query bundles', 'compare');
   }
 }
-async function readers() {
-  const { pin, evidence } = verify(root, false);
-  return compareReaders({
+function coverageFiles(args) {
+  try {
+    const { notes, report } = checkPair(args.slice(0, 3), mkdtempSync(join(scratch, 'coverage-')));
+    const fields = args.slice(3);
+    if (!fields.every((x) => /^(0|[1-9][0-9]*)$/.test(x))) throw new TypeError();
+    const [entry, start, end] = fields.map(Number);
+    const span = fields.length ? { entry, start, end } : undefined;
+    return { ...checkCoverage(...notes, span), citations: report.citations };
+  } catch {
+    throw new RowError(
+      'check the image, both caller-redacted query bundles and any requested byte range',
+      'coverage'
+    );
+  }
+}
+async function readers(wording = false, codex) {
+  const edition = verify(root, false);
+  const { pin, evidence } = edition;
+  let client = session;
+  if (codex) {
+    const { codexSession } = await import('./study/codex-session.mjs');
+    client = codexSession(codex, env);
+  }
+  const compare = wording ? (await import('./study/wording.mjs')).compareWording : compareReaders;
+  return compare({
     root,
     scratch,
     pin,
     evidence,
+    client: codex ? 'codex-app-server' : 'mcp-stdio',
     topics,
     mountConfig,
-    session,
+    session: client,
     checkPair,
+    checkedReceipt,
+    catalog: makeCatalog(edition),
     exportReceipt: (id, cfg, file) =>
       run(cli, ['receipt', 'export', id, '--config', cfg, '--out', file, '--redact']),
   });
@@ -937,7 +1022,29 @@ try {
   else if (['batch', 'trial'].includes(command) && !args.length) await runBatch(command === 'trial', receipts);
   else if (command === 'compare' && [0, 3].includes(args.length))
     console.log(JSON.stringify(compareFiles(args), null, 2));
-  else if (command === 'readers' && !args.length) console.log(JSON.stringify(await readers(), null, 2));
+  else if (command === 'baseline' && args.length === 3) {
+    const comparison = compareFiles(args);
+    const policy = checkBaseline(comparison);
+    console.log(JSON.stringify({ ...policy, comparison }, null, 2));
+    if (!policy.pass) process.exitCode = 1;
+  } else if (command === 'coverage' && [3, 6].includes(args.length)) {
+    const result = coverageFiles(args);
+    console.log(JSON.stringify(result, null, 2));
+    if (!result.covered) process.exitCode = 1;
+  } else if (command === 'recover' && !args.length) {
+    const edition = verify(root, false);
+    const saved = compareSaved();
+    const recovery = await recoverSaved(edition, saved);
+    console.log(
+      JSON.stringify(
+        { source: 'Verified searches and full cards from the pinned V5. Simulated paper.', recovery },
+        null,
+        2
+      )
+    );
+  } else if (command === 'readers' && !args.length) console.log(JSON.stringify(await readers(), null, 2));
+  else if (command === 'wording' && (!args.length || (args.length === 2 && arg === 'codex')))
+    console.log(JSON.stringify(await readers(true, args[1]), null, 2));
   else if (command === 'audit' && args.length === 1 && arg)
     console.log(
       JSON.stringify(
@@ -956,7 +1063,7 @@ try {
   } else if (command === 'decide' && args.length === 0) await decide();
   else
     throw new RowError(
-      'Use demo, review [private.json], issue <new-directory>, accept <private.json> <reply.json>, batch, trial, audit <receipt-directory>, compare [image before after], readers, verify, replay, inspect, decide, mount <new-directory> or record <new-directory>',
+      'Use demo, review [private.json], issue <new-directory>, accept <private.json> <reply.json>, batch, trial, audit <receipt-directory>, compare [image before after], baseline <image before after>, coverage <image reviewed candidate> [entry start end], recover, readers, wording [codex absolute-path], verify, replay, inspect, decide, mount <new-directory> or record <new-directory>',
       'usage'
     );
 } catch (error) {

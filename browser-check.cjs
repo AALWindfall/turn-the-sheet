@@ -36,6 +36,10 @@ async function run(browser) {
     ['control', 'review-plan', ['cell?', 'cell'], ['Counting drift', 'Counting drift']],
   ]) {
     await page.click('#choose-' + key);
+    assert.equal(
+      await page.innerText('#compareCommand'),
+      'node proof.mjs compare files.v5 study/' + key + '-0.2.2.json study/' + key + '-0.2.5.json'
+    );
     assert.equal(await page.getAttribute('#readFinding', 'data-result'), expected);
     await checkFinding(key);
     assert.deepEqual(await page.locator('#readCards .terms code:last-child').allTextContents(), lastTerms);
@@ -54,6 +58,150 @@ async function run(browser) {
   await page.keyboard.press('Escape');
   assert.equal(await page.inputValue('#back'), before);
   assert.equal(await page.evaluate(() => document.activeElement.id), 'openReads');
+  // Reapply the saved reads to the exact image slices. A bad slice, missing
+  // evidence or a shortened rule must never advance to the simulated paper.
+  assert.deepEqual(
+    await page.evaluate(async () => {
+      const paths = await replaySearch(spotBundle);
+      return paths.map((path) => ({
+        steps: path.trace.map(({ card, action }) => [card, action]),
+        marks: simulatePaper(2, path.rules, path.references).marks,
+      }));
+    }),
+    [
+      {
+        steps: [
+          ['spots', 'use'],
+          ['cross', 'use'],
+          ['drift', 'use'],
+        ],
+        marks: '011000',
+      },
+      {
+        steps: [
+          ['blank', 'retry'],
+          ['spots', 'use'],
+          ['cross', 'use'],
+          ['drift', 'use'],
+        ],
+        marks: '011000',
+      },
+    ]
+  );
+  assert.equal(
+    await page.evaluate(async () => {
+      const mutations = [
+        (r) => r.offsets[r.evidence.spots.objectId][0]++,
+        (r) => r.offsets[r.evidence.drift.objectId][1]--,
+        (r) => {
+          r.guide[7] += ' ';
+        },
+        (r) => {
+          delete r.files['short-0.2.5.json'];
+        },
+        (r) => {
+          r.files['files.v5'] = btoa('different');
+        },
+        (r) => {
+          r.reads.short[1].file = 'control-0.2.5.json';
+        },
+      ];
+      let held = 0;
+      for (const change of mutations) {
+        const other = structuredClone(spotBundle);
+        change(other);
+        try {
+          await replaySearch(other);
+        } catch {
+          held++;
+        }
+      }
+      return held;
+    }),
+    6
+  );
+  async function replayByKey(zh) {
+    await page.fill('#front', '1 0 123 456');
+    await page.fill('#back', '1 2 3 4');
+    await page.focus('#openReads');
+    await page.keyboard.press('Space');
+    for (const id of ['choose-tools', 'choose-short', 'choose-control', 'readNext']) {
+      await page.keyboard.press('Tab');
+      assert.equal(await page.evaluate(() => document.activeElement.id), id);
+    }
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#applyRules[data-key="short"]');
+    assert.equal(await page.innerText('#searchPhrase'), 'paired observation');
+    assert.match(await page.innerText('#readState'), zh ? /重试 1 次/ : /1 retry/);
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'applyRules');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#tour[open]');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'tour2');
+    assert.equal(await page.getAttribute('#tour2', 'aria-describedby'), 'paperNote tourResult tourWhy');
+    assert.equal(await page.getAttribute('#tour3', 'aria-describedby'), 'tourHint3');
+    assert.match(await page.textContent('#tourHint3'), zh ? /仍会误判/ : /still fools/);
+    assert.match(await page.innerText('#tourOrigin'), zh ? /三条规则/ : /Three rules/i);
+    assert.match(await page.innerText('#tourWhy'), zh ? /第 1 方的右上/ : /site 4 in cell 1/);
+    assert.ok(!(await page.isVisible('#tryHandoff')));
+    assert.ok(!(await page.isVisible('#seeEvidence')));
+    assert.equal(await page.locator('#routeReads li').count(), 4);
+    await page.click('#routeProof summary');
+    const route = [
+      ['tools', 'study/tools-0.2.5.json'],
+      ['short', 'study/short-0.2.5.json'],
+      ['cross', 'receipt-cross.json'],
+      ['control', 'study/control-0.2.5.json'],
+    ];
+    for (const [index, [key, file]] of route.entries()) {
+      const raw = readFileSync(join(__dirname, file));
+      const { receipt } = JSON.parse(raw);
+      const line = page.locator('#routeReads li').nth(index);
+      assert.equal(await line.locator('span').innerText(), receipt.query);
+      assert.ok((await line.locator('code').innerText()).includes(receipt.receiptId));
+      assert.match(
+        await line.locator('strong').innerText(),
+        index ? /Use|采用/ : /Reject and retry|舍弃并重试/
+      );
+      if (!zh) {
+        const pending = page.waitForEvent('download');
+        await line.locator('#route-' + key).click();
+        const item = await pending;
+        assert.equal(item.suggestedFilename(), file.split('/').pop());
+        const chunks = [];
+        for await (const c of await item.createReadStream()) chunks.push(c);
+        assert.deepEqual(Buffer.concat(chunks), raw);
+      }
+    }
+    assert.ok(await page.locator('#tour').evaluate((d) => d.scrollWidth <= d.clientWidth + 1));
+    await page.click('#routeProof summary');
+    assert.ok(await page.locator('#tour').evaluate((d) => d.scrollWidth <= d.clientWidth + 1));
+    await page.click('#tour3');
+    assert.equal(await page.getAttribute('#tour2', 'aria-describedby'), 'tourHint2');
+    assert.equal(await page.getAttribute('#tour3', 'aria-describedby'), 'paperNote tourResult tourWhy');
+    assert.match(await page.innerText('#tourResult'), zh ? /仍会误判/ : /still fools/);
+    await page.click('#backToSearch');
+    assert.equal(await page.innerText('#searchPhrase'), 'paired observation');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'openReads');
+    assert.equal(await page.inputValue('#front'), '1 0 123 456');
+    assert.equal(await page.inputValue('#back'), '1 2 3 4');
+  }
+  await replayByKey(false);
+  // A mismatched card must be visible to the user too, with no paper dialog.
+  await page.click('#openReads');
+  await page.evaluate(() => {
+    spotBundle.offsets[spotBundle.evidence.cross.objectId][0]++;
+  });
+  await page.click('#readNext');
+  await page.waitForFunction(() =>
+    document.getElementById('readHeadline').textContent.startsWith('Replay stopped')
+  );
+  assert.equal(await page.isVisible('#tour'), false);
+  assert.equal(await page.isVisible('#applyRules'), false);
+  await page.evaluate(() => {
+    spotBundle.offsets[spotBundle.evidence.cross.objectId][0]--;
+  });
+  await page.keyboard.press('Escape');
   await page.click('#lang');
   await page.click('#openReads');
   assert.match(await page.innerText('#readFinding'), /首条结果/);
@@ -73,7 +221,61 @@ async function run(browser) {
     }
   }
   await page.click('#closeReads');
+  await page.setViewportSize({ width: 320, height: 650 });
+  await replayByKey(true);
+  console.log('Verified both saved routes, refused six inconsistent replays and preserved private rows.');
   await page.click('#lang');
+  await page.click('#openHelp');
+  await page.click('#sampleBook');
+  await page.click('#openLocator');
+  await page.check('#loc-s0-1');
+  await page.check('#loc-s1-1');
+  assert.match(await page.innerText('#locateStatus'), /Only row 1/);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'openLocator');
+  assert.equal(await page.innerText('#pefValue'), '1 24 0 145');
+  await page.click('#closePEF');
+  // Same width, uneven row numbers. The target never participates in the plan.
+  const chart = Array.from({ length: 16 }, (_, i) => {
+    const cell = String.fromCodePoint(0x2800 + 8 * (i % 8) + (i >= 8 ? 64 : 0));
+    return '<row>⠃' + cell + '⠀' + cell + '</row>';
+  });
+  const xml = readFileSync(join(__dirname, 'practice.pef'), 'utf8')
+    .replace('rows="3"', 'rows="18"')
+    .replace(/<page>[\s\S]*?<\/page>/, '<page><row/>' + chart.join('') + '</page>')
+    .replace(/<page>\s*<row>⡀[\s\S]*?<\/page>/, '<page><row>⠀</row><row>⠀</row></page>');
+  await page.setInputFiles('#pefFile', {
+    name: 'synthetic.pef',
+    mimeType: 'application/x-pef+xml',
+    buffer: Buffer.from(xml),
+  });
+  await page.waitForSelector('#pef[open]');
+  await page.click('#openLocator');
+  const questions = await page.locator('#locate legend').allTextContents();
+  assert.equal(questions.length, 8);
+  assert.match(await page.innerText('#locateScope'), /16 rows of 4 cells · 8-dot/);
+  for (let i = 0; i < 8; i++) await page.check('#loc-s' + i + '-0');
+  assert.match(await page.innerText('#locateStatus'), /Only row 2/);
+  await page.check('#loc-s0-1');
+  assert.match(await page.innerText('#locateStatus'), /No row fits/);
+  assert.ok(!(await page.isVisible('#locatePreview')));
+  await page.check('#loc-s4-1');
+  assert.match(await page.innerText('#locateStatus'), /Only row 3/);
+  await page.click('#locatePreview');
+  assert.equal(await page.inputValue('#pefRow'), '1');
+  await page.click('#openLocator');
+  assert.deepEqual(await page.locator('#locate legend').allTextContents(), questions);
+  assert.equal(await page.locator('#locate input:checked').count(), 0);
+  assert.ok(await page.locator('#locate').evaluate((d) => d.scrollWidth <= d.clientWidth + 1));
+  await page.click('#closeLocator');
+  await page.selectOption('#pefPage', '2');
+  await page.click('#openLocator');
+  assert.match(await page.innerText('#locateStatus'), /same pattern.*1, 2/);
+  assert.ok(!(await page.isVisible('#locatePreview')));
+  await page.click('#closeLocator');
+  await page.click('#closePEF');
+  await page.waitForFunction(() => !document.querySelector('#locateStatus').textContent);
+  console.log('Same-width rows, unknown order, duplicate patterns and a single flipped answer checked.');
   await page.setInputFiles('#pefFile', join(__dirname, 'practice.pef'));
   await page.waitForSelector('#pef[open]');
   assert.equal(await page.innerText('#pefValue'), '1 24 0 145');
@@ -107,11 +309,16 @@ async function run(browser) {
   await page.click('#case0');
   await page.click('#openTour');
   assert.match(await page.innerText('#tourResult'), /catch the slip/);
+  assert.ok(!(await page.isVisible('#routeProof')));
   for (const [i, outcome] of ['front matches', 'would be wrong', 'catch the slip', 'still fools'].entries()) {
     await page.click('#tour' + i);
     assert.ok((await page.innerText('#tourResult')).includes(outcome));
   }
   await page.click('#seeEvidence');
+  assert.match(
+    await page.innerText('#sources'),
+    /node node_modules\/@knolo\/cli\/bin\/knolo.mjs receipt verify receipt-drift.json --pack files.v5/
+  );
   assert.equal(await page.locator('#sources details[open]').count(), 3);
   assert.equal(await page.evaluate(() => document.activeElement.id), 'note-spots');
   await page.click('#checkBytes');

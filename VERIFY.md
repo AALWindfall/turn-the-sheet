@@ -23,6 +23,8 @@ The first host mounts the image over stdio, asks three fixed questions, exports 
 | Leave a site unclear | Punch | Wait | Wait | Held |
 | Count from the wrong end throughout | Scan | Scan | Scan | Incorrectly reports four missing and four extra |
 
+**Check before sharing.** In CLI 6.2.11, `receipt export --redact` removes the caller. The query text remains visible in `receipt.query`. These three public searches are `paired observation`, `independent crosscheck` and `counting drift`. Never share a private search. If you need a public example, run a new public query. Editing or removing the query in a copy makes this audit fail.
+
 Give the second host only the three files in `sheet-evidence`. Keep their names and exact bytes. From the same installed edition, run
 
 ```sh
@@ -42,7 +44,7 @@ node node_modules/@knolo/cli/bin/knolo.mjs receipt verify receipt-drift.json --p
 node node_modules/@knolo/cli/bin/knolo.mjs receipt cite receipt-drift.json --pack files.v5
 ```
 
-The JSON should equal `drift.verify` and `drift.cite` in [evidence.json](evidence.json). The expected decision is `allow` with `record-and-replay` integrity and a redacted caller.
+The JSON should equal `drift.verify` and `drift.cite` in [evidence.json](evidence.json). The expected decision is `allow` with `record-and-replay` integrity and a redacted caller. After verification, attach the exact `cite` JSON to the guide lookup. It identifies the bundle and pack pin. It cannot establish which end the reader used or whether the answer is correct.
 
 | Fixed query and saved bundle | Local example |
 | --- | --- |
@@ -58,6 +60,8 @@ The JSON should equal `drift.verify` and `drift.cite` in [evidence.json](evidenc
 
 ### Full replay
 
+The root suite runs 73 tests. Eleven additional [host checks](study/RETRIEVAL.md#use-it-in-a-host-or-ci) require both lockfiles.
+
 ```sh
 npm run check
 npm run handoff
@@ -72,6 +76,17 @@ For a fresh set of the nine guide bundles, use `node proof.mjs record fresh-evid
 ## Two people, one strip
 
 **Browser only.** On the first example choose **Ask a reader → Keep private copy** and **Save reader page**. Give only the generated HTML to the reader. They can print it or select answers and **Save reply**. If arrow keys move the reading cursor, [switch to Tab and Space](study/PLATFORMS.md#reader-keyboard-check). Return the JSON privately. After a restart, use **Open a saved check…** to restore the private copy, then **Open reply…**. Save the resulting private report. Opening a completed report checks its contents again.
+
+Mark the same row and both ends on the paper first. A sampled answer can match another line. Use the [private row check](study/NEIGHBOUR.md) when the paper is a faithful copy of a row from a PEF page. The direction workflow compares the supplied record to the target. Unobserved marks can still be wrong.
+
+To recheck a browser observation report, save it locally as `report.json`. Run
+
+```sh
+node proof.mjs review report.json --receipts sheet-evidence-browser
+node proof.mjs audit sheet-evidence-browser
+```
+
+Keep `report.json` and the review output private. The three fresh receipts in `sheet-evidence-browser` cover only the fixed rule queries.
 
 **Host and reader.** For an equivalent exercise run this command in PowerShell or a POSIX shell.
 
@@ -98,6 +113,15 @@ For the first example the physical back is `124 0 15 4`. The page walks left to 
 
 In JSON, `marks` uses **pair order** followed by extras. The page converts automatically. Each pair is left then right. A dent is `1`, clear is `0` and unsure is `?`. The two examples serialize as `100110` and `011000`. The decision table for each pair takes *agreement* bits, computed by comparing the raw answers with the record at those indices.
 
+**Incomplete answers.** A `?` keeps the verdict at `wait`. The private display can still show when the known answers already rule out both orders. The CLI adds `partialConflict` alongside a report, or `partialConflicts` aligned with the batch. This explanation leaves saved reports unchanged.
+
+| Pair-order marks | Private explanation on this question |
+| --- | --- |
+| `011?00` | `fixed`. Cell 1, site 4 contradicts both orders. Cell 3, site 5 is still unclear. |
+| `10?010` | `split`. Known votes point both ways. Recheck the group. The evidence cannot identify a single wrong vote. |
+| `10?000` | `both`. There is a fixed contradiction and a split group. |
+| `10?110` | `null`. There is still a compatible completion. Wait for the missing observation. |
+
 **Stronger check.** Choose **Two errors** on the page, or add `"strict":true` to a request with `"back":"1 2 4 0 0"` and `"dots":6`. The true order here is scan. On the five-cell example the standard question would read `0101` after a one-cell shift and another misread. It would incorrectly support punch. The stronger question reads `01010`. The last bit contradicts the middle site's required dent and stops the comparison. A request for the stronger rule never falls back to the standard one.
 
 **Limits.** Both plans require a faithful back record and a known top edge, face and strip boundaries. A complete reversal can exactly imitate the other order. Short or symmetric strips may offer insufficient evidence. The shared page reveals width, dot grid, selected positions and a random ID. Positions can reveal structure. An ID catches stale responses, and replay catches inconsistent reports. Neither authenticates a person or prevents consistent replacement of the data. Treat answers and reports as private.
@@ -107,7 +131,11 @@ In JSON, `marks` uses **pair order** followed by extras. The page converts autom
 | Command after `node proof.mjs` | Input and behavior |
 | --- | --- |
 | `compare [image.v5 before.json after.json]` | Verify and cite two caller-redacted query bundles against one image. Compare context, plan, hits and byte ranges. Without arguments, run the three saved comparisons. |
+| `baseline IMAGE BEFORE AFTER` | [Check read stability](study/RETRIEVAL.md#use-it-in-a-host-or-ci). Exit 0 on matching nonempty results, possibly with a warning. Exit 1 for changed scope, hits, returned entries or empty results. Exit 2 for invalid inputs. |
+| `coverage IMAGE REVIEWED CANDIDATE [ENTRY START END]` | [Find required bytes](study/COVERAGE.md) using one-based entry numbers and half-open byte ranges. Exit 0 for coverage, 1 for a gap, different scope or empty reference, 2 for invalid inputs. |
+| `recover` | Verify and cite 15 saved searches. Replay the [recovery decisions](study/RETRIEVAL.md) on complete cards from the pinned image. |
 | `readers` | Run the [two-version experiment](study/RETRIEVAL.md) after installing the optional second reader. |
+| `wording` | Try [24 agent-written searches](study/WORDING.md) with both locks. An optional second client takes `wording codex ABSOLUTE_PATH`. |
 | `review [file]` | New request or private report. Reads stdin if no file is given. Returns a checked report plus fresh query evidence. |
 | `issue NEW_DIR` | Request on stdin. Writes `private.json` and, when possible, `question.html`. |
 | `accept PRIVATE REPLY` | Checks a pending private file and the complete matching answer. Recomputes all observations before returning a report. |
@@ -126,7 +154,7 @@ echo '{"front":"1 24 0 145","back":"4 15 0 124","order":"unknown","dots":6}' | n
 
 `scan` lists whole back cells from the left. `punch` lists them from the right. Both number geometric sites as viewed on the back. A declared order gives `match` or `different`. With `unknown`, one matching interpretation gives `askOrder`, two give `either` and zero give `neither`. Differences use one-based cell numbers, counting from the left on each face. `inputCell` follows the record.
 
-**PEF.** Choose **Use a PEF row…** with a UTF-8 PEF 2008-1 file up to 2 MiB and up to 10,000 row elements. The page selects literal 1–64 cell pattern rows within the declared width. Empty elements, non-pattern rows and out-of-range widths are skipped. The selected row becomes the target and clears the old back record. Confirm both edges on the paper. The selector never pads short rows or infers physical layout. It does not validate a full PEF document.
+**PEF.** Choose **Use a PEF row…** with a UTF-8 PEF 2008-1 file up to 2 MiB and up to 10,000 row elements. Pages are numbered across the file. A row on page 10,001 or later exceeds the limit. The page selects literal 1–64 cell pattern rows within the declared width. Empty elements, non-pattern rows and out-of-range widths are skipped. The selected row becomes the target and clears the old back record. The selected dot count is the minimum required by the row. If the physical grid has eight sites but none of the bottom pair is used, choose eight dots after import. Confirm the row and both edges on the paper. Where several rows have the same width, **Find the row** can suggest a preview using up to eight separate observations. No locator answers enter the report. The selector never pads short rows or infers physical layout. It does not validate a full PEF document.
 
 ## Mount the guide in another agent
 

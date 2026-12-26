@@ -12,7 +12,7 @@ export function readerPositions(q) {
     .map((p, index) => ({ ...p, index }))
     .sort((a, b) => a.cell - b.cell || a.site - b.site);
 }
-export function renderPositions(host, q, zh, marks, onChange) {
+export function renderPositions(host, q, zh, marks, onChange, prefix = '') {
   const choose = (en, cn) => (zh ? cn : en);
   const names = choose(
     [
@@ -46,7 +46,7 @@ export function renderPositions(host, q, zh, marks, onChange) {
   function fill(options, index) {
     options.replaceChildren();
     for (const [v, en, cn] of words) {
-      const id = 's' + index + '-' + (v === '?' ? 'x' : v);
+      const id = prefix + 's' + index + '-' + (v === '?' ? 'x' : v);
       if (onChange && mode.checked) {
         const button = build('button', 'probeChoice', choose(en, cn));
         button.id = id;
@@ -55,8 +55,7 @@ export function renderPositions(host, q, zh, marks, onChange) {
         button.setAttribute('aria-pressed', String(values[index] === v));
         button.addEventListener('click', () => {
           values[index] = values[index] === v ? '' : v;
-          for (const b of options.children)
-            b.setAttribute('aria-pressed', String(b.value === values[index]));
+          for (const b of options.children) b.setAttribute('aria-pressed', String(b.value === values[index]));
           onChange(values.slice());
         });
         options.append(button);
@@ -65,7 +64,7 @@ export function renderPositions(host, q, zh, marks, onChange) {
       const option = build('label');
       const radio = build('input');
       radio.type = 'radio';
-      radio.name = 'point-' + index;
+      radio.name = prefix + 'point-' + index;
       radio.autocomplete = 'off';
       radio.id = id;
       radio.value = v;
@@ -85,7 +84,7 @@ export function renderPositions(host, q, zh, marks, onChange) {
     const label = build('label', 'probeMode');
     const caption = build('span');
     const hint = build('span', 'probeTip');
-    mode.id = 'tabChoices';
+    mode.id = prefix + 'tabChoices';
     mode.type = 'checkbox';
     mode.autocomplete = 'off';
     mode.checked = host.dataset.tabChoices === 'true';
@@ -191,12 +190,14 @@ function readerApp(q, replyTag) {
     byID('tag').textContent = lang('RETURN ID · ', '回传编号 · ') + q.id.slice(0, 8);
     byID('title').textContent = document.title = lang('Read the back of the sheet', '观察纸张背面');
     byID('intro').textContent = lang(
-      'Top edge up, dents facing you. Count all ' +
+      q.dots +
+        '-dot grid. Top edge up, dents facing you. Count all ' +
         q.width +
-        ' cells from the left, including blanks. Check only the circled positions. Stop if the face or boundaries are uncertain.',
-      '将纸张顶边朝上，凹点面朝向自己。从左数共 ' +
+        ' cells from the left, including blanks. Check only the circled positions. Stop if the row, face, grid or either end is uncertain.',
+      q.dots +
+        ' 点盲文。将纸张顶边朝上，凹点面朝向自己。从左数共 ' +
         q.width +
-        ' 方，空方也计入。只检查圈出的位置。如果纸面或边界不确定，请先停下核实。'
+        ' 方，空方也计入。只检查圈出的位置。如果行、纸面、点阵或两端位置不确定，请先停下核实。'
     );
     byID('return').textContent = lang('Save reply', '保存答复');
     byID('help').textContent = lang(
@@ -207,6 +208,7 @@ function readerApp(q, replyTag) {
       answers = x;
       status();
     });
+    byID('tabChoices').setAttribute('aria-describedby', 'intro');
     status();
   }
   byID('language').addEventListener('click', () => {

@@ -1,24 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { RowError, saveCheck } from './slate.mjs';
 
-// Bounded by the computed result's depth. Treat object key order as immaterial
-// and keep array order significant. Both operands come from JSON-compatible data.
-export function sameResult(actual, expected) {
-  if (actual === expected) return true;
-  if (
-    !actual ||
-    !expected ||
-    typeof actual !== 'object' ||
-    typeof expected !== 'object' ||
-    Array.isArray(actual) !== Array.isArray(expected)
-  )
-    return false;
-  const keys = Object.keys(expected);
-  return (
-    keys.length === Object.keys(actual).length &&
-    keys.every((k) => Object.hasOwn(actual, k) && sameResult(actual[k], expected[k]))
-  );
-}
+import { sameResult } from './receipt-diff.mjs';
+export { sameResult };
 
 // Recalculation checks internal consistency. It cannot authenticate the sender
 // or detect deliberately replaced inputs accompanied by a new, valid result.

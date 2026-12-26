@@ -251,7 +251,8 @@ test('standalone HTML uses the shipped kernel, guide, pin and evidence', () => {
   assert.equal(
     reader.trim(),
     read('report.mjs')
-      .replace(/^import .+;\n/m, '')
+      .replace(/^import .+;\n/gm, '')
+      .replace(/^export \{ sameResult \};\n/gm, '')
       .replace(/^export /gm, '')
       .trim()
   );

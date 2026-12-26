@@ -1,7 +1,24 @@
 // SPDX-License-Identifier: Apache-2.0
 // Compare the reads represented by two verified query receipts. A stable
 // result says nothing about the relevance or truth of either answer.
-import { sameResult } from './report.mjs';
+// Compare JSON values. The order of keys in an object is immaterial.
+// Array order matters, including later hits and returned byte ranges.
+export function sameResult(actual, expected) {
+  if (actual === expected) return true;
+  if (
+    !actual ||
+    !expected ||
+    typeof actual !== 'object' ||
+    typeof expected !== 'object' ||
+    Array.isArray(actual) !== Array.isArray(expected)
+  )
+    return false;
+  const keys = Object.keys(expected);
+  return (
+    keys.length === Object.keys(actual).length &&
+    keys.every((k) => Object.hasOwn(actual, k) && sameResult(actual[k], expected[k]))
+  );
+}
 
 function firstMismatch(a, b) {
   const n = Math.max(a.length, b.length);
