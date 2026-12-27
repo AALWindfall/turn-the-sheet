@@ -2,6 +2,10 @@
 
 [Download the self-contained page](Select-a-passage.html) with **Download raw file**. Open it locally in a recent browser. The page includes Knolo Core 6.2.4, a fictional dispatch log, one image, four caller-redacted search receipts and the reviewed file's citation. No install, login or network is needed.
 
+## Read the result with the keyboard
+
+In the example, press Tab from **195** to focus the result heading. It names the shift and crate, the number of bytes received and the shortfall. With the evening crate and a limit of 194, expect 27 of 30 bytes and 3 bytes missing. You can focus the heading again if your screen reader missed a live update. Checking a custom passage gives its entry number and byte range in that same place. Tab from the button that hides the excerpt to reach it.
+
 ## One sentence, two crates
 
 The morning and evening teams both wrote “封签完好，准予移交。” (Seal intact, release for handover.) The same words occur twice in **entry 2** of the reviewed search. The morning entry describes crate A17. A91 is the evening crate. A search for `dispatch` can return the correct card and only the morning sentence.

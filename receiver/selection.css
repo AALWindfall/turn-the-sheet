@@ -93,3 +93,6 @@ footer summary { padding-top:0 }
 @media(max-width:345px) { .tickets { grid-template-columns:minmax(0,1fr) } nav button { padding-inline:.15em } }
 @media(forced-colors:active) { [aria-pressed=true] { border:3px solid Highlight } .track { border:1px solid CanvasText } #fill { background:Highlight; forced-color-adjust:none } }
 @media print { #text,.files,header button { display:none!important } }
+
+#readback { margin:0; font:inherit; scroll-margin:1.2rem; border-radius:.25rem }
+.spoken { position:absolute; inline-size:1px; block-size:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }

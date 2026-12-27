@@ -85,8 +85,11 @@
     </div>
    </div>
    <p class="caption" id="pickNext" data-t="pickNext" hidden></p>
-   <div id="answer" hidden tabindex="0">
-    <div class="row"><span class="amount" id="amount"></span><strong class="flag" id="flag"></strong></div>
+   <div id="answer" hidden>
+    <h3 id="readback" tabindex="0">
+     <span class="spoken" id="summaryText"></span>
+     <span class="row" aria-hidden="true"><span class="amount" id="amount"></span><strong class="flag" id="flag"></strong></span>
+    </h3>
     <div class="track" aria-hidden="true"><div id="fill"></div></div>
     <p class="detail" id="detail"></p>
     <div id="piece" hidden><span class="small" data-t="returned"></span>

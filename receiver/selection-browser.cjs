@@ -25,6 +25,25 @@ async function exercise(browser, width, locale) {
   async function result(amount, start, end) {
     await at('answer').waitFor({ state: 'visible' });
     assert.equal(await at('amount').textContent(), amount);
+    const heading = at('readback');
+    const spoken = await at('summaryText').textContent();
+    const [received, size] = amount.split(' / ').map(Number);
+    const zh = (await p.locator('html').getAttribute('lang')).startsWith('zh');
+    assert.ok(spoken.includes(zh ? '共 ' + size + ' 字节，已收 ' + received + ' 字节' :
+      received + ' of ' + size + (size === 1 ? ' byte received' : ' bytes received')));
+    const missing = size - received;
+    if (missing) assert.ok(spoken.includes(zh ? '还缺 ' + missing + ' 字节' : 'Missing ' + missing + ' byte'));
+    else assert.ok(spoken.includes(zh ? '已收齐' : 'Covered'));
+    const example = await at('piece').isVisible();
+    assert.ok(spoken.includes(example ? (start === 51 ? 'A17' : 'A91') : '[' + start + ', ' + end + ')'));
+    assert.equal(await p.getByRole('heading', { name: spoken, exact: true }).count(), 1);
+    assert.equal(await heading.getAttribute('tabindex'), '0');
+    const before = at(example ? 'full' : 'hideText');
+    await before.focus();
+    await p.keyboard.press('Tab');
+    assert.ok(await heading.evaluate(el => document.activeElement === el));
+    await p.keyboard.press('Shift+Tab');
+    assert.ok(await before.evaluate(el => document.activeElement === el));
     const draft = JSON.parse(await at('payload').textContent());
     assert.equal(draft.need.length, 1);
     assert.deepEqual([draft.need[0].start, draft.need[0].end], [start,end]);
@@ -76,6 +95,7 @@ async function exercise(browser, width, locale) {
   await p.keyboard.press('ArrowLeft');
   assert.deepEqual(await at('text').evaluate(el=>[el.selectionStart, el.selectionEnd]), [34, 34]);
   await at('draft').waitFor({ state: 'hidden' });
+  assert.equal(await at('summaryText').textContent(), '');
   await select(87,87);
   await p.keyboard.down('Shift');
   for (let i=0; i<10; i++) await p.keyboard.press('ArrowRight');

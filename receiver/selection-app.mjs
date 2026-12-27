@@ -65,6 +65,7 @@ function cancel(kind = 'all') {
   message = error = result = undefined;
   $('draft').open = false;
   $('payload').textContent = '';
+  $('summaryText').textContent = '';
   $('answer').hidden = true;
   if (kind !== 'pick') clearView();
   if (kind === 'all') {
@@ -145,6 +146,12 @@ function drawAnswer() {
     $('publisher').hidden = !hasPublisher;
   }
   $('draft').hidden = !draft;
+  const subject = custom ? position : t(shift) + ' ' + id;
+  const quantity = say(overlap + ' of ' + (end - start) + ((end - start) === 1 ? ' byte received' : ' bytes received'),
+    '共 ' + (end - start) + ' 字节，已收 ' + overlap + ' 字节');
+  const endMark = say('. ', '。');
+  const detail = missing ? say('Missing ' + missing + (missing === 1 ? ' byte' : ' bytes'), '还缺 ' + missing + ' 字节') : flag;
+  $('summaryText').textContent = [subject, quantity, detail].join(endMark) + say('.', '。');
   $('answer').hidden = false;
   const spoken = custom ? position : id;
   state([checked(), spoken, count + say(' bytes', ' 字节'), flag, ...notes.slice(custom ? 0 : 1)].join(' · '));
