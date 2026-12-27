@@ -1049,7 +1049,7 @@ try {
     if (
       flag === '--receipts' &&
       !receipts &&
-      ['demo', 'issue', 'accept', 'review', 'batch', 'trial'].includes(command)
+      ['demo', 'issue', 'accept', 'review', 'batch', 'trial', 'order'].includes(command)
     )
       receipts = dest;
     else if (flag === '--report' && !privateOutput && ['accept', 'review'].includes(command))
@@ -1075,13 +1075,21 @@ try {
     const result = coverageFiles(args);
     console.log(JSON.stringify(result, null, 2));
     if (!result.covered) process.exitCode = 1;
+  } else if (command === 'order') {
+    let hint = 'Install the root and study dependencies. See ORDER.md.';
+    try {
+      const { orderCommand } = await import('./order.mjs');
+      process.exitCode = await orderCommand(args, { root, scratch, session }, message => { hint = message; }, receipts);
+    } catch {
+      throw new RowError('Order check stopped. ' + hint, 'order');
+    }
   } else if (command === 'scopes') {
     try {
       const { scopeCommand } = await import('./mcp-scope.mjs');
       await scopeCommand(args, { root, scratch, session });
     } catch {
       throw new RowError(
-        'Scope check stopped. Install both locks. Use scopes alone or scopes CHECK SCOPE_SHA256 with a two-pack ZIP.',
+        'Scope check stopped. Check both installs. For a downloaded ZIP, use the digest for scope/report.json, not run/report.json. See RECEIVE.md.',
         'scope'
       );
     }
@@ -1119,7 +1127,7 @@ try {
   } else if (command === 'decide' && args.length === 0) await decide();
   else
     throw new RowError(
-      'Use demo, review [private.json], issue <new-directory>, accept <private.json> <reply.json>, batch, trial, audit <receipt-directory>, compare [image before after], baseline <image before after>, coverage <image reviewed candidate> [entry start end], deliver [both] [image reviewed [entry start end]], scopes [check digest], recover, readers, wording [codex absolute-path], verify, replay, inspect, decide, mount <new-directory> or record <new-directory>',
+      'Use demo, review [private.json], issue <new-directory>, accept <private.json> <reply.json>, batch, trial, audit <receipt-directory>, compare [image before after], baseline <image before after>, coverage <image reviewed candidate> [entry start end], deliver [both] [image reviewed [entry start end]], scopes [check digest], order [check runDigest companion companionDigest ID] [--receipts new-directory], recover, readers, wording [codex absolute-path], verify, replay, inspect, decide, mount <new-directory> or record <new-directory>',
       'usage'
     );
 } catch (error) {

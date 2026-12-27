@@ -1,5 +1,11 @@
 # Turn the Sheet · 翻面核点
 
+**Will an agent still get the passage it needs after an upgrade or a second pack?**
+
+The [TrialAtlas author](https://github.com/HiveForensics-AI/knolo-core/issues/294#issuecomment-7935976865) reproduced a finding from our earlier reader comparison. An upgrade dropped a passage in 40 of their 152 records. **In 28 of those 40, the first hit stayed the same.**
+
+[Check your own passages](LAB.md#ask-your-own-question) · [Test two packs together](ORDER.md#check-your-own-two-packs) · [See one result move from seventh to first](https://turn-the-sheet.frankpistachio8.chatgpt.site/order/)
+
 **Both excerpts end in `}`. Only one can tell a reader where to check the paper.**
 
 In this simulated exercise, a teacher recorded dents on the back of a Braille worksheet as `4 15 0 124`. Read from one end, the row matches the exercise. From the other, it is eight marks off. Can an assistant ask a second reader to check just two places without showing the answer key?
@@ -31,6 +37,14 @@ node proof.mjs scopes
 Both lockfiles select MCP 0.2.4. With Tools 0.2.2 the rule is third across the two packs. With 0.2.5 it is fourth. Requesting the worksheet alone brings it back to first and second respectively. The command launches local servers over stdio and checks 18 fresh receipts. [Replay a browser ZIP over MCP](RECEIVE.md#replay-the-browser-evidence) or [test a separate configuration](RECEIVE.md#repeat-the-plan-on-an-adapter) with MCP, AI SDK, Mastra or OpenAI Agents.
 
 选择「两份资料 → 比较检索范围」，改题前先保存复查包和两个摘要。规则一个字节都不缺，却在第 4 条。只读前两条的助手会漏掉它。两份资料都留着，只查盲文练习，三题全部通过。把同一份计划交给另一台机器，还能检查它实际收到的条目和顺序。
+
+### Keep both sources
+
+**[Move the playbook to the front](https://turn-the-sheet.frankpistachio8.chatgpt.site/order/)** · [Offline replay](Mount-order.html) · [Check your own two packs](ORDER.md#check-your-own-two-packs)
+
+On [ChangeProof’s 50 original questions](https://github.com/jajazpua/ChangeProof/tree/2dda2e478dc3444a85d601c6a4fe0eeecadcd7a0/pilots/knolo-294/search), we added a Windows CI guide. With Windows first, 29 previously correct first choices move down. Try Q22. All 811 bytes arrive, but the section comes seventh. Request the playbook first and the same section is first among the same 14 hits. Run `node proof.mjs order` after the two installs above to repeat the searches over MCP.
+
+第 22 题的答案从第 7 条回到第 1 条，两份资料都保留。可以切换到第 3 题，看每份取 8 条时为什么一共收到 16 条。试自己的资料时，命令会分开报告名次变化和原本应该留空的问题。
 
 ## Run the search yourself
 

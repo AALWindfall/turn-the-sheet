@@ -1,0 +1,1812 @@
+{
+  "version": 1,
+  "pin": {
+    "sha256": "a0e2d7bc65657a59d650022cc9c7b999826d7bd8a089171e6f0696428b1882df",
+    "stateRoot": "sha256-091b0fc90b125a2cf0ea2329065d70fa08d5fa6025e0758a5abddb3adddca900"
+  },
+  "versions": {
+    "mcp": "0.2.4",
+    "core": "6.2.4",
+    "tools": "0.2.2"
+  },
+  "labelsSha256": "ccf82697dd5b90a882d4fe99af23df7b2fa777948f499361caf8f2efa1cfb6a4",
+  "rankingSha256": "14fc279a27aa07a252e230281a4f1163e0c4fe56493292ed452a540b87cb61b4",
+  "objectIds": {
+    "cptoolgone": "sha256-fcf3fb4f69f164ec2acbee4827922298f626a50d34c69874920da24db6cbbd1d",
+    "intro": "sha256-1290b7d32eb92800e96aaa624e8e36d0d54c4bb8aacbc00fea6d42023ed38aa8",
+    "cpknolo": "sha256-a12dd2624f9066cae7b2f808de6d9e52cea020ed2634378853ef901bbeb06043",
+    "cpstable": "sha256-0a24f59754a32d4b29dd46357d9fbd8ff9a017f97ed1aab3196c956a84035297",
+    "cprequired": "sha256-0de11ea0bb8ba308fb5efead72989b506175781576252f320b76a338629c7fea",
+    "cpresult": "sha256-4300b8d6694c92067b28751809310d9d38bb5a1b1aa301fe8e32d3893759d416",
+    "cpenum": "sha256-603bb665d42bd24533d8e06922b3297b7154f7bc0b51d81d11f943b2608a90f0",
+    "cpinvalid": "sha256-8543d7e64890edc74bc318203d8be8d6823cca7ef9ee03c23acc315c2c2b20f3",
+    "cptype": "sha256-27b815dcf657be3209837d658e517516450899e4b15a5b74dc703ab69daea989"
+  },
+  "summary": {
+    "raw": {
+      "total": 50,
+      "correct": 38,
+      "positive": 40,
+      "top1": 34,
+      "negative": 10,
+      "abstained": 4
+    },
+    "assisted": {
+      "total": 50,
+      "correct": 45,
+      "positive": 40,
+      "top1": 36,
+      "negative": 10,
+      "abstained": 9
+    }
+  },
+  "rows": [
+    {
+      "id": "Q01",
+      "query": "Why did the zone tool disappear from the catalog?",
+      "expected": "cptoolgone",
+      "raw": {
+        "top": "cptoolgone",
+        "hits": [
+          "cptoolgone",
+          "intro",
+          "cpknolo",
+          "cpstable",
+          "cprequired",
+          "cpresult",
+          "cpenum"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-99e8f9319837ab9d59e15edc1716faa9bf272491a44efc30d9c1378620be0ac2",
+        "correct": true
+      },
+      "assisted": {
+        "top": "cptoolgone",
+        "hits": [
+          "cptoolgone",
+          "intro",
+          "cpknolo",
+          "cpstable",
+          "cprequired",
+          "cpresult",
+          "cpenum"
+        ],
+        "reason": "selected",
+        "matched": [
+          "zone",
+          "tool",
+          "catalog"
+        ],
+        "score": 20,
+        "second": 3,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q02",
+      "query": "Could permissions and pagination hide a tool that still exists?",
+      "expected": "cptoolgone",
+      "raw": {
+        "top": "cptoolgone",
+        "hits": [
+          "cptoolgone",
+          "cpstable",
+          "intro",
+          "cpenum",
+          "cpknolo",
+          "cprequired",
+          "cpresult"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-2e709a162a9a0d177db0dbc9932ea089d8ef0916481ab55db7aaef3e04515465",
+        "correct": true
+      },
+      "assisted": {
+        "top": "cptoolgone",
+        "hits": [
+          "cptoolgone",
+          "cpstable",
+          "intro",
+          "cpenum",
+          "cpknolo",
+          "cprequired",
+          "cpresult"
+        ],
+        "reason": "selected",
+        "matched": [
+          "permission",
+          "pagination",
+          "tool"
+        ],
+        "score": 21,
+        "second": 3,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q03",
+      "query": "Can a forwarding alias keep the old name working during migration?",
+      "expected": "cptoolgone",
+      "raw": {
+        "top": "cptoolgone",
+        "hits": [
+          "cptoolgone",
+          "cpinvalid",
+          "intro",
+          "cpstable",
+          "cptype",
+          "cpenum",
+          "cpresult",
+          "cprequired"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-a2b4f62c25c9eacd14bc8699ee314fe913faa70e277df8f5ee825e4905fa1f2d",
+        "correct": true
+      },
+      "assisted": {
+        "top": "cptoolgone",
+        "hits": [
+          "cptoolgone",
+          "cpinvalid",
+          "intro",
+          "cpstable",
+          "cptype",
+          "cpenum",
+          "cpresult",
+          "cprequired"
+        ],
+        "reason": "selected",
+        "matched": [
+          "forwarding",
+          "alia",
+          "keep",
+          "name"
+        ],
+        "score": 31,
+        "second": 4,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q04",
+      "query": "Is it safe to retry a state-changing operation on a replacement tool?",
+      "expected": "cptoolgone",
+      "raw": {
+        "top": "cptoolgone",
+        "hits": [
+          "cptoolgone"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-a17eb310a0f0e550e318c76e205ae80c8f1ce071542edddae54e188d9840fbab",
+        "correct": true
+      },
+      "assisted": {
+        "top": "cptoolgone",
+        "hits": [
+          "cptoolgone"
+        ],
+        "reason": "selected",
+        "matched": [
+          "retry",
+          "state",
+          "changing",
+          "operation",
+          "replacement",
+          "tool"
+        ],
+        "score": 47,
+        "second": 0,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q05",
+      "query": "A command vanished after deployment. Was it renamed or filtered out?",
+      "expected": "cptoolgone",
+      "raw": {
+        "top": "cptoolgone",
+        "hits": [
+          "cptoolgone"
+        ],
+        "match": "any",
+        "resultRoot": "sha256-5fd724ad58b272454f98c03eecf01d8febb5c8196e6536733fab97b2ace7f38c",
+        "correct": true
+      },
+      "assisted": {
+        "top": null,
+        "hits": [
+          "cptoolgone"
+        ],
+        "reason": "weak",
+        "matched": [
+          "filtered"
+        ],
+        "score": 9,
+        "second": 0,
+        "correct": false
+      }
+    },
+    {
+      "id": "Q06",
+      "query": "Why does the quote request now require a country?",
+      "expected": "cprequired",
+      "raw": {
+        "top": "cprequired",
+        "hits": [
+          "cprequired",
+          "cpresult",
+          "cpstable",
+          "cpinvalid",
+          "intro",
+          "cpknolo",
+          "cptoolgone"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-208a0d7cae3e21a5e0d029411766705dae414e8afe8d698cad7c7ee4f0257b0d",
+        "correct": true
+      },
+      "assisted": {
+        "top": "cprequired",
+        "hits": [
+          "cprequired",
+          "cpstable",
+          "cpresult",
+          "cpinvalid",
+          "intro",
+          "cpknolo",
+          "cptoolgone"
+        ],
+        "reason": "selected",
+        "matched": [
+          "quote",
+          "request",
+          "require",
+          "country"
+        ],
+        "score": 31,
+        "second": 13,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q07",
+      "query": "Does a JSON Schema default fill in a missing property?",
+      "expected": "cprequired",
+      "raw": {
+        "top": "cprequired",
+        "hits": [
+          "cprequired",
+          "intro",
+          "cpresult",
+          "cpknolo",
+          "cpenum",
+          "cpinvalid",
+          "cptoolgone"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-ad6b77d85bae4dfdca7331459389476aa324b1227e7ae87babee6065fa2489e2",
+        "correct": true
+      },
+      "assisted": {
+        "top": "cprequired",
+        "hits": [
+          "cprequired",
+          "intro",
+          "cpknolo",
+          "cpresult",
+          "cpenum",
+          "cpinvalid",
+          "cptoolgone"
+        ],
+        "reason": "selected",
+        "matched": [
+          "json",
+          "schema",
+          "default",
+          "missing",
+          "property"
+        ],
+        "score": 38,
+        "second": 11,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q08",
+      "query": "Should I distinguish an omitted argument from explicit null?",
+      "expected": "cprequired",
+      "raw": {
+        "top": "cprequired",
+        "hits": [
+          "cprequired"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-eacf841c3e22ab011c683892a0a8620187fb8fcdb20cf7c8fa4f0fcefa3322f2",
+        "correct": true
+      },
+      "assisted": {
+        "top": "cprequired",
+        "hits": [
+          "cprequired"
+        ],
+        "reason": "selected",
+        "matched": [
+          "distinguish",
+          "omitted",
+          "argument",
+          "explicit",
+          "null"
+        ],
+        "score": 43,
+        "second": 0,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q09",
+      "query": "Could guessing the destination change the price for old callers?",
+      "expected": "cprequired",
+      "raw": {
+        "top": "cprequired",
+        "hits": [
+          "cprequired",
+          "cpresult",
+          "cpinvalid",
+          "intro",
+          "cptoolgone",
+          "cpstable",
+          "cptype",
+          "cpenum"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-14f2e420fb05f1d7457d2e6ae9f3e1020101909ef9e507a293f844c7fa184440",
+        "correct": true
+      },
+      "assisted": {
+        "top": "cprequired",
+        "hits": [
+          "cprequired",
+          "cpresult",
+          "cpstable",
+          "cpenum",
+          "cpinvalid",
+          "intro",
+          "cptoolgone",
+          "cptype"
+        ],
+        "reason": "selected",
+        "matched": [
+          "guessing",
+          "destination",
+          "change",
+          "price",
+          "caller"
+        ],
+        "score": 41,
+        "second": 5,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q10",
+      "query": "An optional input became mandatory. Which clients are affected?",
+      "expected": "cprequired",
+      "raw": {
+        "top": "cptoolgone",
+        "hits": [
+          "cptoolgone",
+          "cpknolo",
+          "cpstable",
+          "intro",
+          "cptype",
+          "cpresult"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-eee27ff69930427b179b0aa3534602e2163ae3dee60976e01224921b8bd7f898",
+        "correct": false
+      },
+      "assisted": {
+        "top": null,
+        "hits": [
+          "cptoolgone",
+          "cpknolo",
+          "intro",
+          "cpstable",
+          "cptype",
+          "cpresult"
+        ],
+        "reason": "ambiguous",
+        "matched": [
+          "input",
+          "client"
+        ],
+        "score": 10,
+        "second": 10,
+        "correct": false
+      }
+    },
+    {
+      "id": "Q11",
+      "query": "The printer needs ZPL but the new label tool only accepts PDF.",
+      "expected": "cpenum",
+      "raw": {
+        "top": "cpenum",
+        "hits": [
+          "cpenum",
+          "cpstable",
+          "cptoolgone",
+          "cprequired",
+          "cpresult",
+          "cpinvalid",
+          "cpknolo",
+          "intro"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-9ca5edddd84383c4481723f71f2505bfa50c96692fc468ab18bdf57c3a25b7a8",
+        "correct": true
+      },
+      "assisted": {
+        "top": "cpenum",
+        "hits": [
+          "cpenum",
+          "cpstable",
+          "cpinvalid",
+          "cptoolgone",
+          "cprequired",
+          "cpresult",
+          "cpknolo",
+          "intro"
+        ],
+        "reason": "selected",
+        "matched": [
+          "printer",
+          "need",
+          "zpl",
+          "label",
+          "tool",
+          "pdf"
+        ],
+        "score": 41,
+        "second": 32,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q12",
+      "query": "How can I detect a narrowed set of accepted values?",
+      "expected": "cpenum",
+      "raw": {
+        "top": "cpenum",
+        "hits": [
+          "cpenum",
+          "intro",
+          "cpinvalid"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-42412e7d97b7be0ee510191c2e5342f66b9d31627dc7a78b4cf9561750b221b6",
+        "correct": true
+      },
+      "assisted": {
+        "top": "cpenum",
+        "hits": [
+          "cpenum",
+          "intro",
+          "cpinvalid"
+        ],
+        "reason": "selected",
+        "matched": [
+          "narrowed",
+          "accepted",
+          "value"
+        ],
+        "score": 23,
+        "second": 14,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q13",
+      "query": "What if one formerly accepted value fails while another passes?",
+      "expected": "cpenum",
+      "raw": {
+        "top": "cpenum",
+        "hits": [
+          "cpenum",
+          "intro",
+          "cpresult",
+          "cpstable",
+          "cprequired",
+          "cptype",
+          "cpinvalid",
+          "cptoolgone"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-346bb8d8edf03933a76194e81d6f9f133ef9d702cbbfe2589dc7f4bd526f4fc4",
+        "correct": true
+      },
+      "assisted": {
+        "top": "cpenum",
+        "hits": [
+          "cpenum",
+          "intro",
+          "cpresult",
+          "cptype",
+          "cpinvalid",
+          "cpstable",
+          "cprequired",
+          "cptoolgone"
+        ],
+        "reason": "selected",
+        "matched": [
+          "formerly",
+          "accepted",
+          "value",
+          "fail",
+          "another",
+          "passe"
+        ],
+        "score": 49,
+        "second": 14,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q14",
+      "query": "Can silent format substitution break a caller despite successful validation?",
+      "expected": "cpenum",
+      "raw": {
+        "top": "cpenum",
+        "hits": [
+          "cpenum",
+          "cprequired",
+          "intro",
+          "cpresult",
+          "cpknolo"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-979c95367e89c769ea54df2b331b391606aa720e6e02e2adf9143845df862b18",
+        "correct": true
+      },
+      "assisted": {
+        "top": "cpenum",
+        "hits": [
+          "cpenum",
+          "intro",
+          "cpresult",
+          "cprequired",
+          "cpknolo"
+        ],
+        "reason": "selected",
+        "matched": [
+          "silent",
+          "format",
+          "substitution",
+          "caller",
+          "validation"
+        ],
+        "score": 38,
+        "second": 16,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q15",
+      "query": "Which enum constraint removed my output option?",
+      "expected": "cpenum",
+      "raw": {
+        "top": "cptoolgone",
+        "hits": [
+          "cptoolgone",
+          "cpstable",
+          "cpenum"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-048184990acdaabe9ccc38fc445746449f7ef6b8be3789f05258c0cc19136390",
+        "correct": false
+      },
+      "assisted": {
+        "top": null,
+        "hits": [
+          "cpenum",
+          "cptoolgone",
+          "cpstable"
+        ],
+        "reason": "ambiguous",
+        "matched": [
+          "enum",
+          "constraint"
+        ],
+        "score": 18,
+        "second": 17,
+        "correct": false
+      }
+    },
+    {
+      "id": "Q16",
+      "query": "Can converting a tracking code to an integer discard leading zeros?",
+      "expected": "cptype",
+      "raw": {
+        "top": "cptype",
+        "hits": [
+          "cptype",
+          "cpknolo"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-4e3356d5d638f12207cfc4670a883ca5f92f9d00d20fd4d658c42cab75545867",
+        "correct": true
+      },
+      "assisted": {
+        "top": "cptype",
+        "hits": [
+          "cptype",
+          "cpknolo"
+        ],
+        "reason": "selected",
+        "matched": [
+          "integer",
+          "discard",
+          "leading",
+          "zero"
+        ],
+        "score": 36,
+        "second": 9,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q17",
+      "query": "Why are 0012 and 12 different on the wire?",
+      "expected": "cptype",
+      "raw": {
+        "top": "cptype",
+        "hits": [
+          "cptype",
+          "cpenum"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-db51ee47d94301539ae727415b819d88436c5d3747ae38c902fbd98e95ed9b89",
+        "correct": true
+      },
+      "assisted": {
+        "top": "cptype",
+        "hits": [
+          "cptype",
+          "cpenum"
+        ],
+        "reason": "selected",
+        "matched": [
+          "0012",
+          "wire"
+        ],
+        "score": 18,
+        "second": 9,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q18",
+      "query": "Should validator coercion be disabled when comparing identifiers?",
+      "expected": "cptype",
+      "raw": {
+        "top": "cptype",
+        "hits": [
+          "cptype"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-319bbc8e8905e7a5fa33cdcf437f930d31d57878c7de8cc9822a5d4a046959d0",
+        "correct": true
+      },
+      "assisted": {
+        "top": "cptype",
+        "hits": [
+          "cptype"
+        ],
+        "reason": "selected",
+        "matched": [
+          "validator",
+          "coercion",
+          "identifier"
+        ],
+        "score": 27,
+        "second": 0,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q19",
+      "query": "Could two opaque keys collapse into the same number?",
+      "expected": "cptype",
+      "raw": {
+        "top": "cptype",
+        "hits": [
+          "cptype",
+          "cpknolo",
+          "cpstable",
+          "cprequired",
+          "cpenum"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-bd14af5398c58dfb89d2bf87c0742f24670cf62b22f75ce97cf3792d0a13a32e",
+        "correct": true
+      },
+      "assisted": {
+        "top": "cptype",
+        "hits": [
+          "cptype",
+          "cpknolo",
+          "cpstable",
+          "cprequired",
+          "cpenum"
+        ],
+        "reason": "selected",
+        "matched": [
+          "opaque",
+          "keys",
+          "collapse",
+          "number"
+        ],
+        "score": 36,
+        "second": 6,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q20",
+      "query": "A shipment ID changed from text to numeric. Is conversion safe?",
+      "expected": "cptype",
+      "raw": {
+        "top": "cpknolo",
+        "hits": [
+          "cpknolo",
+          "cptype",
+          "cpresult"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-1a3528eea2b754c07b020ed3251781c05b8e9993ff3853f11cbd35342bbaae9c",
+        "correct": false
+      },
+      "assisted": {
+        "top": "cptype",
+        "hits": [
+          "cptype",
+          "cpknolo",
+          "cpresult"
+        ],
+        "reason": "selected",
+        "matched": [
+          "changed",
+          "numeric",
+          "conversion"
+        ],
+        "score": 26,
+        "second": 16,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q21",
+      "query": "What happens when the ETA is null for a pending parcel?",
+      "expected": "cpresult",
+      "raw": {
+        "top": "cpresult",
+        "hits": [
+          "cpresult",
+          "cprequired"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-a1359cc4b74fe1f619e131c06afc3093b3909433235df80f0c62178e5514be55",
+        "correct": true
+      },
+      "assisted": {
+        "top": "cpresult",
+        "hits": [
+          "cpresult",
+          "cprequired"
+        ],
+        "reason": "selected",
+        "matched": [
+          "eta",
+          "null",
+          "pending",
+          "parcel"
+        ],
+        "score": 34,
+        "second": 8,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q22",
+      "query": "The provider accepts its own response but the old reader fails.",
+      "expected": "cpresult",
+      "raw": {
+        "top": "cpresult",
+        "hits": [
+          "cpresult",
+          "intro",
+          "cpinvalid",
+          "cprequired",
+          "cptoolgone",
+          "cpstable",
+          "cptype",
+          "cpenum"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-6cefc3c8af313302705add62924fe8dd952b659c0f5a81dd2de3d50e7d63ee95",
+        "correct": true
+      },
+      "assisted": {
+        "top": "cpresult",
+        "hits": [
+          "cpresult",
+          "intro",
+          "cpenum",
+          "cpinvalid",
+          "cprequired",
+          "cptoolgone",
+          "cpstable",
+          "cptype"
+        ],
+        "reason": "selected",
+        "matched": [
+          "provider",
+          "own",
+          "response",
+          "reader",
+          "fail"
+        ],
+        "score": 41,
+        "second": 15,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q23",
+      "query": "Does a text fallback repair a typed consumer?",
+      "expected": "cpresult",
+      "raw": {
+        "top": "cpresult",
+        "hits": [
+          "cpresult",
+          "cpknolo",
+          "cprequired",
+          "cptoolgone"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-2626f4038a8c2128e8afe21c1e7aa54976a176d9f805c41170716f3b26867c3f",
+        "correct": true
+      },
+      "assisted": {
+        "top": "cpresult",
+        "hits": [
+          "cpresult",
+          "cpknolo",
+          "cprequired",
+          "cptoolgone"
+        ],
+        "reason": "selected",
+        "matched": [
+          "text",
+          "fallback",
+          "repair",
+          "typed",
+          "consumer"
+        ],
+        "score": 44,
+        "second": 8,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q24",
+      "query": "How can structuredContent satisfy a new outputSchema and still break an app?",
+      "expected": "cpresult",
+      "raw": {
+        "top": "cpresult",
+        "hits": [
+          "cpresult",
+          "intro",
+          "cpknolo",
+          "cpstable",
+          "cprequired",
+          "cpenum",
+          "cptoolgone"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-191b7024cb2b082555c53d09f41272c8c9f7a17dda9bcef93ab6db1f8341956e",
+        "correct": true
+      },
+      "assisted": {
+        "top": "cpresult",
+        "hits": [
+          "cpresult",
+          "cpknolo",
+          "intro",
+          "cpstable",
+          "cprequired",
+          "cpenum",
+          "cptoolgone"
+        ],
+        "reason": "selected",
+        "matched": [
+          "structuredcontent",
+          "outputschema",
+          "break"
+        ],
+        "score": 24,
+        "second": 15,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q25",
+      "query": "Can I return an unknown delivery date without inventing one?",
+      "expected": "cpresult",
+      "raw": {
+        "top": "cpresult",
+        "hits": [
+          "cpresult"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-8bc1c4a32b0e8f262bef7ee48f4bf66a74a3660791476a3d48dd6085fbf0c41c",
+        "correct": true
+      },
+      "assisted": {
+        "top": "cpresult",
+        "hits": [
+          "cpresult"
+        ],
+        "reason": "selected",
+        "matched": [
+          "return",
+          "delivery",
+          "date"
+        ],
+        "score": 27,
+        "second": 0,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q26",
+      "query": "How do I pair a passing request with a failing one?",
+      "expected": "cpstable",
+      "raw": {
+        "top": "cpstable",
+        "hits": [
+          "cpstable",
+          "intro",
+          "cpinvalid",
+          "cprequired",
+          "cpresult"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-9c52c9183322ef516e6c899a46338276e9041c5902182cb84fc8341ffacdb6d2",
+        "correct": true
+      },
+      "assisted": {
+        "top": "cpstable",
+        "hits": [
+          "cpstable",
+          "intro",
+          "cpinvalid",
+          "cprequired",
+          "cpresult"
+        ],
+        "reason": "selected",
+        "matched": [
+          "pair",
+          "passing",
+          "request",
+          "failing"
+        ],
+        "score": 30,
+        "second": 21,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q27",
+      "query": "Does input validation alone establish business equivalence?",
+      "expected": "cpstable",
+      "raw": {
+        "top": "cpstable",
+        "hits": [
+          "cpstable",
+          "cpknolo",
+          "cprequired",
+          "intro",
+          "cpresult",
+          "cptoolgone",
+          "cptype",
+          "cpenum"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-26557eeb35f297f229498507c4038501287c4e6caf943cb2fa614ced9bad002c",
+        "correct": true
+      },
+      "assisted": {
+        "top": "cpstable",
+        "hits": [
+          "cpstable",
+          "cpknolo",
+          "cprequired",
+          "intro",
+          "cpenum",
+          "cpresult",
+          "cptoolgone",
+          "cptype"
+        ],
+        "reason": "selected",
+        "matched": [
+          "input",
+          "alone",
+          "establish",
+          "business",
+          "equivalence"
+        ],
+        "score": 35,
+        "second": 17,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q28",
+      "query": "The PDF label still validates. Should its callers get a warning?",
+      "expected": "cpstable",
+      "raw": {
+        "top": "cpstable",
+        "hits": [
+          "cpstable",
+          "cpenum",
+          "cpinvalid",
+          "intro",
+          "cpknolo"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-0876a00ffb266b0d10c8e1b2ac2a4f4326e0c42889a5f9116a9a7c54e340673e",
+        "correct": true
+      },
+      "assisted": {
+        "top": "cpstable",
+        "hits": [
+          "cpstable",
+          "cpinvalid",
+          "cpenum",
+          "cpknolo",
+          "intro"
+        ],
+        "reason": "selected",
+        "matched": [
+          "pdf",
+          "label",
+          "validate",
+          "caller",
+          "warning"
+        ],
+        "score": 35,
+        "second": 21,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q29",
+      "query": "Which rendered documents should I inspect after both formats pass?",
+      "expected": "cpstable",
+      "raw": {
+        "top": "cpstable",
+        "hits": [
+          "cpstable",
+          "cpknolo",
+          "cpresult",
+          "cptoolgone"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-3e960a1689ab9fd97c9994a535b14a19484aa2014dfe1c4c0ed70083c89b0f3d",
+        "correct": true
+      },
+      "assisted": {
+        "top": "cpstable",
+        "hits": [
+          "cpstable",
+          "cpknolo",
+          "cpresult",
+          "cptoolgone"
+        ],
+        "reason": "selected",
+        "matched": [
+          "rendered",
+          "document",
+          "inspect",
+          "format",
+          "pass"
+        ],
+        "score": 40,
+        "second": 16,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q30",
+      "query": "Why keep a working example beside a broken one?",
+      "expected": "cpstable",
+      "raw": {
+        "top": "cpinvalid",
+        "hits": [
+          "cpinvalid",
+          "cpknolo",
+          "cptoolgone",
+          "cpstable",
+          "intro",
+          "cptype",
+          "cpenum"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-3c216f6f9f500c188ec1960126912756c2287c73c81ebd7986bfc3aefa9a621b",
+        "correct": false
+      },
+      "assisted": {
+        "top": "cpinvalid",
+        "hits": [
+          "cpinvalid",
+          "cpknolo",
+          "cptoolgone",
+          "cpstable",
+          "intro",
+          "cptype",
+          "cpenum"
+        ],
+        "reason": "selected",
+        "matched": [
+          "keep",
+          "example",
+          "broken"
+        ],
+        "score": 20,
+        "second": 16,
+        "correct": false
+      }
+    },
+    {
+      "id": "Q31",
+      "query": "Should I count a request already rejected by the baseline as a regression?",
+      "expected": "cpinvalid",
+      "raw": {
+        "top": "cpinvalid",
+        "hits": [
+          "cpinvalid",
+          "cpstable",
+          "cpenum",
+          "cprequired",
+          "intro",
+          "cpresult"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-b3aa279e7b38065127d624590da88e3b061c0b6e5810469134205ecb0cfdaaec",
+        "correct": true
+      },
+      "assisted": {
+        "top": "cpinvalid",
+        "hits": [
+          "cpinvalid",
+          "cpenum",
+          "cpresult",
+          "cpstable",
+          "cprequired",
+          "intro"
+        ],
+        "reason": "selected",
+        "matched": [
+          "count",
+          "request",
+          "rejected",
+          "baseline"
+        ],
+        "score": 30,
+        "second": 16,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q32",
+      "query": "The old schema never allowed SVG. Did this release break it?",
+      "expected": "cpinvalid",
+      "raw": {
+        "top": "cpinvalid",
+        "hits": [
+          "cpinvalid",
+          "intro",
+          "cpresult",
+          "cptoolgone",
+          "cprequired",
+          "cpenum",
+          "cpstable",
+          "cptype"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-b9fe717ec7726d8fa5e8a860f78152dd9d078648d00b0b54319df015944955f8",
+        "correct": true
+      },
+      "assisted": {
+        "top": "cpinvalid",
+        "hits": [
+          "cpinvalid",
+          "cpresult",
+          "intro",
+          "cptoolgone",
+          "cpenum",
+          "cprequired",
+          "cpstable",
+          "cptype"
+        ],
+        "reason": "selected",
+        "matched": [
+          "schema",
+          "never",
+          "allowed",
+          "svg",
+          "release"
+        ],
+        "score": 32,
+        "second": 19,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q33",
+      "query": "How do stale traces or mismatched versions affect a failure report?",
+      "expected": "cpinvalid",
+      "raw": {
+        "top": "cpinvalid",
+        "hits": [
+          "cpinvalid",
+          "cpknolo"
+        ],
+        "match": "any",
+        "resultRoot": "sha256-37eb38c90329ad984ced4fbc59442b3aa4b9a4da7cdea048b34b078f24737985",
+        "correct": true
+      },
+      "assisted": {
+        "top": "cpinvalid",
+        "hits": [
+          "cpinvalid",
+          "cpknolo"
+        ],
+        "reason": "selected",
+        "matched": [
+          "stale",
+          "trace",
+          "mismatched",
+          "version",
+          "failure"
+        ],
+        "score": 41,
+        "second": 21,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q34",
+      "query": "What if the old server accepted something its contract forbids?",
+      "expected": "cpinvalid",
+      "raw": {
+        "top": "cpinvalid",
+        "hits": [
+          "cpinvalid",
+          "intro",
+          "cpresult",
+          "cpenum",
+          "cprequired",
+          "cptoolgone",
+          "cpstable",
+          "cptype"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-49be3410be1d8bf7b2af460f03246049bd6d9e7718a31878cea8173e07a25390",
+        "correct": true
+      },
+      "assisted": {
+        "top": "cpinvalid",
+        "hits": [
+          "cpinvalid",
+          "intro",
+          "cpresult",
+          "cpenum",
+          "cprequired",
+          "cptoolgone",
+          "cpstable",
+          "cptype"
+        ],
+        "reason": "selected",
+        "matched": [
+          "server",
+          "accepted",
+          "contract"
+        ],
+        "score": 22,
+        "second": 14,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q35",
+      "query": "Which failing examples belong in quarantine before comparing releases?",
+      "expected": "cpinvalid",
+      "raw": {
+        "top": "cpstable",
+        "hits": [
+          "cpstable",
+          "intro",
+          "cpinvalid"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-c7beb2c7934cb7f0aa3ea5383f1a8f78f51e5354f34583ba323fe391df28c483",
+        "correct": false
+      },
+      "assisted": {
+        "top": "cpinvalid",
+        "hits": [
+          "cpinvalid",
+          "intro",
+          "cpstable"
+        ],
+        "reason": "selected",
+        "matched": [
+          "example",
+          "quarantine",
+          "release"
+        ],
+        "score": 22,
+        "second": 14,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q36",
+      "query": "How do I carry the state root from knolo_search to knolo_get?",
+      "expected": "cpknolo",
+      "raw": {
+        "top": "cpknolo",
+        "hits": [
+          "cpknolo",
+          "cptoolgone"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-07233afcf7cb6967852a0d325914c891c26a479283e44672853bf7307f914744",
+        "correct": true
+      },
+      "assisted": {
+        "top": "cpknolo",
+        "hits": [
+          "cpknolo",
+          "cptoolgone"
+        ],
+        "reason": "selected",
+        "matched": [
+          "state",
+          "root",
+          "knolo_search",
+          "knolo_get"
+        ],
+        "score": 35,
+        "second": 8,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q37",
+      "query": "What should knolo_verify report for a mounted image?",
+      "expected": "cpknolo",
+      "raw": {
+        "top": "cpstable",
+        "hits": [
+          "cpstable",
+          "intro",
+          "cpknolo"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-f881ff4b4c525dbdb026e4302d57eef885307aee59c4a5d5200e70a7da333cf2",
+        "correct": false
+      },
+      "assisted": {
+        "top": "cpknolo",
+        "hits": [
+          "cpknolo",
+          "cpstable",
+          "intro"
+        ],
+        "reason": "selected",
+        "matched": [
+          "knolo_verify",
+          "report",
+          "image"
+        ],
+        "score": 25,
+        "second": 7,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q38",
+      "query": "Is JavaScript string length a safe byte cursor for UTF-8 pages?",
+      "expected": "cpknolo",
+      "raw": {
+        "top": "cpknolo",
+        "hits": [
+          "cpknolo",
+          "cptype",
+          "cpresult"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-0303d4fa2e5bf7a943cdb7949dc934b6df030d016804087dfb205c61956d1861",
+        "correct": true
+      },
+      "assisted": {
+        "top": "cpknolo",
+        "hits": [
+          "cpknolo",
+          "cptype",
+          "cpresult"
+        ],
+        "reason": "selected",
+        "matched": [
+          "javascript",
+          "string",
+          "length",
+          "byte",
+          "cursor",
+          "utf",
+          "page"
+        ],
+        "score": 60,
+        "second": 7,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q39",
+      "query": "Which IDs and session metadata can vary across MCP releases?",
+      "expected": "cpknolo",
+      "raw": {
+        "top": "cpknolo",
+        "hits": [
+          "cpknolo",
+          "intro"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-5c2153b15cee43711a5afbe01fd92921f4a635b6a519c56d28a586448ff26e5f",
+        "correct": true
+      },
+      "assisted": {
+        "top": "cpknolo",
+        "hits": [
+          "cpknolo",
+          "intro"
+        ],
+        "reason": "selected",
+        "matched": [
+          "ids",
+          "session",
+          "metadata",
+          "vary",
+          "across",
+          "mcp",
+          "release"
+        ],
+        "score": 58,
+        "second": 22,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q40",
+      "query": "How do I resume a long read across an emoji boundary?",
+      "expected": "cpknolo",
+      "raw": {
+        "top": "cpknolo",
+        "hits": [
+          "cpknolo",
+          "intro",
+          "cpresult"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-221cb5b92510fd9af20cc2f91f346c9c7f8689bf8a64e02ba38ff4fceb7e2e3a",
+        "correct": true
+      },
+      "assisted": {
+        "top": "cpknolo",
+        "hits": [
+          "cpknolo",
+          "intro",
+          "cpresult"
+        ],
+        "reason": "selected",
+        "matched": [
+          "resume",
+          "long",
+          "read",
+          "across",
+          "emoji"
+        ],
+        "score": 43,
+        "second": 8,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q41",
+      "query": "What is the weather forecast in Sacramento?",
+      "expected": null,
+      "raw": {
+        "top": null,
+        "hits": [],
+        "match": "none",
+        "resultRoot": "sha256-81d98e660d6f975cbd1b29c7bdabae8ced806c39552065f247b8c93595157d59",
+        "correct": true
+      },
+      "assisted": {
+        "top": null,
+        "hits": [],
+        "reason": "no-hits",
+        "matched": [],
+        "score": 0,
+        "second": 0,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q42",
+      "query": "How do I grow basil indoors?",
+      "expected": null,
+      "raw": {
+        "top": null,
+        "hits": [],
+        "match": "none",
+        "resultRoot": "sha256-d5ca1ac9924eb4a7af627a2d5b3cecd2908787a44778e375f41db3a7fc9b423f",
+        "correct": true
+      },
+      "assisted": {
+        "top": null,
+        "hits": [],
+        "reason": "no-hits",
+        "matched": [],
+        "score": 0,
+        "second": 0,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q43",
+      "query": "When is the next lunar eclipse?",
+      "expected": null,
+      "raw": {
+        "top": "cpknolo",
+        "hits": [
+          "cpknolo"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-8e2836e7e5ac5123e05859025e95ba0c9f9e290e93b791a4e0215a814e1f9207",
+        "correct": false
+      },
+      "assisted": {
+        "top": null,
+        "hits": [
+          "cpknolo"
+        ],
+        "reason": "weak",
+        "matched": [
+          "next"
+        ],
+        "score": 9,
+        "second": 0,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q44",
+      "query": "Which bicycle helmet fits a toddler?",
+      "expected": null,
+      "raw": {
+        "top": null,
+        "hits": [],
+        "match": "none",
+        "resultRoot": "sha256-bbdb26fd96ebccfe3992ad656971df6a527beb605f36677d58cbca6efb09f3cd",
+        "correct": true
+      },
+      "assisted": {
+        "top": null,
+        "hits": [],
+        "reason": "no-hits",
+        "matched": [],
+        "score": 0,
+        "second": 0,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q45",
+      "query": "What are the opening hours of the city museum?",
+      "expected": null,
+      "raw": {
+        "top": null,
+        "hits": [],
+        "match": "none",
+        "resultRoot": "sha256-699003255d3acb8a75294963ea76736702f86349da68399aab850afb96b64cb5",
+        "correct": true
+      },
+      "assisted": {
+        "top": null,
+        "hits": [],
+        "reason": "no-hits",
+        "matched": [],
+        "score": 0,
+        "second": 0,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q46",
+      "query": "Where is my parcel right now?",
+      "expected": null,
+      "raw": {
+        "top": "cpresult",
+        "hits": [
+          "cpresult",
+          "cptoolgone"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-28b068ec9d107af0b28dbccdb94ed8a8dbc34d0c0fe3bf51658e695dba74f39c",
+        "correct": false
+      },
+      "assisted": {
+        "top": null,
+        "hits": [
+          "cpresult",
+          "cptoolgone"
+        ],
+        "reason": "weak",
+        "matched": [
+          "parcel"
+        ],
+        "score": 8,
+        "second": 8,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q47",
+      "query": "How much does a label printer cost?",
+      "expected": null,
+      "raw": {
+        "top": "cpenum",
+        "hits": [
+          "cpenum",
+          "cpstable",
+          "cprequired",
+          "cpresult",
+          "cpinvalid",
+          "cpknolo",
+          "cptoolgone"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-49ab83d23b3371161238f83e21a4f9aa1ab0db079bc4263e3edf4d0b513144bc",
+        "correct": false
+      },
+      "assisted": {
+        "top": null,
+        "hits": [
+          "cpenum",
+          "cpstable",
+          "cpinvalid",
+          "cprequired",
+          "cpresult",
+          "cpknolo",
+          "cptoolgone"
+        ],
+        "reason": "ambiguous",
+        "matched": [
+          "label",
+          "printer"
+        ],
+        "score": 15,
+        "second": 15,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q48",
+      "query": "Can you quote a price for delivery to my country?",
+      "expected": null,
+      "raw": {
+        "top": "cprequired",
+        "hits": [
+          "cprequired",
+          "cpresult"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-ceb86cdab2650c73a8ffd3eff2df12e7e4029ac060f9e1b47cfd9eea40d41dfc",
+        "correct": false
+      },
+      "assisted": {
+        "top": "cprequired",
+        "hits": [
+          "cprequired",
+          "cpresult"
+        ],
+        "reason": "selected",
+        "matched": [
+          "quote",
+          "price",
+          "country"
+        ],
+        "score": 27,
+        "second": 9,
+        "correct": false
+      }
+    },
+    {
+      "id": "Q49",
+      "query": "How do I install a PDF reader on Windows?",
+      "expected": null,
+      "raw": {
+        "top": "cpresult",
+        "hits": [
+          "cpresult",
+          "cpenum",
+          "cpstable",
+          "intro",
+          "cpinvalid",
+          "cpknolo"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-9701e3583a92bc92a94665fb983ea52b9fdfe87bed56ba2f656d10f7e2507e66",
+        "correct": false
+      },
+      "assisted": {
+        "top": null,
+        "hits": [
+          "cpresult",
+          "cpenum",
+          "cpstable",
+          "intro",
+          "cpinvalid",
+          "cpknolo"
+        ],
+        "reason": "weak",
+        "matched": [
+          "reader"
+        ],
+        "score": 7,
+        "second": 7,
+        "correct": true
+      }
+    },
+    {
+      "id": "Q50",
+      "query": "Can I change the color of a calendar emoji?",
+      "expected": null,
+      "raw": {
+        "top": "cprequired",
+        "hits": [
+          "cprequired"
+        ],
+        "match": "partial",
+        "resultRoot": "sha256-80eaa57500ebb085e4340b8f9a8745eaad1b89ee90e09da5911724b59f079786",
+        "correct": false
+      },
+      "assisted": {
+        "top": null,
+        "hits": [
+          "cprequired"
+        ],
+        "reason": "weak",
+        "matched": [
+          "change"
+        ],
+        "score": 9,
+        "second": 0,
+        "correct": true
+      }
+    }
+  ]
+}

@@ -18,7 +18,7 @@ const pins = {
   "questions.json": "c211deb08cdbaddd14252182a1a3fed36e54434fcd2848d46be754c15da07cec",
   "windows-questions.json": "01ca236712baad77d2debcf00922daefed4663da3625903f25809ead4b359db6",
   "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
-  "package-lock.json": "c18761a9472c4d47d6556dddbb7c440005f0207f26af73e5ba97d7b2978ed3d8",
+  "package-lock.json": "39a0c67cb9f491e1561fb2191ae62281440d91d27065696b00bb6bd560be0775",
   "receiver/package-lock.json": "3678bf0600d5ea2e588913c138ae77ccdfb3f2d5fcb4ab3736f9e20757882ccf",
   "study/package-lock.json": "1ec96837a6091b72469222b6a4e78e5265889996524f433d82b8b68497a430a3"
 };
@@ -80,7 +80,7 @@ const samples = {
   version, readers: Object.fromEntries(['package-lock.json', 'study/package-lock.json',
     'pin-passages.mjs', 'passage-plan.mjs', 'window-logic.mjs', 'live-readers.mjs', 'read-window.mjs',
     'receive.mjs', 'verify-scope.mjs', 'scope-logic.mjs', 'search-checked.mjs',
-    'proof.mjs', 'mcp-scope.mjs', 'lab-copy.mjs']
+    'proof.mjs', 'mcp-scope.mjs', 'lab-copy.mjs', 'order.mjs']
     .map((file) => [file, sha(read(file))])),
   windows: { image: b64(read('windows.v5')), questions: JSON.parse(text('windows-questions.json')) },
   sheet: { image: b64(read('files.v5')), questions: JSON.parse(text('questions.json')) },

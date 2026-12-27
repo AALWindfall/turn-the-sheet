@@ -15,7 +15,7 @@ import { recheckScope } from './verify-scope.mjs';
 const sha = b => createHash('sha256').update(b).digest('hex');
 const read = p => JSON.parse(readFileSync(p, 'utf8'));
 
-function stdio({ root, scratch, session }, version) {
+export function stdio({ root, scratch, session }, version) {
   const base = version === '0.2.2' ? root : join(root, 'study');
   const modules = join(base, 'node_modules', '@knolo');
   assert.equal(read(join(modules, 'mcp/package.json')).version, '0.2.4');

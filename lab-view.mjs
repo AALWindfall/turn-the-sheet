@@ -1,6 +1,29 @@
 // SPDX-License-Identifier: Apache-2.0
 import { byId, button, makeDetails, node } from './lab-editor.mjs';
 
+// Never build a shell command from a user-entered path or mount name.
+export function orderLine(digest, target) {
+  const args = target === 'slate' ?
+    'windows.v5 1be1d3583d0fc9fbb7d34923d611a2a752edf2600672b55b3746b991a5edf501 skills' :
+    target === 'skills' ?
+      'files.v5 9bd0f6c0649229f1d5f5b2b4e94ab12b4403ac86dfca3c0ae084fafc3a9e80c8 slate' :
+      'OTHER.v5 OTHER_SHA256 OTHER_ID';
+  return 'node proof.mjs order check ' + digest + ' ' + args;
+}
+
+function orderHelp(t, digest, target) {
+  const box = makeDetails(t('Try both orders over MCP', '用 MCP 比较两种顺序'));
+  const setup = t('From the project root, use the two installs, extracted check folder and approved run digest above. ',
+    '在项目根目录使用已安装的两套依赖、解压后的 check 目录和已审的单包摘要。');
+  const other = target ? '' : t('Replace OTHER.v5, OTHER_SHA256 and OTHER_ID with a trusted second image, independent digest and distinct ID. The policy and principal must match. ',
+    '将 OTHER.v5、OTHER_SHA256 和 OTHER_ID 换成可信的第二份镜像、独立摘要和不同的挂载名。两份镜像须支持相同的策略和身份。');
+  box.append(node('p', 'fine', setup + other + t('See ORDER.md.', '详见 ORDER.md。')),
+    node('pre', '', orderLine(digest, target)),
+    node('p', 'fine', t('The extra pack goes first by default. Exit 1 holds that order even if another works. Exit 0 means it passes. Exit 2 means incomplete.',
+      '默认先查第二份资料。退出码 1 表示该顺序未通过，即便其他顺序可行。0 表示通过，2 表示未完成。')));
+  return box;
+}
+
 const content = () => byId('content');
 const title = (label) => {
   const h = node('h2', '', label);
@@ -403,7 +426,7 @@ export function results(t, answer, elapsed, retry, exportZip, local, version, tr
         '也可以用相同的两套依赖，改用这条命令，通过本机 MCP 0.2.4 连接复查两个范围。')),
       node('pre', '', 'node proof.mjs scopes check ' + answer.scopeDigest));
     const upgrade = node('div', 'upgrade-pin');
-    upgrade.append(node('p', 'fine proof-name', t('For the single-pack upgrade and PR #4170 · ', '复查单包升级和 PR #4170 时使用 · ') + 'run/report.json'),
+    upgrade.append(node('p', 'fine proof-name', t('For the single pack, order test and PR #4170 · ', '复查单包、顺序和 PR #4170 时使用 · ') + 'run/report.json'),
       node('code', 'upgrade-digest', digest));
     output.append(verify, upgrade);
   }
@@ -421,7 +444,8 @@ export function results(t, answer, elapsed, retry, exportZip, local, version, tr
   output.append(help);
   const baseline = report.runs.find((r) => r.side === 'before' && r.limit === p.before);
   const index = baseline.rows.findIndex((row) => row.ok && !row.empty);
-  if (pass && p.newPass === n) output.append(hostGuide(t, digest, answer.scope?.target, p.after, report.maxExcerptBytes));
+  if (pass && p.newPass === n) output.append(orderHelp(t, digest, answer.scope?.target),
+    hostGuide(t, digest, answer.scope?.target, p.after, report.maxExcerptBytes));
   if (index >= 0 && !answer.scope) {
     const next = makeDetails(t('Investigate one original passage', '单独排查一道旧版通过的文字题'));
     next.append(node('p', 'fine', t('To prepare question ', '如需将第 ') + (index + 1) +

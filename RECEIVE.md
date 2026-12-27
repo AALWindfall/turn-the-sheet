@@ -19,7 +19,7 @@ Try the **quokka** control. Both sources stay silent on that question, yet the r
 
 ## Try the published MCP server
 
-Use Turn the Sheet 1.7.0, Node.js 22.13+ and npm. From the project root, install the two locked readers. No browser download or other repository is needed for this experiment.
+Use Turn the Sheet 1.8.0, Node.js 22.13+ and npm. From the project root, install the two locked readers. No browser download or other repository is needed for this experiment.
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund
@@ -53,6 +53,10 @@ node proof.mjs scopes check SCOPE_SHA256
 For the unedited teacher task, expect 18 saved single-pack receipts, 9 additional receipts from 6 more searches, then `visible 1/3` and `only 3/3`. The Windows task has 12 + 9 receipts. Each single-pack test runs both versions. The scope test runs Tools 0.2.5 twice per question. The two public images and the policy are pinned in [scope-logic.mjs](scope-logic.mjs). The selected image is in the ZIP, the companion is in this repository.
 
 Exit **0** means the observations reproduced, including any shortfalls. Exit **2** means verification stopped. The scope report binds the original run by SHA-256. An independent approval is still needed. A digest copied only from an untrusted download cannot identify the approved result.
+
+## Keep both packs in the response
+
+[Change the requested order](ORDER.md#check-your-own-two-packs) without rebuilding a host. With the teacher plan, putting the worksheet first brings the rule back to second place but still returns two Windows hits for the control. Requesting only the worksheet is the only one of these trials that meets all three requirements.
 
 ## Repeat the plan on an adapter
 

@@ -1,9 +1,18 @@
 Turn the Sheet · Local search experiment
 https://github.com/AALWindfall/turn-the-sheet
 
-windows.v5 is the unmodified skills.v5 from the Windows Node CI example.
-policy.json is byte-identical to its policy. The questions here are new.
+windows.v5 is the unmodified skills.v5 from the Windows Node CI example
+by hdf-cmd (knolo-core #394, Apache-2.0). The policy file is unchanged.
+Turn the Sheet wrote the two Windows questions and their empty control
+in windows-questions.json.
 https://github.com/HiveForensics-AI/knolo-core/tree/386962ea771253944ed2f33ac99b098270770d76/examples/windows-node-ci-pack/verification
+
+The separate order study uses ChangeProof by jajazpua (Apache-2.0).
+changeproof.v5 and changeproof-results.json are unchanged copies of
+evidence/files.v5 and search/results.json. The 50 questions, labels and
+English section names are from that project. Turn the Sheet added the
+translations, two-pack experiments and viewer. See ORDER.md.
+https://github.com/jajazpua/ChangeProof/tree/2dda2e478dc3444a85d601c6a4fe0eeecadcd7a0/pilots/knolo-294
 
 Search-lab.html bundles code from @knolo/core 6.2.4, @knolo/cli 6.2.11
 and @knolo/tools 0.2.2 and 0.2.5. The browser build uses an in-memory

@@ -1,0 +1,905 @@
+{
+  "version": 1,
+  "tools": "0.2.5",
+  "mcp": "0.2.4",
+  "limit": 8,
+  "maxExcerptBytes": 1600,
+  "chapters": {
+    "cptoolgone": {
+      "title": "Removed tool",
+      "cn": "工具已移除",
+      "size": 661
+    },
+    "cprequired": {
+      "title": "New required argument",
+      "cn": "新增必填参数",
+      "size": 601
+    },
+    "cpenum": {
+      "title": "Narrowed enum",
+      "cn": "枚举范围缩小",
+      "size": 595
+    },
+    "cptype": {
+      "title": "Identifier type changed",
+      "cn": "标识符类型变化",
+      "size": 574
+    },
+    "cpresult": {
+      "title": "Nullable result breaks an older reader",
+      "cn": "可空返回值让旧版读取失败",
+      "size": 811
+    },
+    "cpstable": {
+      "title": "Surviving call",
+      "cn": "依然可用的调用",
+      "size": 583
+    },
+    "cpinvalid": {
+      "title": "Invalid baseline request",
+      "cn": "原本就无效的请求",
+      "size": 644
+    },
+    "cpknolo": {
+      "title": "Follow the runtime chain in Knolo",
+      "cn": "跟踪 Knolo 运行步骤",
+      "size": 1267
+    },
+    "intro": {
+      "title": "Introduction",
+      "cn": "引言",
+      "size": 766
+    }
+  },
+  "rows": [
+    {
+      "id": "Q01",
+      "query": "Why did the zone tool disappear from the catalog?",
+      "expected": "cptoolgone",
+      "windowsHits": 5,
+      "sections": [
+        "cptoolgone",
+        "intro",
+        "cpknolo",
+        "cpstable",
+        "cprequired",
+        "cpresult",
+        "cpenum",
+        "cpinvalid"
+      ],
+      "ranks": {
+        "alone": 1,
+        "windowsFirst": 6,
+        "playbookFirst": 1
+      }
+    },
+    {
+      "id": "Q02",
+      "query": "Could permissions and pagination hide a tool that still exists?",
+      "expected": "cptoolgone",
+      "windowsHits": 7,
+      "sections": [
+        "cptoolgone",
+        "cpstable",
+        "intro",
+        "cpenum",
+        "cpknolo",
+        "cprequired",
+        "cpresult"
+      ],
+      "ranks": {
+        "alone": 1,
+        "windowsFirst": 8,
+        "playbookFirst": 1
+      }
+    },
+    {
+      "id": "Q03",
+      "query": "Can a forwarding alias keep the old name working during migration?",
+      "expected": "cptoolgone",
+      "windowsHits": 8,
+      "sections": [
+        "cptoolgone",
+        "cpinvalid",
+        "intro",
+        "cpstable",
+        "cptype",
+        "cpenum",
+        "cpresult",
+        "cprequired"
+      ],
+      "ranks": {
+        "alone": 1,
+        "windowsFirst": 9,
+        "playbookFirst": 1
+      }
+    },
+    {
+      "id": "Q04",
+      "query": "Is it safe to retry a state-changing operation on a replacement tool?",
+      "expected": "cptoolgone",
+      "windowsHits": 5,
+      "sections": [
+        "cptoolgone",
+        "cpknolo",
+        "cpstable",
+        "cprequired",
+        "intro",
+        "cpresult",
+        "cpenum"
+      ],
+      "ranks": {
+        "alone": 1,
+        "windowsFirst": 6,
+        "playbookFirst": 1
+      }
+    },
+    {
+      "id": "Q05",
+      "query": "A command vanished after deployment. Was it renamed or filtered out?",
+      "expected": "cptoolgone",
+      "windowsHits": 2,
+      "sections": [
+        "cptoolgone"
+      ],
+      "ranks": {
+        "alone": 1,
+        "windowsFirst": 3,
+        "playbookFirst": 1
+      }
+    },
+    {
+      "id": "Q06",
+      "query": "Why does the quote request now require a country?",
+      "expected": "cprequired",
+      "windowsHits": 5,
+      "sections": [
+        "cprequired",
+        "cpresult",
+        "cpstable",
+        "cpinvalid",
+        "intro",
+        "cpknolo",
+        "cptoolgone"
+      ],
+      "ranks": {
+        "alone": 1,
+        "windowsFirst": 6,
+        "playbookFirst": 1
+      }
+    },
+    {
+      "id": "Q07",
+      "query": "Does a JSON Schema default fill in a missing property?",
+      "expected": "cprequired",
+      "windowsHits": 4,
+      "sections": [
+        "cprequired",
+        "intro",
+        "cpresult",
+        "cpknolo",
+        "cpenum",
+        "cpinvalid",
+        "cptoolgone"
+      ],
+      "ranks": {
+        "alone": 1,
+        "windowsFirst": 5,
+        "playbookFirst": 1
+      }
+    },
+    {
+      "id": "Q08",
+      "query": "Should I distinguish an omitted argument from explicit null?",
+      "expected": "cprequired",
+      "windowsHits": 1,
+      "sections": [
+        "cprequired"
+      ],
+      "ranks": {
+        "alone": 1,
+        "windowsFirst": 2,
+        "playbookFirst": 1
+      }
+    },
+    {
+      "id": "Q09",
+      "query": "Could guessing the destination change the price for old callers?",
+      "expected": "cprequired",
+      "windowsHits": 0,
+      "sections": [
+        "cprequired",
+        "cpstable",
+        "cpresult",
+        "cpinvalid",
+        "intro",
+        "cptoolgone",
+        "cptype",
+        "cpenum"
+      ],
+      "ranks": {
+        "alone": 1,
+        "windowsFirst": 1,
+        "playbookFirst": 1
+      }
+    },
+    {
+      "id": "Q10",
+      "query": "An optional input became mandatory. Which clients are affected?",
+      "expected": "cprequired",
+      "windowsHits": 0,
+      "sections": [
+        "cptoolgone",
+        "cpknolo",
+        "cpstable",
+        "intro",
+        "cptype",
+        "cpresult"
+      ],
+      "ranks": {
+        "alone": null,
+        "windowsFirst": null,
+        "playbookFirst": null
+      }
+    },
+    {
+      "id": "Q11",
+      "query": "The printer needs ZPL but the new label tool only accepts PDF.",
+      "expected": "cpenum",
+      "windowsHits": 7,
+      "sections": [
+        "cpenum",
+        "cpstable",
+        "cpinvalid",
+        "cptoolgone",
+        "cprequired",
+        "cpresult",
+        "cpknolo",
+        "intro"
+      ],
+      "ranks": {
+        "alone": 1,
+        "windowsFirst": 8,
+        "playbookFirst": 1
+      }
+    },
+    {
+      "id": "Q12",
+      "query": "How can I detect a narrowed set of accepted values?",
+      "expected": "cpenum",
+      "windowsHits": 2,
+      "sections": [
+        "intro",
+        "cpenum",
+        "cpinvalid"
+      ],
+      "ranks": {
+        "alone": 2,
+        "windowsFirst": 4,
+        "playbookFirst": 2
+      }
+    },
+    {
+      "id": "Q13",
+      "query": "What if one formerly accepted value fails while another passes?",
+      "expected": "cpenum",
+      "windowsHits": 8,
+      "sections": [
+        "cpenum"
+      ],
+      "ranks": {
+        "alone": 1,
+        "windowsFirst": 9,
+        "playbookFirst": 1
+      }
+    },
+    {
+      "id": "Q14",
+      "query": "Can silent format substitution break a caller despite successful validation?",
+      "expected": "cpenum",
+      "windowsHits": 2,
+      "sections": [
+        "cpenum",
+        "cprequired",
+        "intro",
+        "cpresult",
+        "cpknolo"
+      ],
+      "ranks": {
+        "alone": 1,
+        "windowsFirst": 3,
+        "playbookFirst": 1
+      }
+    },
+    {
+      "id": "Q15",
+      "query": "Which enum constraint removed my output option?",
+      "expected": "cpenum",
+      "windowsHits": 1,
+      "sections": [
+        "cptoolgone",
+        "cpstable",
+        "cpenum"
+      ],
+      "ranks": {
+        "alone": 3,
+        "windowsFirst": 4,
+        "playbookFirst": 3
+      }
+    },
+    {
+      "id": "Q16",
+      "query": "Can converting a tracking code to an integer discard leading zeros?",
+      "expected": "cptype",
+      "windowsHits": 3,
+      "sections": [
+        "cptype",
+        "cpknolo"
+      ],
+      "ranks": {
+        "alone": 1,
+        "windowsFirst": 4,
+        "playbookFirst": 1
+      }
+    },
+    {
+      "id": "Q17",
+      "query": "Why are 0012 and 12 different on the wire?",
+      "expected": "cptype",
+      "windowsHits": 0,
+      "sections": [
+        "cptype",
+        "cpenum"
+      ],
+      "ranks": {
+        "alone": 1,
+        "windowsFirst": 1,
+        "playbookFirst": 1
+      }
+    },
+    {
+      "id": "Q18",
+      "query": "Should validator coercion be disabled when comparing identifiers?",
+      "expected": "cptype",
+      "windowsHits": 0,
+      "sections": [
+        "cptype"
+      ],
+      "ranks": {
+        "alone": 1,
+        "windowsFirst": 1,
+        "playbookFirst": 1
+      }
+    },
+    {
+      "id": "Q19",
+      "query": "Could two opaque keys collapse into the same number?",
+      "expected": "cptype",
+      "windowsHits": 2,
+      "sections": [
+        "cptype",
+        "cpknolo",
+        "cpstable",
+        "cprequired",
+        "cpenum"
+      ],
+      "ranks": {
+        "alone": 1,
+        "windowsFirst": 3,
+        "playbookFirst": 1
+      }
+    },
+    {
+      "id": "Q20",
+      "query": "A shipment ID changed from text to numeric. Is conversion safe?",
+      "expected": "cptype",
+      "windowsHits": 1,
+      "sections": [
+        "cptype",
+        "cpknolo",
+        "cpresult"
+      ],
+      "ranks": {
+        "alone": 1,
+        "windowsFirst": 2,
+        "playbookFirst": 1
+      }
+    },
+    {
+      "id": "Q21",
+      "query": "What happens when the ETA is null for a pending parcel?",
+      "expected": "cpresult",
+      "windowsHits": 1,
+      "sections": [
+        "cpresult",
+        "cprequired",
+        "cptoolgone"
+      ],
+      "ranks": {
+        "alone": 1,
+        "windowsFirst": 2,
+        "playbookFirst": 1
+      }
+    },
+    {
+      "id": "Q22",
+      "query": "The provider accepts its own response but the old reader fails.",
+      "expected": "cpresult",
+      "windowsHits": 6,
+      "sections": [
+        "cpresult",
+        "intro",
+        "cpenum",
+        "cpinvalid",
+        "cprequired",
+        "cptoolgone",
+        "cpstable",
+        "cptype"
+      ],
+      "ranks": {
+        "alone": 1,
+        "windowsFirst": 7,
+        "playbookFirst": 1
+      }
+    },
+    {
+      "id": "Q23",
+      "query": "Does a text fallback repair a typed consumer?",
+      "expected": "cpresult",
+      "windowsHits": 2,
+      "sections": [
+        "cpresult"
+      ],
+      "ranks": {
+        "alone": 1,
+        "windowsFirst": 3,
+        "playbookFirst": 1
+      }
+    },
+    {
+      "id": "Q24",
+      "query": "How can structuredContent satisfy a new outputSchema and still break an app?",
+      "expected": "cpresult",
+      "windowsHits": 4,
+      "sections": [
+        "cpresult",
+        "intro",
+        "cpknolo",
+        "cpstable",
+        "cprequired",
+        "cpenum",
+        "cptoolgone"
+      ],
+      "ranks": {
+        "alone": 1,
+        "windowsFirst": 5,
+        "playbookFirst": 1
+      }
+    },
+    {
+      "id": "Q25",
+      "query": "Can I return an unknown delivery date without inventing one?",
+      "expected": "cpresult",
+      "windowsHits": 1,
+      "sections": [
+        "cpresult",
+        "cpstable",
+        "cprequired",
+        "intro",
+        "cpenum"
+      ],
+      "ranks": {
+        "alone": 1,
+        "windowsFirst": 2,
+        "playbookFirst": 1
+      }
+    },
+    {
+      "id": "Q26",
+      "query": "How do I pair a passing request with a failing one?",
+      "expected": "cpstable",
+      "windowsHits": 2,
+      "sections": [
+        "cpstable"
+      ],
+      "ranks": {
+        "alone": 1,
+        "windowsFirst": 3,
+        "playbookFirst": 1
+      }
+    },
+    {
+      "id": "Q27",
+      "query": "Does input validation alone establish business equivalence?",
+      "expected": "cpstable",
+      "windowsHits": 1,
+      "sections": [
+        "cpstable",
+        "cpknolo",
+        "cprequired",
+        "intro",
+        "cpresult",
+        "cptoolgone",
+        "cptype",
+        "cpenum"
+      ],
+      "ranks": {
+        "alone": 1,
+        "windowsFirst": 2,
+        "playbookFirst": 1
+      }
+    },
+    {
+      "id": "Q28",
+      "query": "The PDF label still validates. Should its callers get a warning?",
+      "expected": "cpstable",
+      "windowsHits": 1,
+      "sections": [
+        "cpstable",
+        "cpenum",
+        "cpinvalid",
+        "intro",
+        "cpknolo"
+      ],
+      "ranks": {
+        "alone": 1,
+        "windowsFirst": 2,
+        "playbookFirst": 1
+      }
+    },
+    {
+      "id": "Q29",
+      "query": "Which rendered documents should I inspect after both formats pass?",
+      "expected": "cpstable",
+      "windowsHits": 1,
+      "sections": [
+        "cpstable"
+      ],
+      "ranks": {
+        "alone": 1,
+        "windowsFirst": 2,
+        "playbookFirst": 1
+      }
+    },
+    {
+      "id": "Q30",
+      "query": "Why keep a working example beside a broken one?",
+      "expected": "cpstable",
+      "windowsHits": 6,
+      "sections": [
+        "cpinvalid",
+        "cpstable",
+        "intro",
+        "cpenum",
+        "cpknolo",
+        "cptoolgone",
+        "cprequired",
+        "cptype"
+      ],
+      "ranks": {
+        "alone": 2,
+        "windowsFirst": 8,
+        "playbookFirst": 2
+      }
+    },
+    {
+      "id": "Q31",
+      "query": "Should I count a request already rejected by the baseline as a regression?",
+      "expected": "cpinvalid",
+      "windowsHits": 0,
+      "sections": [
+        "cpinvalid",
+        "cpstable",
+        "cpresult",
+        "cpenum",
+        "cprequired",
+        "intro"
+      ],
+      "ranks": {
+        "alone": 1,
+        "windowsFirst": 1,
+        "playbookFirst": 1
+      }
+    },
+    {
+      "id": "Q32",
+      "query": "The old schema never allowed SVG. Did this release break it?",
+      "expected": "cpinvalid",
+      "windowsHits": 1,
+      "sections": [
+        "cpinvalid",
+        "intro",
+        "cpresult",
+        "cptoolgone",
+        "cpenum",
+        "cprequired",
+        "cpstable",
+        "cptype"
+      ],
+      "ranks": {
+        "alone": 1,
+        "windowsFirst": 2,
+        "playbookFirst": 1
+      }
+    },
+    {
+      "id": "Q33",
+      "query": "How do stale traces or mismatched versions affect a failure report?",
+      "expected": "cpinvalid",
+      "windowsHits": 1,
+      "sections": [
+        "cpinvalid",
+        "cpstable",
+        "intro",
+        "cpknolo"
+      ],
+      "ranks": {
+        "alone": 1,
+        "windowsFirst": 2,
+        "playbookFirst": 1
+      }
+    },
+    {
+      "id": "Q34",
+      "query": "What if the old server accepted something its contract forbids?",
+      "expected": "cpinvalid",
+      "windowsHits": 1,
+      "sections": [
+        "cpinvalid",
+        "intro",
+        "cpresult",
+        "cpenum",
+        "cprequired",
+        "cptoolgone",
+        "cpstable",
+        "cptype"
+      ],
+      "ranks": {
+        "alone": 1,
+        "windowsFirst": 2,
+        "playbookFirst": 1
+      }
+    },
+    {
+      "id": "Q35",
+      "query": "Which failing examples belong in quarantine before comparing releases?",
+      "expected": "cpinvalid",
+      "windowsHits": 1,
+      "sections": [
+        "cpknolo",
+        "cpstable",
+        "intro",
+        "cpinvalid"
+      ],
+      "ranks": {
+        "alone": 4,
+        "windowsFirst": 5,
+        "playbookFirst": 4
+      }
+    },
+    {
+      "id": "Q36",
+      "query": "How do I carry the state root from knolo_search to knolo_get?",
+      "expected": "cpknolo",
+      "windowsHits": 2,
+      "sections": [
+        "cpknolo",
+        "cptoolgone"
+      ],
+      "ranks": {
+        "alone": 1,
+        "windowsFirst": 3,
+        "playbookFirst": 1
+      }
+    },
+    {
+      "id": "Q37",
+      "query": "What should knolo_verify report for a mounted image?",
+      "expected": "cpknolo",
+      "windowsHits": 0,
+      "sections": [
+        "cpknolo",
+        "cpstable",
+        "intro"
+      ],
+      "ranks": {
+        "alone": 1,
+        "windowsFirst": 1,
+        "playbookFirst": 1
+      }
+    },
+    {
+      "id": "Q38",
+      "query": "Is JavaScript string length a safe byte cursor for UTF-8 pages?",
+      "expected": "cpknolo",
+      "windowsHits": 2,
+      "sections": [
+        "cpknolo",
+        "cptype",
+        "cpresult"
+      ],
+      "ranks": {
+        "alone": 1,
+        "windowsFirst": 3,
+        "playbookFirst": 1
+      }
+    },
+    {
+      "id": "Q39",
+      "query": "Which IDs and session metadata can vary across MCP releases?",
+      "expected": "cpknolo",
+      "windowsHits": 0,
+      "sections": [
+        "cpknolo"
+      ],
+      "ranks": {
+        "alone": 1,
+        "windowsFirst": 1,
+        "playbookFirst": 1
+      }
+    },
+    {
+      "id": "Q40",
+      "query": "How do I resume a long read across an emoji boundary?",
+      "expected": "cpknolo",
+      "windowsHits": 1,
+      "sections": [
+        "cpknolo",
+        "intro",
+        "cpresult"
+      ],
+      "ranks": {
+        "alone": 1,
+        "windowsFirst": 2,
+        "playbookFirst": 1
+      }
+    },
+    {
+      "id": "Q41",
+      "query": "What is the weather forecast in Sacramento?",
+      "expected": null,
+      "windowsHits": 0,
+      "sections": [],
+      "ranks": {
+        "alone": null,
+        "windowsFirst": null,
+        "playbookFirst": null
+      }
+    },
+    {
+      "id": "Q42",
+      "query": "How do I grow basil indoors?",
+      "expected": null,
+      "windowsHits": 0,
+      "sections": [],
+      "ranks": {
+        "alone": null,
+        "windowsFirst": null,
+        "playbookFirst": null
+      }
+    },
+    {
+      "id": "Q43",
+      "query": "When is the next lunar eclipse?",
+      "expected": null,
+      "windowsHits": 2,
+      "sections": [
+        "cpknolo"
+      ],
+      "ranks": {
+        "alone": null,
+        "windowsFirst": null,
+        "playbookFirst": null
+      }
+    },
+    {
+      "id": "Q44",
+      "query": "Which bicycle helmet fits a toddler?",
+      "expected": null,
+      "windowsHits": 0,
+      "sections": [],
+      "ranks": {
+        "alone": null,
+        "windowsFirst": null,
+        "playbookFirst": null
+      }
+    },
+    {
+      "id": "Q45",
+      "query": "What are the opening hours of the city museum?",
+      "expected": null,
+      "windowsHits": 0,
+      "sections": [],
+      "ranks": {
+        "alone": null,
+        "windowsFirst": null,
+        "playbookFirst": null
+      }
+    },
+    {
+      "id": "Q46",
+      "query": "Where is my parcel right now?",
+      "expected": null,
+      "windowsHits": 0,
+      "sections": [
+        "cpresult",
+        "cprequired",
+        "cptoolgone"
+      ],
+      "ranks": {
+        "alone": null,
+        "windowsFirst": null,
+        "playbookFirst": null
+      }
+    },
+    {
+      "id": "Q47",
+      "query": "How much does a label printer cost?",
+      "expected": null,
+      "windowsHits": 1,
+      "sections": [
+        "cpenum",
+        "cpstable",
+        "cprequired",
+        "cpresult",
+        "cpinvalid",
+        "cpknolo",
+        "cptoolgone"
+      ],
+      "ranks": {
+        "alone": null,
+        "windowsFirst": null,
+        "playbookFirst": null
+      }
+    },
+    {
+      "id": "Q48",
+      "query": "Can you quote a price for delivery to my country?",
+      "expected": null,
+      "windowsHits": 2,
+      "sections": [
+        "cprequired",
+        "cpresult"
+      ],
+      "ranks": {
+        "alone": null,
+        "windowsFirst": null,
+        "playbookFirst": null
+      }
+    },
+    {
+      "id": "Q49",
+      "query": "How do I install a PDF reader on Windows?",
+      "expected": null,
+      "windowsHits": 8,
+      "sections": [
+        "cpresult",
+        "cpenum",
+        "cpstable",
+        "intro",
+        "cpinvalid",
+        "cpknolo"
+      ],
+      "ranks": {
+        "alone": null,
+        "windowsFirst": null,
+        "playbookFirst": null
+      }
+    },
+    {
+      "id": "Q50",
+      "query": "Can I change the color of a calendar emoji?",
+      "expected": null,
+      "windowsHits": 0,
+      "sections": [
+        "cprequired",
+        "cpknolo"
+      ],
+      "ranks": {
+        "alone": null,
+        "windowsFirst": null,
+        "playbookFirst": null
+      }
+    }
+  ]
+}

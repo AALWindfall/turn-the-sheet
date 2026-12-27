@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { labels, errors, pairQuestions } from './lab-copy.mjs';
 import { byId as $, entry, passage, edit, collect } from './lab-editor.mjs';
-import { preview, results } from './lab-view.mjs';
+import { preview, results, orderLine } from './lab-view.mjs';
 import { archive } from './lab-archive.mjs';
 
 const assets = JSON.parse($('assets').textContent);
@@ -84,7 +84,11 @@ function saveRun() {
       'Expected searches = ' + report.searches,
       'Upgrade decision = ' + (report.accepted ? 'pass' : 'hold'),
       ...(report.accepted && report.selected.newPass === author.plan.cases.length ?
-        ['See RECEIVE.md to test a separate adapter configuration with PR #4170. Use your own trusted config.'] : []),
+        ['', 'Optional from the project root: compare the two orders over MCP. See ORDER.md.',
+         ...(answer.scope ? [] : ['Use a trusted second image with the same policy and principal. Replace all OTHER placeholders.']),
+         orderLine('APPROVED_REPORT_SHA256', answer.scope?.target),
+         'The default order puts the other pack first. Exit 0 passes it, 1 holds it and 2 means incomplete.',
+         'See RECEIVE.md to test a separate adapter configuration with PR #4170. Use your own trusted config.'] : []),
       '',
       'Reader files at build time (SHA-256)',
       ...Object.entries(assets.readers).map(([path, digest]) => digest + '  ' + path), '',

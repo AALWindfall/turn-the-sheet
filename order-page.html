@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-ORDER_SHA256'; img-src data:">
+<link rel="icon" href="data:,">
+<title>Turn the Sheet · Mount order</title>
+<style>
+:root {
+  --ink:#112e44; --muted:#435e70; --blue:#174990; --deep:#103a71; --line:#c3cec9;
+  --paper:#fffefa; --wash:#f6f5ef; --tint:#e8f0fb; --red:#9a3818; --warm:#fce8dc;
+  --sea:#126454; --light:#dcece6;
+  color-scheme:light;
+}
+* { box-sizing:border-box }
+html {
+  font:100%/1.5 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+  background:var(--wash); color:var(--ink); border-top:5px solid var(--blue);
+  scroll-padding-top:16px;
+}
+html:lang(zh) { font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif }
+body { margin:0 auto; width:min(1100px,92%); padding-bottom:36px; overflow-wrap:anywhere }
+[hidden] { display:none!important }
+.sr, .skip:not(:focus) { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden }
+h1,h2,h3,p,ol { margin:0 }
+h1,h2,h3 { line-height:1.2; text-wrap:balance }
+h1 { font-size:clamp(1.7rem,3.5vw,2.55rem); letter-spacing:-.035em }
+h2 { font-size:clamp(1.4rem,2.4vw,1.85rem); letter-spacing:-.025em }
+h3 { font-size:1.05rem }
+a, .link { color:var(--blue); text-decoration:underline; text-underline-offset:.21em; text-decoration-thickness:1px }
+a:hover, .link:hover { color:var(--red) }
+button,select {
+  font:inherit; line-height:1.3; font-weight:600; color:var(--blue); background:var(--paper);
+  border:1px solid #839ab2; border-radius:6px; min-height:40px; padding:8px 13px;
+  cursor:pointer; touch-action:manipulation;
+}
+button:hover, select:hover { background:var(--tint); border-color:var(--blue) }
+button:active { color:var(--deep) }
+:focus-visible { outline:3px solid #b7451f; outline-offset:4px; z-index:1 }
+.link { background:none; border:none; padding-inline:4px }
+.primary, .choices [aria-pressed=true] { color:white; background:var(--blue); border-color:var(--blue) }
+.primary:hover, .choices [aria-pressed=true]:hover { background:var(--deep) }
+.mast, .brand, .flex, .controls, .legend, .pair, .nav, .heading, .footlinks { display:flex; align-items:center; gap:12px; flex-wrap:wrap }
+.mast, .controls, .heading { justify-content:space-between }
+.mast { padding:15px 0; border-bottom:1px solid var(--line); margin-bottom:23px }
+.brand { font-weight:730; font-size:1.08rem; letter-spacing:-.02em; color:var(--blue) }
+.brand small { border-left:1px solid #a1b0b5; padding-left:13px; color:var(--muted); font-weight:500; letter-spacing:0 }
+.eyebrow, .tag { font:700 .79rem/1.45 Consolas,"Courier New",monospace; text-transform:uppercase; letter-spacing:.08em; color:var(--muted) }
+:lang(zh) .eyebrow, :lang(zh) .tag { font-family:inherit; letter-spacing:.04em }
+.mast .eyebrow { color:var(--sea) }
+.mast .eyebrow::before { content:""; display:inline-block; width:.65em; height:.65em; border-radius:50%; background:var(--sea); margin-right:.6em }
+.nav { gap:6px }
+.nav select { padding-inline:10px }
+.nav button { font-size:1.14rem; width:41px; padding:5px }
+.heading > a { font-size:.94rem; font-weight:600 }
+.sheet {
+  margin:16px auto 0; padding:clamp(14px,2.4vw,27px);
+  background:var(--paper); border:1px solid var(--line); border-radius:10px;
+  box-shadow:0 3px 0 #112e4409;
+}
+.prompt { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:14px 28px; align-items:center }
+.prompt h2 { font:normal clamp(1.45rem,2.35vw,1.95rem)/1.26 Georgia,"Times New Roman",serif; text-wrap:pretty; letter-spacing:-.015em }
+.prompt h2:lang(zh) { font:600 clamp(1.22rem,2.1vw,1.7rem)/1.42 "Microsoft YaHei",system-ui,sans-serif }
+#original { color:var(--muted); font-size:.93rem; margin-top:5px }
+#target { margin-top:10px; color:var(--deep); font-size:.98rem }
+#target strong { font-weight:650 }
+#bytes { color:var(--sea); font-size:.9rem }
+#context { font-size:.96rem; color:var(--muted); margin-top:6px }
+#context strong { color:var(--blue); font-weight:600 }
+.stamp { text-align:center; padding:4px 10px; min-width:185px; border-left:1px solid var(--line); padding-left:28px }
+.stamp b { display:block; color:var(--blue); font:700 clamp(2rem,4.4vw,3.45rem)/1.1 Georgia,serif; letter-spacing:-.03em; white-space:nowrap }
+.stamp b.unranked { font:700 1.2rem/1.55 system-ui,sans-serif; color:var(--muted); white-space:normal }
+.stamp small { font-size:.83rem; color:var(--muted) }
+.controls { border-top:1px solid var(--line); margin:19px 0 12px; padding-top:16px }
+.controls strong, .legend, .tag, .nav, .choices { font-size:.92rem }
+.choices { display:inline-flex; gap:4px; flex-wrap:wrap }
+.choices button { min-height:37px; padding:7px 12px }
+.legend { gap:8px 16px; color:var(--muted) }
+.key { display:inline-block; width:17px; height:13px; border-radius:2px; vertical-align:-1px; margin-right:6px }
+.win { background:repeating-linear-gradient(-45deg,#d4dedf 0 4px,#e9eff0 4px 7px); color:#294651 }
+.cp { background:#dbe8fa; color:var(--deep) }
+.goal { color:white; background:var(--red); font-weight:750 }
+.key.win { border:1px solid #61767b }
+.key.cp { border:1px solid #4771a9 }
+.lane {
+  display:grid; width:100%; grid-template-columns:175px minmax(0,1fr) 100px; align-items:center;
+  text-align:left; gap:13px; min-height:76px; margin-top:8px; padding:11px 14px;
+  background:#fbfbf7; border:1px solid var(--line); color:var(--ink); border-radius:8px;
+}
+.lane[aria-pressed=true] { background:#f2f7fe; border-color:var(--blue); box-shadow:inset 0 0 0 1px var(--blue) }
+.lane:hover { border-color:var(--blue); background:var(--tint) }
+.lane .name { font-size:1rem; font-weight:670 }
+.lane small { display:block; color:var(--muted); font-size:.84rem; font-weight:500; margin-top:4px }
+.track { display:grid; grid-template-columns:repeat(var(--count),minmax(0,1fr)); gap:4px; position:relative; align-content:center }
+.slot {
+  display:grid; place-items:center; font-size:1rem; font-variant-numeric:tabular-nums;
+  height:39px; border-radius:4px; line-height:1; position:relative;
+}
+.slot.read::after { content:""; height:4px; position:absolute; left:0; right:0; bottom:-7px; background:var(--blue); border-radius:1px }
+.slot.end { margin-right:5px }
+.empty { font-size:.94rem; color:var(--muted); text-align:center; grid-column:1/-1; font-weight:500 }
+.state { font-size:.95rem; text-align:right; color:var(--red); font-weight:700 }
+.state.good { color:var(--sea) }
+.after { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:12px; margin-top:15px }
+#readout { line-height:1.45 }
+#readout strong { color:var(--blue) }
+#flip { padding:11px 18px }
+#flip span:first-child { display:inline-block; margin-right:.5em }
+summary { cursor:pointer; color:var(--blue); font-weight:600; padding:9px 0; min-height:39px }
+details { margin-top:10px; font-size:.94rem }
+#sources { padding:12px 0 0; border-top:1px dashed var(--line); margin-top:14px }
+#sources summary { padding:2px 0; min-height:27px }
+#sources small { display:block; margin-top:6px; color:var(--muted); font-size:.91rem }
+#material { display:grid; gap:8px 20px; grid-template-columns:repeat(2,minmax(0,1fr)); padding:9px 0 0; list-style:none }
+#material li { display:flex; align-items:baseline; gap:10px; border-bottom:1px dotted var(--line); padding-bottom:7px }
+#material b { flex-shrink:0; padding:1px 7px; border-radius:4px; font-size:.86rem }
+#material .dim { color:var(--muted) }
+#overview { margin-top:33px }
+.intro { max-width:86ch; color:var(--muted); margin-top:8px }
+#totals { padding:10px 22px; margin-top:14px }
+.score { display:grid; grid-template-columns:185px minmax(0,1fr) 105px 94px; align-items:center; gap:17px; padding:13px 0; font-variant-numeric:tabular-nums }
+.score + .score { border-top:1px solid #d8e0db }
+.score.head { font-size:.88rem; color:var(--muted); line-height:1.3 }
+.score span:not(:first-child) { text-align:right }
+.score > strong { font-size:1.15rem; text-align:right; color:var(--blue) }
+.score div { display:flex; align-items:center; gap:10px }
+.score div b { min-width:65px; text-align:right; color:var(--blue); font-weight:600 }
+.score i { flex:1; background:#e5ebec; height:12px; border-radius:3px }
+.score i::before { content:""; display:block; background:var(--blue); height:100%; width:var(--share); border-radius:3px }
+#note { font-size:.95rem; margin:13px 0 0; color:var(--muted) }
+#browse { margin-top:25px }
+#all { display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); gap:5px; margin-top:10px }
+#all button { display:grid; gap:3px; justify-items:center; padding:8px 0; color:var(--deep); font-size:.9rem; font-variant-numeric:tabular-nums; border-color:#a2b1b6 }
+#all small { color:var(--muted); font-weight:500; font-size:.84rem }
+#all button.changed { background:var(--tint); border-color:#628abd }
+#all button[aria-current=true], #all button:hover { background:var(--blue); border-color:var(--blue); color:white }
+#all button[aria-current=true] small, #all button:hover small { color:white }
+#method { margin-top:29px; padding-top:20px; border-top:1px solid var(--line); font-size:.95rem }
+#method summary { font-size:1.08rem }
+#method p { margin:8px 0; max-width:90ch }
+pre { margin:14px 0; white-space:pre-wrap; overflow-wrap:anywhere; background:#e9edea; padding:14px; border-radius:6px; font: .92rem/1.6 Consolas,monospace }
+footer { padding-top:16px; color:var(--muted); font-size:.88rem }
+.footlinks { gap:10px 21px; margin-top:12px }
+@media (max-width:900px) {
+  .controls { gap:10px }
+  .lane { grid-template-columns:162px minmax(0,1fr) 92px; gap:10px; padding:11px }
+  .track { gap:3px }
+  .slot { font-size:.92rem }
+  .score { grid-template-columns:157px minmax(0,1fr) 96px 78px; gap:12px }
+  #all { grid-template-columns:repeat(5,minmax(0,1fr)) }
+}
+@media (max-width:760px) {
+  .mast { padding:9px 0; margin-bottom:15px }
+  .mast .eyebrow, .brand small { display:none }
+  .heading { gap:8px }
+  .heading h1 { width:100%; margin-bottom:3px }
+  .prompt { grid-template-columns:1fr; gap:11px }
+  .stamp { display:flex; flex-wrap:wrap; gap:4px 12px; align-items:center; padding:0; border:none; min-width:0; text-align:left }
+  .stamp b { font-size:1.7rem }
+  .stamp .eyebrow, .stamp small { font-size:.8rem }
+  .controls { margin-top:13px; padding-top:12px }
+  .lane { grid-template-columns:1fr auto; padding:10px 11px 16px; gap:10px 5px }
+  .name small { display:inline-block; margin:0 0 0 7px }
+  .state small { display:inline; margin:0 0 0 7px }
+  .track { grid-row:2; grid-column:1/-1 }
+  .slot { height:33px }
+  .slot.end { margin-right:2px }
+  .after { grid-template-columns:1fr }
+  #flip { justify-self:start }
+  #material { grid-template-columns:1fr }
+  #totals { padding:7px 12px }
+  .score { grid-template-columns:1.25fr 1fr .8fr .75fr; gap:7px; font-size:.9rem }
+  .score div b { min-width:0 }
+  .score i { display:none }
+  .score div { justify-content:end }
+  .score > strong { font-size:1rem }
+  .score.head { font-size:.8rem }
+}
+@media (max-width:480px) {
+  .brand { gap:8px; font-size:1rem }
+  h1 { font-size:1.4rem }
+  .prompt h2 { font-size:1.28rem }
+  #target, #original, #context { font-size:.86rem }
+  #context { line-height:1.35 }
+  .nav { gap:4px }
+  .nav button { width:36px }
+  .nav select { padding-inline:6px }
+  .stamp { gap:4px 9px }
+  .stamp .eyebrow { display:none }
+  .stamp small { max-width:54% }
+  .stamp b { font-size:1.52rem }
+  .controls strong { position:absolute; clip-path:inset(50%) }
+  .controls .choices { flex-wrap:nowrap }
+  #readout { font-size:.95rem }
+  .brand svg { width:30px; height:32px }
+  .heading > a { font-size:.86rem }
+  .sheet { padding:13px 11px; margin-top:11px }
+  .controls .flex { gap:6px }
+  .choices { gap:3px }
+  .choices button { padding:7px 9px }
+  .controls strong, .legend, .choices { font-size:.85rem }
+  .legend { gap:6px 10px }
+  .key { width:13px; height:12px; margin-right:4px }
+  .lane { padding:9px 6px 14px; gap:8px 3px }
+  .lane .name, .state { font-size:.9rem }
+  .name small, .state small { display:block; margin:2px 0 0; font-size:.79rem }
+  .slot { font-size:clamp(.69rem,3.55vw,.82rem); border-radius:2px; height:30px }
+  .slot.end { margin:0 }
+  .track { gap:1px }
+  #flip { justify-self:stretch }
+  #totals { padding:4px 9px }
+  .score { grid-template-columns:minmax(0,1fr) 48px 45px 48px; gap:4px; font-size:.83rem; padding:10px 0 }
+  .score > strong { font-size:.88rem }
+  .score.head { font-size:.76rem }
+  #all { gap:3px }
+  #all button { font-size:.83rem }
+  #all small { font-size:.77rem }
+  :lang(zh) #all small { font-size:.74rem }
+}
+@media (forced-colors:active) {
+  button[aria-pressed=true], button[aria-current=true] { outline:2px solid ButtonText }
+  .slot, .key { border:1px solid CanvasText }
+  .goal { border:3px double CanvasText }
+  .win { border-style:dashed }
+  .slot.read::after { border-bottom:3px solid CanvasText }
+}
+</style>
+</head>
+<body>
+<!-- Turn the Sheet, Apache-2.0. Original questions, English headings and labels from
+jajazpua / ChangeProof (Apache-2.0). Translation, measurements and presentation added here. -->
+<a class="skip" data-en="Skip to comparison" data-zh="跳至对照" href="#case"></a>
+<header class="mast">
+  <div class="brand">
+    <svg width="35" height="37" viewBox="0 0 40 42" aria-hidden="true">
+      <path fill="#174990" d="M1 1H30L39 10V41H1Z"/><path fill="#b2caef" d="M30 1V10H39Z"/>
+      <g fill="#fffefa"><circle cx="12" cy="12" r="3"/><circle cx="22" cy="12" r="3"/><circle cx="12" cy="21" r="3"/><circle cx="22" cy="30" r="3"/></g>
+      <circle cx="12" cy="30" r="2.4" fill="#ef9453"/>
+    </svg>
+    Turn the Sheet
+    <small data-en="Mount order" data-zh="来源顺序"></small>
+  </div>
+  <div class="flex">
+    <span class="eyebrow" data-en="Offline replay" data-zh="离线回看"></span>
+    <button class="link" id="lang" lang="zh-Hans">中文</button>
+  </div>
+</header>
+<main>
+  <noscript><p>This offline replay needs JavaScript. 离线回看需要 JavaScript。</p></noscript>
+  <section id="case" aria-labelledby="title" tabindex="-1">
+    <div class="heading">
+      <h1 id="title" data-en="Which result comes first?" data-zh="第一条能读到什么？"></h1>
+      <div class="nav">
+        <button id="prev" type="button"><span aria-hidden="true">←</span><span class="sr" data-en="Previous question" data-zh="上一题"></span></button>
+        <label class="sr" for="question" data-en="Question" data-zh="题号"></label>
+        <select id="question"></select>
+        <button id="next" type="button"><span aria-hidden="true">→</span><span class="sr" data-en="Next question" data-zh="下一题"></span></button>
+      </div>
+      <a href="#overview" data-en="All 50 questions ↓" data-zh="看全部 50 题 ↓"></a>
+    </div>
+    <p id="context"><strong data-en="Knolo Tools 0.2.5" data-zh="Knolo Tools 0.2.5"></strong> · <span data-en="Two recorded requests, both packs mounted. Only the order of the sources changes." data-zh="两次实测都挂载了两个包，只调换请求里的来源顺序。"></span></p>
+    <div class="sheet">
+      <div class="prompt">
+        <div>
+          <h2 id="query"></h2>
+          <p id="original" lang="en" hidden></p>
+          <p id="target"></p>
+        </div>
+        <div class="stamp">
+          <span class="eyebrow" data-en="Target position" data-zh="目标名次"></span>
+          <b id="position"></b>
+          <small id="hitcount"></small>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="flex">
+          <strong id="read-label" data-en="Read" data-zh="阅读范围"></strong>
+          <div role="group" aria-labelledby="read-label" class="choices"></div>
+        </div>
+        <div class="legend">
+          <span><i aria-hidden="true" class="key win"></i>Windows</span>
+          <span><i aria-hidden="true" class="key cp"></i>ChangeProof</span>
+          <span><i aria-hidden="true" class="key goal"></i><span data-en="Target" data-zh="目标"></span></span>
+        </div>
+      </div>
+      <div role="group" id="lanes">
+        <button class="lane" id="windowsFirst"></button>
+        <button class="lane" id="playbookFirst"></button>
+      </div>
+      <div class="after">
+        <p id="readout"></p>
+        <button id="flip" class="primary"><span aria-hidden="true">⇅</span><span id="action"></span></button>
+      </div>
+      <details id="sources">
+        <summary id="inspect"></summary>
+        <ol id="material"></ol>
+        <small data-en="The blue line marks the results you read. The recording keeps Windows counts and ChangeProof section titles." data-zh="蓝色下划线标出读到的结果。记录保留了 Windows 命中数和 ChangeProof 章节标题。"></small>
+      </details>
+    </div>
+  </section>
+  <section id="overview" aria-labelledby="summary-title" tabindex="-1">
+    <div class="heading">
+      <h2 id="summary-title" data-en="How often is the target in view?" data-zh="有多少题能读到目标？"></h2>
+      <div role="group" aria-labelledby="summary-title" class="choices"></div>
+    </div>
+    <p class="intro" data-en="ChangeProof labels 40 questions with a target and 10 that should return nothing. The original test requires the target first. Reading further is a separate calculation." data-zh="ChangeProof 预先标注了 40 道有目标的题和 10 道应当零命中的题。原判据要求目标排第一。把阅读范围放宽后，页面会另外计算结果。"></p>
+    <div id="totals" class="sheet" role="table" aria-labelledby="summary-title"></div>
+    <p id="note"></p>
+    <div id="browse">
+      <div class="heading">
+        <h3 data-en="Open a question" data-zh="选一道题查看"></h3>
+        <button id="reset" class="link" data-en="Reset to Q22" data-zh="回到 Q22 初始设置"></button>
+      </div>
+      <p class="intro" id="grid-hint"></p>
+      <div id="all" aria-describedby="grid-hint" role="group"></div>
+    </div>
+  </section>
+  <details id="method">
+    <summary data-en="What was measured? How can I repeat it?" data-zh="实测了什么？如何复现？"></summary>
+    <p id="measured"></p>
+    <p data-en="Both packs stay mounted for the two rows above. Only their order in the request changes. No reranker runs. The ChangeProof-only row is a separate baseline." data-zh="两行对照都保留两个已挂载的包，只调换请求中的来源顺序。没有使用重排器。单独查询 ChangeProof 是另外测量的基准。"></p>
+    <p data-en="The page replays recorded ranks and counts. It calculates which results fall within your reading limit and totals the outcomes locally. An expected-empty question passes only when the full response has zero hits." data-zh="页面回放记录的名次和命中数，在本地按阅读范围计算能读到哪些结果，再统计题数。预期为空的题，必须整份响应零命中才算符合。"></p>
+    <p data-en="From a checkout of Turn the Sheet, run these commands. The two installs need npm registry access or a populated cache." data-zh="在 Turn the Sheet 仓库根目录运行以下命令。两次安装需要能访问 npm 仓库，或已备好本地缓存。"></p>
+    <pre><code>npm ci --ignore-scripts --no-audit --no-fund
+npm ci --prefix study --ignore-scripts --no-audit --no-fund
+node proof.mjs order</code></pre>
+    <p data-en="To keep the raw receipts, add --receipts NEW_DIR to the last command. Choose a new directory." data-zh="要保留原始回执，请在最后一条命令后加上 --receipts NEW_DIR，把 NEW_DIR 换成尚不存在的目录名。"></p>
+  </details>
+  <p id="announcement" role="status" aria-atomic="true" class="sr"></p>
+</main>
+<footer>
+  <p data-en="English queries, section headings and original labels by jajazpua / ChangeProof (Apache-2.0). Turn the Sheet added the translations and paired the questions with the Windows Node CI example from Knolo #394 for this controlled local test." data-zh="英文查询、章节标题和原始标注来自 jajazpua / ChangeProof（Apache-2.0）。Turn the Sheet 添加中文翻译，并在本地对照实验中将这些题与 Knolo #394 的 Windows Node CI 示例配对。"></p>
+  <div class="footlinks">
+    <a href="https://github.com/AALWindfall/turn-the-sheet/blob/main/ORDER.md" data-en="Study notes ↗" data-zh="实验记录 ↗"></a>
+    <a href="https://github.com/jajazpua/ChangeProof/tree/2dda2e478dc3444a85d601c6a4fe0eeecadcd7a0/pilots/knolo-294/search" data-en="Original questions ↗" data-zh="原作者题集 ↗"></a>
+    <a href="https://turn-the-sheet.frankpistachio8.chatgpt.site/lab/#two-packs" data-en="Try two packs in the lab ↗" data-zh="在实验室试用双包查询 ↗"></a>
+  </div>
+</footer>
+<script>/* ORDER_SCRIPT */</script>
+</body>
+</html>
