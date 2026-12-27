@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "imageId": "slate",
+  "principal": "box:reader",
+  "sha256": "9bd0f6c0649229f1d5f5b2b4e94ab12b4403ac86dfca3c0ae084fafc3a9e80c8",
+  "stateRoot": "sha256-20588febb4d54f7d98ae1150f56d8033a2185e59895cf1ebfe2e99117e1ab8f2",
+  "policySha256": "5193117425ca38a311831e83f98671c260bea6b1746d52b5fc6aa2d8b658ffd9",
+  "maxExcerptBytes": 1200,
+  "limits": [1, 2, 3],
+  "before": 1,
+  "after": 2,
+  "cases": [
+    {
+      "id": "RULE",
+      "query": "Which paired observation can test both ends?",
+      "need": [
+        {
+          "objectId": "sha256-e0290d586e46ff02dbd0a930e3e7f7cd0dbfecd475d157a619001d4984cca955",
+          "start": 1037,
+          "end": 1200,
+          "byRank": 2
+        }
+      ]
+    },
+    {
+      "id": "PAUSE",
+      "query": "blank advances width",
+      "need": [
+        {
+          "objectId": "sha256-7c2248f8e4455a76e48843340062097fd1451cf1abf15274e5ff5eedb3c7322a",
+          "start": 170,
+          "end": 199
+        }
+      ]
+    },
+    {
+      "id": "EMPTY",
+      "query": "quokka",
+      "need": "empty"
+    }
+  ]
+}

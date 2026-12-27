@@ -4,7 +4,7 @@
 
 In this simulated exercise, a teacher recorded dents on the back of a Braille worksheet as `4 15 0 124`. Read from one end, the row matches the exercise. From the other, it is eight marks off. Can an assistant ask a second reader to check just two places without showing the answer key?
 
-**[Download the offline check](https://github.com/AALWindfall/turn-the-sheet/raw/refs/heads/main/receiver/Check-the-rule.html)** · [File on GitHub](receiver/Check-the-rule.html) · [Project ZIP](https://github.com/AALWindfall/turn-the-sheet/archive/refs/heads/main.zip)
+**[Try the one-byte test online](https://turn-the-sheet.frankpistachio8.chatgpt.site/)** · **[Download the offline check](https://github.com/AALWindfall/turn-the-sheet/raw/refs/heads/main/receiver/Check-the-rule.html)** · [File on GitHub](receiver/Check-the-rule.html) · [Project ZIP](https://github.com/AALWindfall/turn-the-sheet/archive/refs/heads/main.zip)
 
 Open the saved HTML in Edge or Firefox. No install or server. Two real Knolo searches used the same question and found the same card. Both receipts verify locally. The first excerpt closes an inner object. The retest includes **one more byte**, so the rule parses and selects the upper-left site of cells **1 and 4**.
 
@@ -13,6 +13,14 @@ Switch from **Rule** to **Whole card**. The very same retest now falls **146 byt
 下载 HTML 后双击打开。先看「规则」，再选「整卡」。按 Tab 移到核验结果，可读出两次检索各缺多少字节。在「核验我的文件」中可另选保存的引用，核对已审回执是否为原件。核验只在本机进行。
 
 [![First search covers 162 of 163 rule bytes. The retest covers all 163 and selects the first and last cells.](receiver/preview.png)](receiver/README.md)
+
+## Keep the right results after an upgrade
+
+**42 questions pass before the upgrade. 42 pass after. Which answer disappeared?** [Download the offline comparison](https://github.com/AALWindfall/turn-the-sheet/raw/refs/heads/main/Reading-window.html) or [reproduce the searches](WINDOW.md). No upload is needed.
+
+In [jajazpua’s public ChangeProof question set](https://github.com/jajazpua/ChangeProof/tree/2dda2e478dc3444a85d601c6a4fe0eeecadcd7a0/pilots/knolo-294/search), Q35 loses its required chapter and Q30 gains one. Our comparison checks for a complete chapter within the chosen limit. Move the new reader from **3** hits to **4**. All 42 previous passes survive. Try **Braille worksheet** to see the risk on this pack, then [set your own requirements](WINDOW.md#set-your-own-requirements).
+
+两版都是 42 题达标，具体是哪一题退步了？打开离线对照，点选第 35 题，再让新版读前四条。也可以用自己的问题、原文范围和名次要求重测，交给另一人逐份复核。
 
 ## Verify the evidence
 
