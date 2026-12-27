@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@@HASH@@'; worker-src blob:; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Turn the Sheet · Two handovers</title>
+<style>@@CSS@@</style>
+</head>
+<body>
+<header>
+ <strong class="brand"><svg aria-hidden="true" width="32" height="37" viewBox="0 0 32 37" fill="none" stroke="currentColor" stroke-width="2">
+  <path d="M3 1h18l8 8v27H3zM20 2v8h8M8 15h16M8 28h11"/><path d="M7 21h17" stroke="#b3502d" stroke-width="4"/>
+ </svg><span data-t="brand">Turn the Sheet</span></strong>
+ <nav aria-label="Workspace"><button id="demo" aria-pressed="true" data-t="demo"></button><button id="mine" aria-pressed="false" data-t="mine"></button></nav>
+ <button id="lang" lang="zh-Hans">中文</button>
+</header>
+<main>
+ <noscript>This local check needs JavaScript. 请启用 JavaScript 以在本机核验。</noscript>
+ <div id="guided">
+  <p class="kicker" data-t="kicker"></p>
+  <h1 data-t="heading"></h1>
+  <p class="lead" data-t="lead"></p>
+ </div>
+ <section id="custom" hidden>
+  <p class="kicker" data-t="review"></p>
+  <h1 data-t="choose"></h1>
+  <p class="lead" data-t="privacy"></p>
+  <div class="files" id="sourceFiles">
+   <label><span data-t="image"></span><input id="image" type="file" accept=".v5,.knolo"></label>
+   <label><span data-t="old"></span><input id="old" type="file" accept=".json"></label>
+   <label><span data-t="fresh"></span><input id="fresh" type="file" accept=".json"></label>
+   <label><span data-t="citation"></span><input id="citation" type="file" accept=".json"></label>
+  </div>
+  <div class="flex"><button class="dark" id="verify" data-t="verify" disabled></button>
+   <button id="clear" data-t="clear"></button>
+   <button id="load" data-t="load"></button>
+   <button id="remove" data-t="remove" hidden></button>
+  </div>
+  <p id="limits" class="small" data-t="limits"></p>
+  <p class="small" id="sampleHint" data-t="sampleHint" hidden></p>
+ </section>
+ <div class="state" id="live" role="status" aria-atomic="true"></div>
+ <div id="desk" hidden>
+  <section class="paper" id="log">
+   <div class="row"><h2 data-t="book"></h2><span class="stamp">B7 &nbsp; / &nbsp; 02</span></div>
+   <p class="caption" data-t="pickLine"></p>
+   <div class="tickets">
+    <button id="am" class="ticket" aria-pressed="false">
+     <span class="row"><span><strong>08:10</strong> <span data-t="am"></span></span><b>A17</b></span>
+     <span class="quote" lang="zh-Hans" translate="no"></span><span class="offset">[51, 81)</span>
+    </button>
+    <button id="pm" class="ticket" aria-pressed="true">
+     <span class="row"><span><strong>19:40</strong> <span data-t="pm"></span></span><b>A91</b></span>
+     <span class="quote" lang="zh-Hans" translate="no"></span><span class="offset">[165, 195)</span>
+    </button>
+   </div>
+   <p class="mini" data-t="source"></p>
+   <button id="try" data-t="tryPick"></button>
+  </section>
+  <section id="picker" class="paper" hidden>
+   <h2 data-t="reviewed"></h2>
+   <div class="flex inputrow"><label><span data-t="entry"></span><select id="entry"></select></label>
+    <button id="reveal" data-t="reveal"></button>
+   </div>
+   <p id="range" class="caption"></p>
+   <p class="small" data-t="localOnly"></p>
+   <div id="editor" hidden>
+    <label for="text" data-t="select"></label>
+    <textarea aria-readonly="true" inputmode="none" autocomplete="off" spellcheck="false" translate="no" autocorrect="off" id="text" rows="8" aria-describedby="pickHint"></textarea>
+    <p class="small" id="pickHint" data-t="pickHint"></p>
+    <div class="flex"><button class="dark" id="measure" data-t="measure"></button>
+     <button id="hideText" data-t="hideText"></button></div>
+   </div>
+  </section>
+  <section class="paper" id="out">
+   <h2 data-t="tested"></h2>
+   <div id="caps">
+    <p class="caption" data-t="switch"></p>
+    <div class="seg">
+     <button id="first" aria-pressed="true"><b>81</b><span data-t="first"></span></button>
+     <button id="short" aria-pressed="false"><b>194</b><span data-t="short"></span></button>
+     <button id="full" aria-pressed="false"><b>195</b><span data-t="full"></span></button>
+    </div>
+   </div>
+   <p class="caption" id="pickNext" data-t="pickNext" hidden></p>
+   <div id="answer" hidden tabindex="0">
+    <div class="row"><span class="amount" id="amount"></span><strong class="flag" id="flag"></strong></div>
+    <div class="track" aria-hidden="true"><div id="fill"></div></div>
+    <p class="detail" id="detail"></p>
+    <div id="piece" hidden><span class="small" data-t="returned"></span>
+     <span id="snippet" translate="no"></span><span id="gap" aria-hidden="true"></span>
+    </div>
+    <p class="small" id="why"></p>
+    <p class="small" id="notice"></p>
+   </div>
+  </section>
+ </div>
+ <details id="proof" hidden>
+  <summary data-t="proof"></summary><p data-t="pinHelp"></p>
+  <dl id="digests"></dl><div id="downloads" class="flex"></div>
+ </details>
+ <details id="draft" hidden>
+  <summary data-t="draft"></summary><p data-t="explain"></p>
+  <p class="small" id="publisher" data-t="publisher" hidden></p>
+  <pre id="payload"></pre><button id="save" class="dark" data-t="save"></button>
+ </details>
+ <footer><p data-t="boundary"></p><details><summary data-t="license"></summary><pre>@@NOTICE@@</pre></details></footer>
+</main>
+<script id="files" type="application/json">@@FILES@@</script>
+<script id="engine" type="text/plain">@@ENGINE@@</script>
+<script>@@CLIENT@@</script>
+</body>
+</html>

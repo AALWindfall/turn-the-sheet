@@ -16,6 +16,8 @@ Only the excerpt recorded in each receipt enters the sample parser. The dashed b
 
 ## Check the same files yourself
 
+To choose the exact occurrence without entering UTF-8 positions by hand, try [Select a passage](SELECT.md). It also includes a log with the same sentence in two different handovers.
+
 1. Open **View pins and evidence**. Save the image and three receipts. Also save `review.cite.json` to try the optional check. Under **Check my files**, choose `files.v5`, `receipt-spots.json` as the reviewed receipt and `retest.json` as the new one.
 2. **Check all passages** reports 1,200 / 1,346. Set entry 1, start 1037, end 1200. **Check range** reports 163 / 163.
 3. Replace only the new receipt with `current.json`. Check all passages again and select the same range. It now reports 162 / 163. Using the short receipt as your reference would test a different requirement.
