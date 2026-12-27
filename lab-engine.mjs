@@ -4,7 +4,8 @@
 import * as core from '@knolo/core';
 import { draftPlan, DraftError } from './passage-plan.mjs';
 import { bounded, prepare, record, finish } from './window-logic.mjs';
-import { searchOnce } from './local-search.mjs';
+import { examples, compareScopes } from './scope-logic.mjs';
+import { searchOnce, searchMemory } from './local-search.mjs';
 import { hash } from './memory-io.mjs';
 
 const MiB = 1024 * 1024;
@@ -45,6 +46,7 @@ export async function experiment(input, progress = () => {}) {
     const plan = structuredClone(pins);
     prepare(plan, objects);
     const author = { raw, plan, planHash: hash(raw) };
+    const pair = input.other === undefined ? null : examples({ plan, image, policy, other: input.other }, hash);
     if (inspect) return { author };
     if (input.expectedPlan !== undefined && input.expectedPlan !== author.planHash) {
       return { error: 'REVISED' };
@@ -52,7 +54,7 @@ export async function experiment(input, progress = () => {}) {
     const context = { image, policy, plan, objects };
     const runs = [], exports = [], views = [];
     let size = 0;
-    const total = 2 * plan.cases.length * plan.limits.length;
+    const total = 2 * plan.cases.length * (plan.limits.length + (pair ? 1 : 0));
     for (const [side, v] of [['before', '0.2.2'], ['after', '0.2.5']]) {
       version = v;
       for (const count of plan.limits) {
@@ -89,7 +91,41 @@ export async function experiment(input, progress = () => {}) {
     }
     const report = finish(plan, author.planHash, strict, runs);
     const saved = text(report);
-    return { author, report, saved, digest: hash(saved), views, exports };
+    const digest = hash(saved);
+    const answer = { author, report, saved, digest, views, exports };
+    if (!pair) return answer;
+    if (!report.accepted || report.selected.newPass !== plan.cases.length) return { ...answer, deferred: true };
+    version = '0.2.5';
+    limit = plan.after;
+    let done = report.searches;
+    const companionHits = [];
+    const scope = await compareScopes(plan, digest, hash, async (limit, query, ids, index) => {
+      caseNumber = index;
+      if (await progress({ done, total, version, limit, caseNumber }) === false) return null;
+      stage = 'SEARCH';
+      const response = await searchMemory(pair, version, limit, query, ids);
+      stage = 'RECEIPT';
+      // This path is limited to the two fixed public images. Surface only
+      // the first verified hit from the other source for a no-hit control.
+      if (!ids && publicText && plan.cases[index - 1].need === 'empty') {
+        const hit = response.hits.find(h => h.imageId !== plan.imageId);
+        if (hit) {
+          const { objectId, start, end, excerpt } = hit;
+          companionHits.push({ number: index, objectId, start, end, excerpt });
+        }
+      }
+      done++;
+      return response;
+    }, (name, { current }) => {
+      size += current.length;
+      if (size > 12 * MiB) throw Object.assign(new Error(), { code: 'IO_LIMIT' });
+      exports.push({ name, data: current });
+      return 'sha256-' + hash(current);
+    });
+    if (!scope) return { cancelled: true };
+    const data = text(scope);
+    exports.push({ name: 'scope/report.json', data });
+    return { ...answer, scope, companionHits, scopeDigest: hash(data) };
   } catch (e) {
     // Neither CLI messages nor parsing exceptions may go back to the page.
     const fixed = ['EXCERPT_BOM', 'IMAGE_INVALID', 'IO_LIMIT'];

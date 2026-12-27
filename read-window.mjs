@@ -27,7 +27,7 @@ function save(folder, name, data) {
   writeFileSync(join(folder, name), data, { flag: 'wx', mode: 0o600 });
 }
 
-async function run(args, hint) {
+export async function readWindow(args, hint) {
   assert.ok(args.length >= 3);
   const [imagePath, policyFile, planFile, ...flags] = args;
   let keep,
@@ -219,8 +219,7 @@ async function run(args, hint) {
       writeFileSync(review.output, JSON.stringify(handoff, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
       console.error('Review prepared for ' + row.file + '. The recorded upgrade decision is unchanged.');
     }
-    process.stdout.write(output);
-    return report.accepted ? 0 : 1;
+    return { plan, report, output };
   } finally {
     rmSync(temp, { recursive: true, force: true, maxRetries: 3 });
   }
@@ -231,7 +230,9 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   // ID, exception text, file path or digest supplied by the caller.
   let message = 'Check the command options and the 64-digit report digest for --recheck.';
   try {
-    process.exitCode = await run(process.argv.slice(2), (text) => { message = text; });
+    const { report, output } = await readWindow(process.argv.slice(2), (text) => { message = text; });
+    process.stdout.write(output);
+    process.exitCode = report.accepted ? 0 : 1;
   } catch {
     // An error from an adapter or a parser can contain private text or paths.
     console.error('Stopped. ' + message);

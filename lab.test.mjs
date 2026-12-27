@@ -250,3 +250,151 @@ test('cancelling a worker discards all receipts and a new run starts independent
   assert.equal(fresh.ticks.length, 12);
   assert.equal(fresh.answer.report.accepted, true);
 });
+
+function savedScope(t, input, answer) {
+  const { exports, scopeDigest } = answer;
+  const dir = mkdtempSync(join(tmpdir(), 'scope test '));
+  t.after(() => rmSync(dir, { recursive: true, force: true, maxRetries: 3 }));
+  mkdirSync(join(dir, 'run'));
+  mkdirSync(join(dir, 'scope'));
+  const save = (name, b) => writeFileSync(join(dir, name), b, { flag: 'wx' });
+  save('image.v5', input.image);
+  save('policy.json', input.policy);
+  save('questions.json', JSON.stringify(input.questions));
+  save('plan.json', answer.author.raw);
+  save('run/report.json', answer.saved);
+  for (const item of exports) save(item.name, item.data);
+  const result = (digest = scopeDigest) => spawnSync(process.execPath, [
+    join(here, 'verify-scope.mjs'), dir, digest,
+  ], { cwd: dir, encoding: 'utf8', timeout: 120000, windowsHide: true });
+  const mcp = (digest = scopeDigest) => spawnSync(process.execPath, [
+    join(here, 'proof.mjs'), 'scopes', dir, digest,
+  ], { cwd: dir, encoding: 'utf8', timeout: 120000, windowsHide: true });
+  return { dir, result, mcp };
+}
+
+function crossing() {
+  const input = sample('windows');
+  input.other = sample('sheet').image;
+  input.questions.after = 2;
+  input.questions.cases[2].query = 'blank advances width';
+  input.strict = true;
+  return input;
+}
+
+test('a new answer survives while the second visible pack changes an empty control', async (t) => {
+  const input = crossing();
+  const { ticks, answer } = await execute(input);
+  assert.equal(answer.error, undefined);
+  assert.equal(answer.report.accepted, true);
+  assert.deepEqual(answer.report.selected.gained, ['GIT']);
+  assert.deepEqual(ticks.map(p => p.done), Array.from({ length: 18 }, (_, i) => i));
+  assert.ok(ticks.every(p => p.total === 18));
+  const { scope, scopeDigest, exports } = answer;
+  assert.equal(scope.approvedSha256, answer.digest);
+  assert.deepEqual(scope.checks.map(c => c.passed), [2, 3]);
+  const [both, only] = scope.checks;
+  assert.equal(answer.companionHits.length, 1);
+  const [unexpected] = answer.companionHits;
+  assert.equal(unexpected.number, 3);
+  assert.equal(unexpected.end, Buffer.byteLength(unexpected.excerpt));
+  assert.ok(unexpected.excerpt.length && unexpected.start === 0);
+  assert.equal(unexpected.objectId, 'sha256-7c2248f8e4455a76e48843340062097fd1451cf1abf15274e5ff5eedb3c7322a');
+  assert.deepEqual(both.rows.map(r => r.ok), [true, true, false]);
+  assert.deepEqual(both.rows[2].sources.map(s => s.hits), [0, 1]);
+  assert.deepEqual(only.rows[2].sources.map(s => s.hits), [0]);
+  assert.deepEqual(both.rows[2].issues, [{ reason: 'unexpected-hit' }]);
+  assert.equal(exports.length, 22);
+  assert.equal(scopeDigest, sha(exports.at(-1).data));
+  const { dir, result, mcp } = savedScope(t, input, answer);
+  const good = result();
+  assert.equal(good.status, 0, good.stderr);
+  assert.match(good.stderr, /Rechecked all 12 saved receipts/);
+  assert.match(good.stderr, /Rechecked all 9 scope receipts/);
+  assert.match(good.stdout, /visible 2\/3\s+only 3\/3/);
+  const stdio = mcp();
+  assert.equal(stdio.status, 0, stdio.stderr);
+  assert.ok(stdio.stdout.startsWith(good.stdout));
+  assert.match(stdio.stdout, /MCP 0\.2\.4 over stdio matched/);
+  assert.equal(result(answer.digest).status, 2);
+  writeFileSync(join(dir, 'scope/visible-3-2.json'), 'private error');
+  const wrong = mcp();
+  assert.equal(wrong.status, 2);
+  assert.doesNotMatch(wrong.stdout + wrong.stderr, /private error|blank advances|scope test /);
+  const bad = result();
+  assert.equal(bad.status, 2);
+  assert.doesNotMatch(bad.stdout + bad.stderr, /private error|blank advances|scope test /);
+});
+
+test('the two-pack comparison requires every new result and the intended public source pair', async () => {
+  const input = crossing();
+  input.questions.maxExcerptBytes = 312;
+  const held = (await execute(input)).answer;
+  assert.equal(held.deferred, true);
+  assert.equal(held.scope, undefined);
+  assert.ok(held.exports.every(e => e.name.startsWith('run/')));
+  const regular = crossing();
+  regular.questions.cases[2].query = 'quokka';
+  const both = (await execute(regular)).answer;
+  assert.deepEqual(both.scope.checks.map(c => c.passed), [3, 3]);
+  assert.deepEqual(both.companionHits, []);
+  const wrong = crossing();
+  wrong.other = wrong.image;
+  const denied = (await execute(wrong)).answer;
+  assert.ok(denied.error && !denied.scope && !denied.exports);
+  const privatePlan = custom('private copy', [{ quote: 'copy' }], 'private');
+  privatePlan.other = input.other;
+  const refused = (await execute(privatePlan)).answer;
+  assert.ok(refused.error && !refused.scope && !refused.exports);
+  assert.doesNotMatch(JSON.stringify(refused), /private copy/);
+});
+
+test('the full rule arrives fourth, although it ranks second in its own image', async (t) => {
+  const input = sample('sheet');
+  input.other = sample('windows').image;
+  input.strict = true;
+  input.questions.after = 2;
+  input.questions.cases[2].query = 'CRLF fixtures?';
+  const { answer, ticks } = await execute(input);
+  assert.equal(answer.error, undefined);
+  assert.ok(answer.report.accepted);
+  assert.equal(answer.report.searches, 18);
+  assert.equal(ticks.length, 24);
+  const [wide, alone] = answer.scope.checks;
+  assert.deepEqual(wide.rows.map(row => row.ok), [false, true, false]);
+  assert.equal(alone.passed, 3);
+  assert.equal(answer.scope.target, 'slate');
+  assert.deepEqual(wide.rows[0].positions, ['skills', 'skills', 'slate', 'slate']);
+  assert.deepEqual(wide.rows[0].ranks, [4]);
+  assert.deepEqual(wide.rows[0].sourceRanks, [2]);
+  assert.deepEqual(wide.rows[0].issues, [{ item: 1, reason: 'late', missing: 0 }]);
+  assert.deepEqual(alone.rows[0].ranks, [2]);
+  assert.deepEqual(wide.rows[2].sources.map(s => s.hits), [2, 0]);
+  assert.deepEqual(alone.rows[2].sources.map(s => s.hits), [0]);
+  const { dir, result, mcp } = savedScope(t, input, answer);
+  const good = result();
+  assert.equal(good.status, 0, good.stderr);
+  assert.match(good.stdout, /visible 1\/3\s+only 3\/3/);
+  const stdio = mcp();
+  assert.equal(stdio.status, 0, stdio.stderr);
+  assert.ok(stdio.stdout.startsWith(good.stdout));
+  assert.equal(mcp(answer.digest).status, 2);
+  // Even with a new digest, a stale rank cannot agree with a fresh search.
+  wide.rows[0].ranks = [2];
+  const altered = Buffer.from(JSON.stringify(answer.scope));
+  writeFileSync(join(dir, 'scope/report.json'), altered);
+  assert.equal(result(sha(altered)).status, 2);
+});
+
+test('two published MCP installs use the same server version and different Tools readers', () => {
+  const demo = spawnSync(process.execPath, [join(here, 'proof.mjs'), 'scopes'], {
+    cwd: here, encoding: 'utf8', timeout: 120000, windowsHide: true,
+  });
+  assert.equal(demo.status, 0, demo.stderr);
+  assert.match(demo.stdout, /MCP 0\.2\.4 over stdio/);
+  assert.match(demo.stdout, /0\.2\.2 .*both packs.*rule #3.*Git hits 2.*1\/3/);
+  assert.match(demo.stdout, /0\.2\.2 .*worksheet only.*rule #1.*Git hits 0.*3\/3/);
+  assert.match(demo.stdout, /0\.2\.5 .*both packs.*rule #4.*Git hits 2.*1\/3/);
+  assert.match(demo.stdout, /0\.2\.5 .*worksheet only.*rule #2.*Git hits 0.*3\/3/);
+  assert.match(demo.stdout, /18 receipts exported, verified and cited/);
+});

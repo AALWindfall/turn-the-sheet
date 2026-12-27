@@ -10,17 +10,22 @@ const bytes = (value) => typeof value === 'string' ? utf8.encode(value) : value;
 const valid = (ok) => { if (!ok) throw new Error('Unsupported local I/O operation.'); };
 const files = new Map();
 const audit = '/test/audit';
+export const companionPath = '/test/other.v5';
 export const imagePath = '/test/source.v5';
 export const policyPath = '/test/policy.json';
 export const auditDir = audit;
 export const bundlePath = '/test/redacted.json';
 
 export function clear() { files.clear(); }
-export function mount(image, policy) {
+export function mount(image, policy, companion) {
   clear();
   valid(image instanceof Uint8Array && policy instanceof Uint8Array);
   files.set(imagePath, image);
   files.set(policyPath, policy);
+  if (companion !== undefined) {
+    valid(companion instanceof Uint8Array);
+    files.set(companionPath, companion);
+  }
 }
 
 export function hash(data) {

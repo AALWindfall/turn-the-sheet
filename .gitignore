@@ -28,3 +28,12 @@ npm-debug.log*
 /new-review.json
 /study-run/
 *.json.audit/
+/both.json
+/both-result/
+/windows-result/
+/selected-result/
+/host-result/
+/review.json
+/worksheet-result/
+/short.json
+/exact.json

@@ -75,6 +75,8 @@ Review the files, principal, query, limits and resolved ranges before running. `
 
 The locator verifies the image and policy and checks both query and read access before scanning the chunks. Repeated and overlapping matches need disambiguation. It cannot join adjacent chunks. It handles up to 1,000 chunks. Use explicit IDs for larger images. The input image limit is 32 MiB. The policy, questions and resulting plan each have a 1 MiB limit. Use UTF-8 without a BOM for the policy. This tool never rewrites the supplied image or policy.
 
+For a complete [lab export](LAB.md) with every new result passing, [check the entire plan at a host](RECEIVE.md). This includes new successes and explicit no-hit controls.
+
 For a caller-redacted export that has already been rechecked, append `--review 1 mcp new-review.json` to the `--recheck` command. This requires an old passing text case. It uses the new limit and never grants extra probes. See [the host exercise](LAB.md#check-the-same-requirement-through-a-host).
 
 ## Set your own requirements

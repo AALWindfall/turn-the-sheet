@@ -84,6 +84,31 @@ async function checks(browser) {
   await go();
   assert.match(await find('.row').first().locator(':scope > summary').textContent(), /312\/313 B/);
 
+  await find('#pair').click();
+  assert.equal(await find('#strict').isChecked(), true);
+  await go();
+  assert.deepEqual(await find('.scoped b').allTextContents(), ['1 / 3', '3 / 3']);
+  assert.equal(await find('.hit-strip .target b').textContent(), '#4');
+  assert.equal(await find('.hit-strip .seen').count(), 2);
+  assert.equal(await find('.scopelog > li').count(), 3);
+  assert.match(await find('.scopelog > li').last().textContent(), /Windows 2 · worksheet 0/);
+  assert.match(await find('.export').textContent(), /--only slate/);
+  const target = await find('.export > code').textContent();
+  assert.match(target, /^[a-f0-9]{64}$/);
+  assert.notEqual(target, await find('.upgrade-digest').textContent());
+  const evidence = await save('.export .actions button');
+  assert.ok(evidence.includes(Buffer.from('scope/visible-3-1.json')));
+  assert.ok(evidence.includes(Buffer.from('Both packs = 1/3 HOLD')));
+  await go('.focus-case button');
+  assert.deepEqual(await find('.scoped b').allTextContents(), ['2 / 3', '3 / 3']);
+  assert.equal(await find('.hit-strip .target b').textContent(), '#4');
+  await find('#taskSwitch').click();
+  assert.equal(await find('.export').count(), 0);
+  await go();
+  assert.match(await find('.scopelog > li').last().textContent(), /Windows 0 · worksheet 1/);
+  await go('.focus-case button');
+  assert.deepEqual(await find('.scoped b').allTextContents(), ['3 / 3', '3 / 3']);
+
   await find('#local').click();
   const passage = '封签完好。';
   await choose('CONFIDENTIAL 🗂\r\nA\r\n' + passage + '\r\nB\r\n' + passage);

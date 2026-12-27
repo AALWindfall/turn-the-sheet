@@ -1,6 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Short labels live here. Explanations that depend on a result sit next
 // to the conditions that produce them.
+// Both the page and the published MCP demo start from the same questions.
+export function pairQuestions(template) {
+  const copy = structuredClone(template);
+  copy.after = 2;
+  copy.cases[2].query = copy.imageId === 'slate' ? 'CRLF fixtures?' : 'blank advances width';
+  return copy;
+}
+
 export const labels = {
   skip: ['Skip to the experiment', '跳到实验'],
   lab: ['Search lab', '现场检索'],
@@ -12,6 +20,7 @@ export const labels = {
   source: ['Test material', '测试材料'],
   windows: ['Windows CI', 'Windows CI'],
   sheet: ['Braille sheet', '盲文练习'],
+  pair: ['Two packs', '两份资料'],
   local: ['My files', '我的文件'],
   reset: ['Reset example', '重置示例'],
   heading: ['Search settings', '检索设置'],
@@ -41,10 +50,10 @@ export const labels = {
   inspect: ['Check plan first', '先检查计划'],
   stop: ['Cancel run', '取消运行'],
   how: ['What runs here, and what stays private?', '运行了哪些程序？如何保护自己的资料？'],
-  scope: ['Two independent searches per setting', '每个设置分别运行两版检索'],
+  scope: ['What runs for each question', '每道题如何复验'],
   scope1: [
-    'For every question and limit, a fresh Tools service searches the same V5 image. CLI exports a caller-redacted receipt, verifies it and cites that exact file. We compare the returned bytes to the source and check every required range and rank.',
-    '每道题、每种条数都新建 Tools 服务检索同一份 V5 镜像。CLI 导出隐去调用者的回执、验证并引用该文件。我们将返回的字节与原文对照，逐项核对要求的范围和名次。'
+    'Each version searches the same image in a fresh Tools service. Two packs then tests the newer version with both images mounted. Each searched image gets its own caller-redacted receipt, verified and cited by the CLI. We check the bytes against the source, plus the required ranges and ranks.',
+    '两个版本用独立的 Tools 服务检索同一份镜像。“两份资料”还会在新版同时挂载两份镜像，比较检索范围。每份被检索的镜像各有一份隐藏了调用者的回执，由 CLI 复验和引用。返回字节会与原文对照，逐项检查范围和名次。'
   ],
   scope2: [
     'This checks retrieval. It cannot judge an AI response, authenticate a person or test your installed host. Text must fit in a single chunk. A rank of 2 means within the first two hits. A control passes only if a real query returns no hits.',

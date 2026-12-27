@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Create a local test config for one bundled example. Keep absolute paths
+// Create a local test config for the bundled examples. Keep absolute paths
 // out of downloads. Never trust a host config supplied with a receipt.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -28,22 +28,23 @@ function checked(name, digest) {
 
 try {
   const [example, count, cap, output] = process.argv.slice(2);
-  assert.ok(process.argv.length === 6 && Object.hasOwn(examples, example));
+  assert.ok(process.argv.length === 6 && (example === 'both' || Object.hasOwn(examples, example)));
   assert.match(count, /^[1-8]$/);
   assert.match(cap, /^[1-9][0-9]{0,3}$/);
   assert.ok(Number(cap) <= 8192 && output && !output.startsWith('-'));
-  const { image, id, sha256, stateRoot } = examples[example];
-  const path = checked(image, sha256);
+  const choices = example === 'both' ? [examples.windows, examples.sheet] : [examples[example]];
   const policyPath = checked('policy.json', '5193117425ca38a311831e83f98671c260bea6b1746d52b5fc6aa2d8b658ffd9');
   const config = {
     agentId: 'reviewer', auditDir: resolve(output + '.audit'),
     maxHits: Number(count), maxExcerptBytes: Number(cap),
-    mounts: [{ id, path, policyPath, principal: 'box:reader', agents: ['reviewer'], sha256, stateRoot }],
+    mounts: choices.map(({ image, id, sha256, stateRoot }) => ({
+      id, path: checked(image, sha256), policyPath, principal: 'box:reader', agents: ['reviewer'], sha256, stateRoot,
+    })),
   };
   writeFileSync(output, JSON.stringify(config, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
   console.error('Test config saved. It contains local paths. Keep it private.');
 } catch {
   console.error('Check the example, limits, pinned files and unused output name.');
-  console.error('Usage: node lab-config.mjs windows|sheet MAX_HITS MAX_BYTES NEW_FILE');
+  console.error('Usage: node lab-config.mjs windows|sheet|both MAX_HITS MAX_BYTES NEW_FILE');
   process.exitCode = 2;
 }

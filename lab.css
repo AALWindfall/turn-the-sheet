@@ -147,6 +147,11 @@ tr.chosen { background:var(--tint) }
 .export code { display:block; font-size:.835rem; margin:4px 0 }
 .export details summary { font-weight:600; font-size:.905rem }
 .export pre { background:white }
+.export .proof-name { margin:8px 0 0; color:var(--ink); font-weight:650 }
+.upgrade-pin { margin-top:12px; border-top:1px solid var(--line) }
+.focus-case .quote { background:white; font-size:.84rem }
+.focus-case code { display:block; font-size:.8rem }
+.prior { margin-top:5px }
 .about { border-top:1px solid var(--line); padding-block:6px }
 .about .twocol { gap:30px; margin:10px 0 }
 .about h2 { font-size:1.055rem }
@@ -179,7 +184,7 @@ footer { padding:18px 0; border-top:1px solid var(--line) }
   html { font-size:97% }
   .hero p { font-size:1rem }
   .picker { padding:8px 0 15px }
-  #sources { display:grid; grid-template-columns:repeat(3,1fr); width:100% }
+  #sources { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:100% }
   #sources button { padding:8px 5px; font-size:.9rem; height:100% }
   #reset { min-height:34px; padding-block:4px }
   input,textarea,select { font-size:16px }
@@ -243,4 +248,39 @@ footer { padding:18px 0; border-top:1px solid var(--line) }
   .hero { padding:15px 0 }
   #reset { min-height:27px; padding:3px 0 }
   .picker { padding-bottom:10px }
+}
+
+/* Keep the default and scoped search results side by side. */
+.scoped .score.warn { background:var(--warm); color:var(--rust) }
+.scoped .score.good { background:var(--mint); color:var(--green) }
+.scoped .score :is(strong,b) { color:inherit }
+.scoped .score b { font-size:clamp(1.6rem,4vw,2.15rem) }
+.scoped .score span { display:block; line-height:1.38 }
+.focus-case { border-left:4px solid var(--rust); background:#fff5ed; margin:1rem 0; padding:14px 16px }
+.focus-case h3 { margin:0 0 6px; font-size:1.04rem; color:#762b0e }
+.focus-case p { margin:6px 0; font-size:.96rem }
+.focus-case .quiet { padding:5px 1px; margin-top:3px }
+.scopelog { margin:12px 0; padding:0; list-style:none }
+.scopelog li { border-top:1px solid var(--line); padding:12px 0; font-size:.94rem }
+.scopelog span { display:block; margin-top:.25rem }
+.scopelog b { font-weight:650 }
+.summary-count { font-variant-numeric:tabular-nums }
+.scope-caption { margin-top:1rem; padding-top:.9rem; border-top:1px solid var(--line) }
+@media(max-width:555px) {
+  .scoped { gap:8px }
+  .scoped .score { padding:10px 8px; font-size:.85rem }
+  .focus-case { padding:12px }
+}
+#taskSwitch { margin-top:4px; padding-inline:0; font-size:.91rem }
+.hit-strip { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr)); list-style:none; padding:0; gap:7px; margin:.8rem 0 }
+.hit-strip li { padding:.55rem; display:grid; background:white; border:1px solid #adbec9; color:#40566a; border-radius:6px; align-content:start }
+.hit-strip .seen { background:#e9eff6; color:#214367 }
+.hit-strip .target { background:#fff; color:#8a2c05; border:2px solid #ad4311; padding:calc(.55rem - 1px) }
+.hit-strip span { font-size:.94rem; font-weight:650 }
+.hit-strip small { font-size:.8rem }
+.focus-case + .focus-case { margin-top:-.32rem }
+@media(max-width:600px) {
+  .hit-strip { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .hit-strip .target { grid-column:auto }
+  .hit-strip li { font-size:.9rem }
 }

@@ -4,7 +4,7 @@
 
 In this simulated exercise, a teacher recorded dents on the back of a Braille worksheet as `4 15 0 124`. Read from one end, the row matches the exercise. From the other, it is eight marks off. Can an assistant ask a second reader to check just two places without showing the answer key?
 
-**[Try the one-byte test online](https://turn-the-sheet.frankpistachio8.chatgpt.site/)** · **[Run two live readers](https://turn-the-sheet.frankpistachio8.chatgpt.site/lab/)** · **[Download the offline check](https://github.com/AALWindfall/turn-the-sheet/raw/refs/heads/main/receiver/Check-the-rule.html)** · [File on GitHub](receiver/Check-the-rule.html) · [Project ZIP](https://github.com/AALWindfall/turn-the-sheet/archive/refs/heads/main.zip)
+**[Try the one-byte test online](https://turn-the-sheet.frankpistachio8.chatgpt.site/)** · **[Try the two-pack test](https://turn-the-sheet.frankpistachio8.chatgpt.site/lab/#two-packs)** · **[Download the offline check](https://github.com/AALWindfall/turn-the-sheet/raw/refs/heads/main/receiver/Check-the-rule.html)** · [File on GitHub](receiver/Check-the-rule.html) · [Project ZIP](https://github.com/AALWindfall/turn-the-sheet/archive/refs/heads/main.zip)
 
 Open the saved HTML in Edge or Firefox. No install or server. Two real Knolo searches used the same question and found the same card. Both receipts verify locally. The first excerpt closes an inner object. The retest includes **one more byte**, so the rule parses and selects the upper-left site of cells **1 and 4**.
 
@@ -14,13 +14,31 @@ Switch from **Rule** to **Whole card**. The very same retest now falls **146 byt
 
 [![First search covers 162 of 163 rule bytes. The retest covers all 163 and selects the first and last cells.](receiver/preview.png)](receiver/README.md)
 
+## What if the rule arrives fourth?
+
+**[Compare two packs in your browser](https://turn-the-sheet.frankpistachio8.chatgpt.site/lab/#two-packs)** · [Repeat on a real adapter](RECEIVE.md) · [Download the offline lab](https://github.com/AALWindfall/turn-the-sheet/raw/refs/heads/main/Search-lab.html)
+
+Open **Two packs → Compare scopes**. Save the evidence ZIP and both report digests before editing a question. A teacher’s assistant can search the worksheet and a Windows guide, but it reads only the first two hits. The complete rule comes **fourth**. A question that should stay unanswered gets two Windows hits. Keep both packs mounted and ask only for the worksheet. The same plan goes from **1/3 to 3/3**. Change the control to *quokka*. The unexpected hit disappears. The rule still comes fourth.
+
+**Try the published MCP server without a separate checkout.** In the project ZIP, use Node.js 22.13+ and npm.
+
+```sh
+npm ci --ignore-scripts --no-audit --no-fund
+npm ci --prefix study --ignore-scripts --no-audit --no-fund
+node proof.mjs scopes
+```
+
+Both lockfiles select MCP 0.2.4. With Tools 0.2.2 the rule is third across the two packs. With 0.2.5 it is fourth. Requesting the worksheet alone brings it back to first and second respectively. The command launches local servers over stdio and checks 18 fresh receipts. [Replay a browser ZIP over MCP](RECEIVE.md#replay-the-browser-evidence) or [test a separate configuration](RECEIVE.md#repeat-the-plan-on-an-adapter) with MCP, AI SDK, Mastra or OpenAI Agents.
+
+选择「两份资料 → 比较检索范围」，改题前先保存复查包和两个摘要。规则一个字节都不缺，却在第 4 条。只读前两条的助手会漏掉它。两份资料都留着，只查盲文练习，三题全部通过。把同一份计划交给另一台机器，还能检查它实际收到的条目和顺序。
+
 ## Run the search yourself
 
 **[Run Knolo Tools 0.2.2 and 0.2.5 in your browser](https://turn-the-sheet.frankpistachio8.chatgpt.site/lab/)** · [Offline HTML](https://github.com/AALWindfall/turn-the-sheet/raw/refs/heads/main/Search-lab.html) · [Recheck in Node and a host](LAB.md)
 
 On **Windows CI**, select **Run both versions**. Both pass two of three checks. Expand *CRLF fixtures?* and see the required explanation fall from **313/313** to **0/313 bytes**. Another question gained a passage. Choose **Rerun with top 2**. The new reader now passes all three. Try 312 bytes per hit to see how the right passage can still fall short.
 
-Edit a question or choose your own V5 image and policy. Identify the exact words that must arrive before searching. The two real services run locally with temporary, in-memory storage. Download the plan, report and fresh caller-redacted receipts for independent verification. The same requirement can then be checked through [MCP, AI SDK, Mastra or OpenAI Agents](LAB.md#check-the-same-requirement-through-a-host).
+Edit a question or choose your own V5 image and policy. Identify the exact words that must arrive before searching. The two real services run locally with temporary, in-memory storage. Download the plan, report and fresh caller-redacted receipts for independent verification. Use [one question for diagnosis](LAB.md#check-the-same-requirement-through-a-host) or [send every approved requirement to the receiver](RECEIVE.md#use-a-trusted-configuration).
 
 点「运行两版检索」，展开第一题。两版分数相同，原来的 313 字节说明却消失了。把新版改成前两条，它就会回来。可以自己改题，先核对原文，再下载回执，交给另一台机器复查。私有资料请使用可信离线副本，复查包仍含问题和策略。
 
@@ -74,7 +92,7 @@ Start one cell late on the simulated paper. Two pairs agree on the wrong order. 
 
 We replayed 264 nonempty exports from 21 projects at their original hit limits with 1,600-byte excerpts. Tools 0.2.2 covered every recorded range. With 0.2.5, 40 sets had gaps. Wider searches filled 38. Reading the missing ranges filled all 40 in 51 calls.
 
-**Do other projects see the same gaps?** Select **Explore all 277 → New gaps**. Exclude TrialAtlas and every gap disappears. The other 20 projects kept all 121 nonempty sets. Try the same filters on a local report before upgrading your reader.
+**Do other projects see the same gaps?** Select **Explore all 277 → New gaps**. The [TrialAtlas author independently reproduced the 40 gaps](https://github.com/HiveForensics-AI/knolo-core/issues/294#issuecomment-7935976865) in that earlier comparison. Exclude TrialAtlas and every gap disappears. The other 20 projects kept all 121 nonempty sets. Try the same filters on a local report before upgrading your reader.
 
 [Node adapter](DELIVERY.md#integrate-in-a-node-host) · [Compare two receipts](study/RETRIEVAL.md#use-it-in-a-host-or-ci) · [Check coverage](study/COVERAGE.md) · [24 query wordings through two clients](study/WORDING.md) · [Punctuation experiment](study/PUBLIC.md) · [Python MCP client](study/SDK.md)
 
@@ -86,4 +104,4 @@ In [the worksheet](Turn-the-Sheet.html), choose **Ask a reader → Keep private 
 
 Both modes could ask about 215,665 of [234,866 reserved eight-dot strips](study/README.md). We simulated both orders and one-cell shifts with unknown off-strip answers. One more misread could reverse the standard verdict in 5,724 of 862,660 cases and the [stronger verdict](mixed.png) in 0. Across the full set, the stronger mode declined 8,875 more clean strips. Counting from the wrong end throughout can still fool both. Receipts cover searches. No physical reader study was conducted.
 
-[Apache-2.0](LICENSE) · [Knolo Challenge, Lane 3](https://github.com/HiveForensics-AI/knolo-core/issues/294) · [Worksheet v1.5.0](https://github.com/AALWindfall/turn-the-sheet/tree/1c4bed7788272ff332f6e00a60027f760f9a92c2) · [Version 1.4.1](https://github.com/AALWindfall/turn-the-sheet/tree/7f1220eee1f907c0070f01b933d0836f775d79dc) · [First edition](https://github.com/AALWindfall/turn-the-sheet/tree/cd8735a3eab317961294daa8e0c14cc068a7aba6). OpenAI Codex produced the original guide, code, synthetic examples and test runs. AALWindfall authorized the submission and takes responsibility for it.
+[Apache-2.0](LICENSE) · [Knolo Challenge, Lane 3](https://github.com/HiveForensics-AI/knolo-core/issues/294) · [Version 1.6.0](https://github.com/AALWindfall/turn-the-sheet/tree/b14b96cf996e702472e487f351094b877a6544df) · [Worksheet v1.5.0](https://github.com/AALWindfall/turn-the-sheet/tree/1c4bed7788272ff332f6e00a60027f760f9a92c2) · [Version 1.4.1](https://github.com/AALWindfall/turn-the-sheet/tree/7f1220eee1f907c0070f01b933d0836f775d79dc) · [First edition](https://github.com/AALWindfall/turn-the-sheet/tree/cd8735a3eab317961294daa8e0c14cc068a7aba6). OpenAI Codex produced the original guide, code, synthetic examples and test runs. AALWindfall authorized the submission and takes responsibility for it.

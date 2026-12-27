@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { labels, errors } from './lab-copy.mjs';
+import { labels, errors, pairQuestions } from './lab-copy.mjs';
 import { byId as $, entry, passage, edit, collect } from './lab-editor.mjs';
 import { preview, results } from './lab-view.mjs';
 import { archive } from './lab-archive.mjs';
@@ -7,7 +7,10 @@ import { archive } from './lab-archive.mjs';
 const assets = JSON.parse($('assets').textContent);
 const utf8 = new TextEncoder();
 const decode = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-const sources = ['windows', 'sheet', 'local'];
+const sources = ['windows', 'sheet', 'pair', 'local'];
+const isPair = () => state.key === 'pair';
+const teacher = () => isPair() && state.teacher;
+const imageKey = () => isPair() ? (teacher() ? 'sheet' : 'windows') : state.key;
 const state = { cases: [], key: '', serial: 0 };
 const t = (en, zh) => chinese ? zh : en;
 let chinese = /^zh\b/i.test(navigator.language);
@@ -36,6 +39,7 @@ function saveRun() {
   try {
     const { answer, questions } = finished;
     const { saved, exports, author, report } = answer;
+    const unit = imageKey() === 'sheet' ? 'Worksheet' : 'Windows';
     const readme = [
       'Turn the Sheet ' + assets.version + ' | Local search lab',
       'https://github.com/AALWindfall/turn-the-sheet',
@@ -47,6 +51,28 @@ function saveRun() {
       isLocal() ? 'Add the original inputs as image.v5 and policy.json. They were not copied.' :
         'The original public image and policy are included.',
       '',
+      ...(answer.scope ? [
+        'TWO PACKS | Tools 0.2.5',
+        ...answer.scope.checks.map(({ mode, rows, passed }) =>
+          (mode === 'visible' ? 'Both packs' : unit + ' only') + ' = ' +
+          passed + '/' + rows.length + (passed === rows.length ? ' PASS' : ' HOLD')),
+        (2 * author.plan.cases.length) + ' additional searches, ' +
+          (3 * author.plan.cases.length) + ' additional receipts.',
+        'The included image.v5 is ' + unit + '. Both images use policy.json.',
+        'Get the second image ' + (teacher() ? 'windows.v5' : 'files.v5') + ' from the matching project.',
+        'From the project root, use the SHA-256 you kept for scope/report.json.',
+        'node verify-scope.mjs check APPROVED_SCOPE_SHA256',
+        'Or use MCP 0.2.4 over stdio with the same two installations.',
+        'node proof.mjs scopes check APPROVED_SCOPE_SHA256',
+        'Either command rechecks both reports. Exit 0 means the observations match, including any holds.',
+        'Exit 2 means the check could not finish.',
+        '',
+        unit.toUpperCase() + ' UPGRADE ONLY | Tools 0.2.2 and 0.2.5',
+      ] : answer.deferred ? [
+        'No scope comparison. The single-pack upgrade needs a working baseline and every new pass.',
+        '',
+      ] : []),
+      'Use your separately approved SHA-256 for run/report.json.',
       'cd check',
       'node ../pin-passages.mjs image.v5 policy.json questions.json --check plan.json',
       'node ../read-window.mjs image.v5 policy.json plan.json ' +
@@ -56,8 +82,10 @@ function saveRun() {
       'Exit 0 means the plan passed. Exit 1 means a completed check held the upgrade.',
       'Exit 2 means the check could not finish. Require the full receipt count.',
       'Expected searches = ' + report.searches,
-      'Recorded decision = ' + (report.accepted ? 'pass' : 'hold'),
-      'See LAB.md for the optional adapter review after rechecking.', '',
+      'Upgrade decision = ' + (report.accepted ? 'pass' : 'hold'),
+      ...(report.accepted && report.selected.newPass === author.plan.cases.length ?
+        ['See RECEIVE.md to test a separate adapter configuration with PR #4170. Use your own trusted config.'] : []),
+      '',
       'Reader files at build time (SHA-256)',
       ...Object.entries(assets.readers).map(([path, digest]) => digest + '  ' + path), '',
     ].join('\n');
@@ -69,12 +97,12 @@ function saveRun() {
       ...exports,
     ];
     if (!isLocal()) files.push(
-      { name: 'image.v5', data: decode(assets[state.key].image) },
+      { name: 'image.v5', data: decode(assets[imageKey()].image) },
       { name: 'policy.json', data: decode(assets.policy) },
       { name: 'NOTICE', data: decode(assets.notice) },
       { name: 'LICENSE', data: decode(assets.license) },
     );
-    download('search-evidence-' + answer.digest.slice(0, 12) + '.zip', archive(files));
+    download('search-evidence-' + (answer.scopeDigest ?? answer.digest).slice(0, 12) + '.zip', archive(files));
   } catch {
     showError({ error: 'SAVE' });
   }
@@ -84,12 +112,15 @@ function prompt() {
   const q = collect(state);
   const valid = [...$('form').querySelectorAll('input[type=number]:enabled')].every((n) => n.validity.valid);
   $('run').textContent = $('runEdits').textContent = finished && !finished.answer.report
-    ? t('Run checked plan', '运行已核计划') : t('Run both versions', '运行两版检索');
+    ? t('Run checked plan', '运行已核计划') : isPair() ? t('Compare scopes', '比较检索范围') : t('Run both versions', '运行两版检索');
   const n = q.cases.length, k = q.limits.length;
   $('cost').textContent = valid ? t(
     n + (n === 1 ? ' check' : ' checks') + ' × ' + k + (k === 1 ? ' limit' : ' limits') + ' × 2 versions = ' + total(q) + ' searches',
     n + ' 道题 × ' + k + ' 档 × 2 个版本 = ' + total(q) + ' 次检索') :
     t('Use whole numbers within the limits.', '请在允许范围内填写整数。');
+  if (isPair() && valid) $('cost').textContent = t(
+    total(q) + ' searches on one pack, then ' + (2 * n) + ' scope checks if every new result passes.',
+    '先查单包 ' + total(q) + ' 次。新版每题都通过后，再做 ' + (2 * n) + ' 次范围检查。');
   $('criterion').textContent = $('strict').checked ?
     t('Require a working baseline and every new result, including controls.', '旧版须有有效基准，新版含空白对照在内全部达标。') :
     t('Keep every old pass. A gain cannot offset a loss.', '每道原本通过的题都要保住。新增通过不能抵消丢失。');
@@ -107,7 +138,12 @@ function updateView() {
       $('trial').value = [former, extra].find((v) => v && v !== before && v !== amount) || '';
       clearResult();
       launch(false);
-    }, saveRun, isLocal(), assets.version);
+    }, saveRun, isLocal(), assets.version, (index) => {
+      state.cases[index].query = 'quokka';
+      drawEditor();
+      clearResult();
+      launch(false);
+    });
   } else {
     preview(t, collect(state), finished?.answer, () => {
       if (finished) download('plan.json', new Blob([finished.answer.author.raw], { type: 'application/json' }));
@@ -225,7 +261,7 @@ async function launch(inspect) {
       return;
     }
   } else {
-    image = decode(assets[state.key].image);
+    image = decode(assets[imageKey()].image);
     policy = decode(assets.policy);
   }
   if (pending !== job) return;
@@ -244,9 +280,10 @@ async function launch(inspect) {
       complete(job, { error: 'WORKER' });
     };
     worker.onmessageerror = () => complete(job, { error: 'WORKER' });
+    const other = isPair() ? decode(assets[teacher() ? 'windows' : 'sheet'].image) : undefined;
     worker.postMessage({
-      image, policy, questions, expectedPlan, strict: $('strict').checked, inspect, showText: !isLocal(),
-    }, [image.buffer, policy.buffer]);
+      image, policy, other, questions, expectedPlan, strict: $('strict').checked, inspect, showText: !isLocal(),
+    }, other ? [image.buffer, policy.buffer, other.buffer] : [image.buffer, policy.buffer]);
   } catch {
     complete(job, { error: 'WORKER' });
   }
@@ -264,7 +301,25 @@ function language() {
   $('language').textContent = t('中文', 'English');
   $('language').lang = t('zh-Hans', 'en');
   $('reset').textContent = isLocal() ? t('Clear my files', '清空我的文件') : t(...labels.reset);
-  $('what').textContent = isLocal() ?
+  $('taskSwitch').hidden = !isPair();
+  if (teacher()) {
+    $('taskSwitch').textContent = t('Switch to the Windows task', '切换到 Windows 任务');
+    document.querySelector('.hero h1').textContent = t('Will the teacher see the rule?', '老师能看到那条规则吗？');
+    document.querySelector('.hero p').textContent = t(
+      'A teacher’s assistant reads the first two results. It needs a Braille rule and should leave a Git question unanswered. Both packs stay mounted.',
+      '老师的助手只读前两条结果。它需要找到盲文规则，遇到 Git 问题则应留空。两份资料始终挂载。');
+  } else if (isPair()) {
+    $('taskSwitch').textContent = t('Switch to the teacher’s task', '切换到老师的任务');
+    document.querySelector('.hero h1').textContent = t('Which pack answered?', '是哪份资料回答了问题？');
+    document.querySelector('.hero p').textContent = t(
+      'A Windows assistant can search two packs. It should find two Git instructions and leave a Braille question unanswered.',
+      '一个 Windows 助手能读两份资料。它应该找回两条 Git 说明，碰到盲文问题时不应返回结果。');
+  }
+  $('what').textContent = teacher() ?
+    t('Search both packs, then just the worksheet. Keep the questions and limits fixed.',
+      '先查两份资料，再只查盲文练习。问题和上限保持不变。') : isPair() ?
+    t('Keep both packs mounted. Compare searching both with asking for Windows alone.',
+      '保留两个挂载，分别试试检索全部资料和只查 Windows。') : isLocal() ?
     t('Test an approved V5 image. Enter a query and a passage you expect to receive.', '用已审核的 V5 镜像，填写检索问题和要求送达的原文。') :
     state.key === 'windows' ?
     t('Can both versions find the Git rule? Try one hit, then two.', '两版都能找到 Git 换行规则吗？试试取一条和取两条的区别。') :
@@ -275,12 +330,13 @@ function language() {
   progress(pending);
 }
 
-function choose(key) {
+function choose(key, useSheet = true) {
   cancel();
   finished = undefined;
   fault = undefined;
   status('');
   state.key = key;
+  state.teacher = key === 'pair' && useSheet;
   state.serial = 0;
   for (const name of sources) $(name).setAttribute('aria-pressed', String(name === key));
   $('form').reset();
@@ -289,10 +345,10 @@ function choose(key) {
   const q = isLocal() ? {
     imageId: 'local', principal: 'box:reader', before: 1, after: 1, limits: [1, 2],
     maxExcerptBytes: 1200, cases: [],
-  } : assets[key].questions;
+  } : isPair() ? pairQuestions(assets[imageKey()].questions) : structuredClone(assets[imageKey()].questions);
   for (const id of ['imageId', 'principal', 'before', 'after']) $(id).value = q[id];
   $('cap').value = q.maxExcerptBytes;
-  $('strict').checked = false;
+  $('strict').checked = isPair();
   $('trial').value = q.limits.find((n) => n !== q.before && n !== q.after) || '';
   state.cases = isLocal() ? [entry('Q1')] : q.cases.map((item) => ({
     id: item.id, query: item.query, empty: item.need === 'empty',
@@ -301,13 +357,22 @@ function choose(key) {
   state.serial = state.cases.length;
   $('editor').open = isLocal();
   language();
+  if (isPair() || ['#two-packs', '#two-packs-windows'].includes(location.hash)) {
+    const url = isPair() ? (teacher() ? '#two-packs' : '#two-packs-windows') : location.pathname;
+    try { history.replaceState(null, '', url); } catch {}
+  }
 }
 
 for (const name of sources) $(name).addEventListener('click', () => {
   if (state.key !== name) choose(name);
 });
+$('taskSwitch').onclick = () => {
+  choose('pair', !teacher());
+  $('run').focus();
+  status(t('Switched task. Sample inputs restored.', '已切换任务，恢复示例输入。'));
+};
 $('language').onclick = () => { chinese = !chinese; language(); };
-$('reset').onclick = () => { choose(state.key); status(t('Reset.', '已重置。')); };
+$('reset').onclick = () => { choose(state.key, teacher()); status(t('Reset.', '已重置。')); };
 $('form').oninput = clearResult;
 $('form').addEventListener('change', (event) => {
   if (event.target.type === 'file') clearResult();
@@ -333,4 +398,5 @@ window.addEventListener('pagehide', () => {
   workerUrl = undefined;
   if (isLocal()) choose('local');
 });
-choose('windows');
+choose(['#two-packs', '#two-packs-windows'].includes(location.hash) ? 'pair' : 'windows',
+  location.hash !== '#two-packs-windows');

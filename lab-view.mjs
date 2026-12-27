@@ -214,10 +214,129 @@ function trials(t, report) {
   return sizes;
 }
 
-export function results(t, answer, elapsed, retry, exportZip, local, version) {
+function showScopes(t, answer, tryControl) {
+  const { author, scope } = answer;
+  const [all, only] = scope.checks;
+  const n = author.plan.cases.length;
+  const changed = all.rows.filter((row, i) => !row.ok && only.rows[i].ok);
+  const sheet = scope.target === 'slate';
+  const unit = sheet ? t('Worksheet', '盲文练习') : 'Windows';
+  const alone = sheet ? t('Worksheet only', '只查练习') : t('Windows only', '只查 Windows');
+  const companion = sheet ? 'Windows' : t('Worksheet', '盲文练习');
+  const other = r => r.sources.find(s => s.imageId !== scope.target);
+  const stray = changed.find(row => row.control && other(row).hits > 0);
+  const late = changed.find(row => row.issues.some(i => i.reason === 'late'));
+  const slot = late ? late.issues.find(i => i.reason === 'late').item - 1 : null;
+  const deadline = late && author.plan.cases[late.number - 1].need[slot].byRank;
+  const main = late ? t('The reader stops at #', '助手只读到第 ') + deadline +
+    t('. The passage ranked #', ' 条，原文排在第 ') + late.ranks[slot] + t('.', ' 条。') :
+    stray ? t('An extra result came from ', '多出来的结果来自') + companion :
+    changed.length ? t('The scope changed the result', '检索范围改变了结果') :
+    all.passed === n && only.passed === n ? t('Both scopes passed every check', '两种范围都通过了全部检查') :
+      t('One or more requirements failed', '还有要求未满足');
+  const count = 3 * n;
+  byId('deck').className = 'panel results ' + (all.passed === n && only.passed === n ? 'pass' : 'fail');
+  heading(t('Search scope', '检索范围') + ' · Tools 0.2.5 · ' + count + t(' receipts verified', ' 份回执已核验'), main);
+  const scores = node('div', 'scores scoped');
+  for (const group of scope.checks) {
+    const wide = group === all;
+    const card = node('div', 'score ' + (group.passed === n ? 'good' : 'warn'));
+    card.append(node('strong', '', wide ? t('Both packs', '全部资料') : alone),
+      node('b', '', group.passed + ' / ' + n),
+      node('span', '', group.passed === n ? t('All checks passed', '全部通过') :
+        (n - group.passed) + t(' failed', ' 项未通过')));
+    scores.append(card);
+  }
+  content().append(scores);
+  if (late) {
+    const item = author.plan.cases[late.number - 1];
+    const { item: k, missing } = late.issues.find(i => i.reason === 'late');
+    const { byRank } = item.need[k - 1];
+    const pos = late.ranks[k - 1], single = only.rows[late.number - 1].ranks[k - 1];
+    const box = node('div', 'focus-case rank-case');
+    box.append(node('h3', '', t('Question ', '第 ') + late.number +
+      t(' needed the passage by #', ' 题要求原文最迟出现在第 ') + byRank + t('', ' 条')),
+      literal('strong', '', item.query));
+    const list = node('ol', 'hit-strip');
+    for (const [j, id] of late.positions.entries()) {
+      const cell = node('li', (j + 1 === pos ? 'target ' : '') + (j < byRank ? 'seen' : 'beyond'));
+      cell.append(node('b', '', '#' + (j + 1)), node('span', '', id === 'skills' ? 'Windows' : t('Sheet', '练习')),
+        node('small', '', j + 1 === pos ? t('Required', '所需原文') :
+          j < byRank ? t('Read', '已读') : t('Outside', '未读')));
+      list.append(cell);
+    }
+    box.append(list, node('p', '', (missing === 0 ? t('All required bytes arrived. ', '所需字节完整。') : '') +
+      t('Both packs · #', '全部资料 · 第 ') + pos + t(' in the response, #', ' 条，包内第 ') +
+      late.sourceRanks[k - 1] + t(' within the pack. ', ' 条。') + alone + t(' · #', ' · 第 ') + single + t('.', ' 条。')));
+    content().append(box);
+  }
+  if (stray) {
+    const item = author.plan.cases[stray.number - 1];
+    const box = node('div', 'focus-case');
+    box.append(node('h3', '', t('Question ', '第 ') + stray.number + t(' needed zero hits', ' 题应当零命中')),
+      literal('strong', '', item.query),
+      node('p', '', unit + t(' returned no hits. ', ' 没有命中，') + companion + t(' returned ', ' 返回了 ') +
+        other(stray).hits + t('. Limiting the search kept the response empty.', ' 条。限制检索范围后保持零命中。')));
+    const hit = answer.companionHits.find(h => h.number === stray.number);
+    if (hit) {
+      const proof = makeDetails(t('Read the first hit from ', '查看第一条命中 · ') + companion);
+      proof.append(literal('pre', 'quote', hit.excerpt),
+        node('p', 'fine', other(stray).imageId + ' · ' + range(hit) + ' · ' + other(stray).file),
+        node('code', '', hit.objectId));
+      box.append(proof);
+    }
+    if (item.query !== 'quokka')
+      box.append(button(t('Try a different control instead · “quokka”', '换一道对照题 “quokka” 重跑'),
+        () => tryControl(stray.number - 1), 'quiet'));
+    content().append(box);
+  }
+  content().append(node('p', 'muted', t(
+    'Same questions, same mounts. The limit applies per pack. Only the requested source changed. The browser runs Knolo Tools directly. See below to repeat on a host.',
+    '同样的问题和挂载，每份资料分别限制条数。第二次只改变请求的来源。网页直接运行 Knolo Tools，下方可查看实际宿主复验方法。')));
+  const detail = makeDetails(t('See hits from each source', '逐题查看两份资料的命中数'));
+  const list = node('ol', 'scopelog');
+  for (const [i, task] of author.plan.cases.entries()) {
+    const row = node('li');
+    row.append(literal('b', '', (i + 1) + '. ' + task.query));
+    for (const group of scope.checks) {
+      const r = group.rows[i], counts = r.sources.map(s => s.hits);
+      const name = group === all ? t('Both', '全部') : alone;
+      const stats = group === all ? 'Windows ' + counts[0] + t(' · worksheet ', ' · 盲文练习 ') + counts[1] :
+        unit + ' ' + counts[0];
+      row.append(node('span', 'summary-count', name + ' · ' + stats + ' · ' + (r.ok ? t('pass', '通过') : t('failed', '未通过'))));
+      if (!r.control) row.append(node('small', '', t('Required positions in response · ', '原文在结果中的位置 · ') +
+        r.ranks.map(p => p ? '#' + p : t('missing', '缺失')).join(', ')));
+    }
+    list.append(row);
+  }
+  detail.append(list);
+  content().append(detail);
+}
+
+function hostGuide(t, digest, target, limit, maxBytes) {
+  const both = !!target;
+  const box = makeDetails(t('Optional · test a configured adapter with PR #4170', '可选 · 用 PR #4170 测试实际适配器配置'));
+  const config = both ? 'both.json' : 'knolo-mcp.json';
+  box.append(node('p', 'fine', t(
+    'Use the built checkout in RECEIVE.md. Run from the project root. Keep your own trusted configuration outside the extracted folder.',
+    '按 RECEIVE.md 准备好配套主仓，在项目根目录运行。请在解压目录之外准备自己的可信配置。')));
+  const cmd = 'node receive.mjs check ' + digest + ' ../core mcp ' + config;
+  const commands = both ? [
+    'node lab-config.mjs both ' + limit + ' ' + maxBytes + ' both.json',
+    cmd + ' both-result --visible skills slate',
+    cmd + ' selected-result --only ' + target,
+  ] : [cmd + ' host-result'];
+  box.append(node('pre', '', commands.join('\n')), node('p', 'fine', t(
+    'Exit 1 holds the whole plan, even when two of three checks pass. Evidence files contain your queries and policy.',
+    '即使三道题已经通过两道，退出码 1 也表示整批暂缓交付。保存的证据会包含问题和策略。')));
+  return box;
+}
+
+export function results(t, answer, elapsed, retry, exportZip, local, version, tryControl) {
   const { report, digest, author } = answer;
   const p = report.selected, n = author.plan.cases.length;
   const pass = report.accepted;
+  const sheet = answer.scope?.target === 'slate';
   byId('deck').className = 'panel results ' + (pass ? 'pass' : 'fail');
   let main;
   if (!p.baseline) main = t('No working baseline', '旧版缺少有效基准');
@@ -228,6 +347,7 @@ export function results(t, answer, elapsed, retry, exportZip, local, version) {
   else main = t('The strict plan still has gaps', '尚未满足严格要求');
   heading((pass ? t('Pass', '通过') : t('Hold upgrade', '暂缓升级')) + ' · ' +
     report.searches + t(' verified receipts', ' 份回执已核验'), main);
+  if (answer.scope) showScopes(t, answer, tryControl);
   const top = node('div', 'bar');
   top.append(content().firstChild, button(t('Recheck & save ↓', '复查和保存 ↓'), () => {
     const dest = content().querySelector('.export');
@@ -252,6 +372,11 @@ export function results(t, answer, elapsed, retry, exportZip, local, version) {
     statement.append(button(t('Rerun with top ', '重新运行，取前 ') + report.firstPassing + t('', ' 条'),
       () => retry(report.firstPassing)));
   }
+  if (answer.scope) content().append(node('h3', 'scope-caption', sheet ? t('Worksheet upgrade · one pack', '盲文练习版本对照 · 单份资料') : t('Windows upgrade · one pack', 'Windows 版本对照 · 单份资料')),
+    node('p', 'fine prior', report.searches + t(' receipts verified across both versions', ' 份回执已核验，涵盖两个版本')));
+  if (answer.deferred) content().append(node('p', 'warn result-line', t(
+    'Scope comparison paused. Every new result on the single pack must pass first.',
+    '尚未比较检索范围。新版在单包上的每道题都须先通过。')));
   content().append(scores, statement);
   if (!p.baseline) content().append(node('p', 'muted',
     t('A plan asking for text needs an old answer that delivered all its passages. A passing control alone cannot establish that.',
@@ -266,8 +391,23 @@ export function results(t, answer, elapsed, retry, exportZip, local, version) {
   output.append(node('h3', '', t('Recheck this run in Node', '用 Node 独立复查本次结果')),
     node('p', 'fine', t('Keep this report SHA-256 separately. A digest that comes only from the download cannot identify the approved run.',
       '请另存下方报告的 SHA-256。单凭下载包内的摘要无法确认它就是已审的那次结果。')),
-    node('code', '', digest));
-  const help = makeDetails(t('Commands and expected exit', '复查命令与预期退出码'));
+    node('p', 'fine proof-name', answer.scope ? 'scope/report.json' : 'run/report.json'),
+    node('code', '', answer.scopeDigest ?? digest));
+  if (answer.scope) {
+    const verify = makeDetails(t('Verify both scopes and the original run', '同时复查检索范围与原始计划'));
+    verify.append(node('p', 'fine', t(
+      'Install the root and study dependencies and extract into check. This command verifies every saved receipt and repeats both scopes. Exit 0 means the observations match.',
+      '安装根目录与 study 的依赖，将 ZIP 解压到 check。此命令重跑两种检索范围，核对每一份回执。退出码 0 表示结果与保存记录相同。')),
+      node('pre', '', 'node verify-scope.mjs check ' + answer.scopeDigest),
+      node('p', 'fine', t('To repeat the two scopes over a local MCP 0.2.4 connection with the same two installs, use this command instead.',
+        '也可以用相同的两套依赖，改用这条命令，通过本机 MCP 0.2.4 连接复查两个范围。')),
+      node('pre', '', 'node proof.mjs scopes check ' + answer.scopeDigest));
+    const upgrade = node('div', 'upgrade-pin');
+    upgrade.append(node('p', 'fine proof-name', t('For the single-pack upgrade and PR #4170 · ', '复查单包升级和 PR #4170 时使用 · ') + 'run/report.json'),
+      node('code', 'upgrade-digest', digest));
+    output.append(verify, upgrade);
+  }
+  const help = makeDetails(answer.scope ? t('Single-pack plan only', '仅复查单包计划') : t('Commands and expected exit', '复查命令与预期退出码'));
   const files = 'image.v5 policy.json ';
   help.append(node('p', 'fine', 'Turn the Sheet ' + version + ' · ' + t('Install the locked root and study dependencies. Unpack into a new folder named check. ',
       '先在项目内安装根目录和 study 的锁定依赖。将 ZIP 解压到新建的 check 目录。') +
@@ -281,8 +421,9 @@ export function results(t, answer, elapsed, retry, exportZip, local, version) {
   output.append(help);
   const baseline = report.runs.find((r) => r.side === 'before' && r.limit === p.before);
   const index = baseline.rows.findIndex((row) => row.ok && !row.empty);
-  if (index >= 0) {
-    const next = makeDetails(t('Check an actual adapter', '交给实际接入端复核'));
+  if (pass && p.newPass === n) output.append(hostGuide(t, digest, answer.scope?.target, p.after, report.maxExcerptBytes));
+  if (index >= 0 && !answer.scope) {
+    const next = makeDetails(t('Investigate one original passage', '单独排查一道旧版通过的文字题'));
     next.append(node('p', 'fine', t('To prepare question ', '如需将第 ') + (index + 1) +
       t(' for MCP, append these options to the recheck command. Keep the approved receipt below.',
         ' 题交给 MCP，请在复查命令末尾加上下列参数。保留下方对应的已审回执。')),
@@ -295,6 +436,10 @@ export function results(t, answer, elapsed, retry, exportZip, local, version) {
   const text = t('ZIP includes your queries, quotes, context, principal, policy and receipts. ',
     'ZIP 包含问题、引文、前后文、主体、策略和回执。') + (local ?
     t('The private image is omitted. Keep this ZIP private.', '不含自选镜像。请妥善保管。') :
+    sheet ? t('The worksheet is in the ZIP. Use windows.v5 from the matching project for Windows.',
+      'ZIP 包含盲文练习镜像。Windows 请用对应版本项目中的 windows.v5。') :
+    answer.scope ? t('Windows is in the ZIP. Use files.v5 from the matching project for the worksheet.',
+      'ZIP 包含 Windows 镜像。盲文练习请用对应版本项目中的 files.v5。') :
     t('The public example files are included.', '包含公开示例文件。'));
   output.append(node('p', 'fine', text));
   const buttons = node('div', 'actions');

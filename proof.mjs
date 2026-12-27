@@ -1075,6 +1075,16 @@ try {
     const result = coverageFiles(args);
     console.log(JSON.stringify(result, null, 2));
     if (!result.covered) process.exitCode = 1;
+  } else if (command === 'scopes') {
+    try {
+      const { scopeCommand } = await import('./mcp-scope.mjs');
+      await scopeCommand(args, { root, scratch, session });
+    } catch {
+      throw new RowError(
+        'Scope check stopped. Install both locks. Use scopes alone or scopes CHECK SCOPE_SHA256 with a two-pack ZIP.',
+        'scope'
+      );
+    }
   } else if (command === 'deliver') {
     console.log(JSON.stringify(await deliver(args), null, 2));
   } else if (command === 'recover' && !args.length) {
@@ -1109,7 +1119,7 @@ try {
   } else if (command === 'decide' && args.length === 0) await decide();
   else
     throw new RowError(
-      'Use demo, review [private.json], issue <new-directory>, accept <private.json> <reply.json>, batch, trial, audit <receipt-directory>, compare [image before after], baseline <image before after>, coverage <image reviewed candidate> [entry start end], deliver [both] [image reviewed [entry start end]], recover, readers, wording [codex absolute-path], verify, replay, inspect, decide, mount <new-directory> or record <new-directory>',
+      'Use demo, review [private.json], issue <new-directory>, accept <private.json> <reply.json>, batch, trial, audit <receipt-directory>, compare [image before after], baseline <image before after>, coverage <image reviewed candidate> [entry start end], deliver [both] [image reviewed [entry start end]], scopes [check digest], recover, readers, wording [codex absolute-path], verify, replay, inspect, decide, mount <new-directory> or record <new-directory>',
       'usage'
     );
 } catch (error) {
