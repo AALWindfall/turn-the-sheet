@@ -234,7 +234,6 @@ function run(kind = 'all', pick, openSample = false) {
         $('editor').hidden = false;
         if (openSample) {
           const start = shift === 'pm' ? 87 : 34;
-          $('text').focus();
           $('text').setSelectionRange(start, start + 10);
         }
       } else {
@@ -253,6 +252,11 @@ function run(kind = 'all', pick, openSample = false) {
     }
     message = null;
     render();
+    // The editor was hidden during verification. Respect any intervening focus move.
+    if (openSample && (document.activeElement === document.body || document.activeElement === $('try'))) {
+      $('text').focus({ preventScroll: true });
+      $('text').scrollIntoView({ block: 'center', inline: 'nearest' });
+    }
   };
   execute().catch(e => {
     if (attempt !== turn) return;

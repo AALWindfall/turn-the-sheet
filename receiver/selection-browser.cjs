@@ -68,6 +68,10 @@ async function exercise(browser, width, locale) {
   assert.ok(await at('gap').isVisible());
   await click('try');
   await at('text').waitFor({ state:'visible' });
+  assert.ok(await at('text').evaluate(el => {
+    const rect = el.getBoundingClientRect();
+    return el === document.activeElement && rect.top < innerHeight && rect.bottom > 0;
+  }));
   assert.deepEqual(await at('text').evaluate(el=>[el.selectionStart, el.selectionEnd]), [87,97]);
   await at('measure').press('Enter');
   await result('27 / 30',165,195);
@@ -75,6 +79,14 @@ async function exercise(browser, width, locale) {
   await click('demo');
   await result('0 / 30',165,195);
   assert.doesNotMatch(await at('snippet').textContent(), /移交/);
+  await p.evaluate(() => {
+    document.getElementById('try').click();
+    document.getElementById('lang').focus();
+  });
+  await at('text').waitFor({ state: 'visible' });
+  assert.ok(await at('lang').evaluate(el => el === document.activeElement));
+  await click('demo');
+  await result('0 / 30',165,195);
   await click('mine');
   await click('load');
   await at('reveal').waitFor({ state: 'visible' });
@@ -82,6 +94,7 @@ async function exercise(browser, width, locale) {
   assert.equal(await at('entry').inputValue(), '2');
   await click('reveal');
   await at('text').waitFor({ state: 'visible' });
+  assert.ok(await at('text').evaluate(el => el !== document.activeElement));
   const text = await at('text').inputValue(), sentence = '封签完好，准予移交。';
   assert.equal(text.indexOf(sentence),34);
   assert.equal(text.lastIndexOf(sentence),87);
