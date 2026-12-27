@@ -1,0 +1,15 @@
+{
+  "name": "turn-the-sheet-receiver-build",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node build.mjs --check",
+    "test": "node --test check.test.mjs"
+  },
+  "devDependencies": {
+    "esbuild-wasm": "0.25.12"
+  }
+}

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@@HASH@@'; worker-src blob:; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light">
+<title>Turn the Sheet · The missing brace</title>
+<style>@@CSS@@</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 42 42" aria-hidden="true">
+    <path d="M7 2h22l7 7v31H7z" fill="none" stroke="currentColor" stroke-width="2"/>
+    <path d="M28 2v8h8" fill="none" stroke="currentColor" stroke-width="2"/>
+    <g fill="currentColor"><circle cx="17" cy="14" r="2.6"/><circle cx="17" cy="22" r="2.6"/><circle cx="25" cy="30" r="2.6"/></g>
+    <g stroke="currentColor" fill="none"><circle cx="25" cy="14" r="2.3"/><circle cx="25" cy="22" r="2.3"/><circle cx="17" cy="30" r="2.3"/></g>
+  </svg><span data-t="brand">Turn the Sheet</span></div>
+  <nav aria-label="View">
+    <button id="example" aria-pressed="true" data-t="demo">One-byte test</button>
+    <button id="local" aria-pressed="false" data-t="local">Check my files</button>
+  </nav>
+  <button id="language" class="lang" lang="zh-Hans">中文</button>
+</header>
+<main>
+  <noscript>Enable JavaScript to replay the receipts locally. 请启用 JavaScript 在本机重放回执。</noscript>
+  <section id="intro">
+    <p class="eyebrow" data-t="test">KNOLO · OFFLINE RECEIPT CHECK</p>
+    <h1 data-t="title">The missing brace</h1>
+    <p class="lead" data-t="intro">Two searches of one Braille guide. Does either excerpt contain the whole rule for choosing where to check the paper?</p>
+  </section>
+  <section id="custom" hidden>
+    <p class="eyebrow" data-t="test"></p>
+    <h1 data-t="myTitle"></h1>
+    <p class="lead" data-t="myIntro"></p>
+    <p data-t="care"></p>
+    <div class="inputs">
+      <label><span data-t="pack"></span><input id="image" type="file" accept=".v5,.knolo"></label>
+      <label><span data-t="ref"></span><input id="old" type="file" accept=".json"></label>
+      <label><span data-t="new"></span><input id="fresh" type="file" accept=".json"></label>
+    </div>
+    <details id="approved">
+      <summary id="compare"></summary>
+      <p class="note" data-t="trusted"></p>
+      <div class="buttons cite">
+        <label><span data-t="saved"></span><input id="citation" type="file" accept=".json"></label>
+        <button id="remove" data-t="remove" hidden></button>
+      </div>
+    </details>
+    <div class="buttons">
+      <button class="primary" id="check" data-t="check" disabled></button>
+      <a id="jump" href="#status" data-t="jump" hidden></a>
+      <button id="clear" data-t="clear"></button>
+    </div>
+    <div id="selection" hidden>
+      <h2 data-t="choose"></h2>
+      <div class="ranges">
+        <label><span data-t="entry"></span><select id="entry"></select></label>
+        <label><span data-t="start"></span><input id="start" inputmode="numeric" maxlength="9"></label>
+        <label><span data-t="end"></span><input id="end" inputmode="numeric" maxlength="9"></label>
+        <button id="apply" class="primary" data-t="range"></button>
+      </div>
+      <p class="note" id="hint"></p>
+    </div>
+  </section>
+  <div class="tools">
+    <div class="choose" id="choice">
+      <span data-t="need"></span>
+      <div class="switch">
+        <button id="rule" aria-pressed="true" data-t="rule"></button>
+        <button id="card" aria-pressed="false" data-t="card"></button>
+      </div>
+    </div>
+    <div>
+      <h2 id="status" tabindex="0" hidden></h2>
+      <div class="sr" id="notice" role="status" aria-atomic="true"></div>
+    </div>
+  </div>
+  <div id="results"></div>
+  <details id="proof" hidden>
+    <summary data-t="proof"></summary>
+    <p class="note" data-t="pins"></p>
+    <p class="note trial" id="trial" data-t="trial"></p>
+    <dl id="digests"></dl>
+    <button id="sampleCite" data-t="downloadCite" hidden></button>
+  </details>
+  <details id="handoff" hidden>
+    <summary data-t="draft"></summary>
+    <p class="note" data-t="what"></p>
+    <p class="note" data-t="approval"></p>
+    <p id="publisher" class="note trial" data-t="publisherNote" hidden></p>
+    <pre id="request"></pre>
+    <button id="save" data-t="export"></button>
+  </details>
+  <footer>
+    <div><strong>Knolo Core 6.2.4</strong> · <span data-t="boundary"></span></div>
+    <details><summary data-t="license"></summary><pre>@@NOTICE@@</pre></details>
+  </footer>
+</main>
+<script id="files" type="application/json">@@FILES@@</script>
+<script id="approvedFile" type="text/plain">@@CITATION@@</script>
+<script id="engine" type="text/plain">@@ENGINE@@</script>
+<script>@@CLIENT@@</script>
+</body>
+</html>

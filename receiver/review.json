@@ -1,0 +1,19 @@
+{
+  "mount": "slate",
+  "host": "mcp",
+  "limit": 1,
+  "bundleSha256": "sha256-8eac1422d5f361fe5dd4c3f17267342c8fa64e9cb143212c3bb06d34a27b188d",
+  "need": [
+    {
+      "objectId": "sha256-e0290d586e46ff02dbd0a930e3e7f7cd0dbfecd475d157a619001d4984cca955",
+      "start": 1037,
+      "end": 1200,
+      "byRank": 1
+    }
+  ],
+  "probe": {
+    "maxHits": 1,
+    "limit": 1,
+    "maxExcerptBytes": 1600
+  }
+}
