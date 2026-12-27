@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "imageId": "slate",
+  "principal": "box:reader",
+  "maxExcerptBytes": 1200,
+  "limits": [
+    1,
+    2,
+    3
+  ],
+  "before": 1,
+  "after": 2,
+  "cases": [
+    {
+      "id": "RULE",
+      "query": "Which paired observation can test both ends?",
+      "need": [
+        {
+          "quote": "{\"id\":\"paired-sites/1\",\"priority\":[1,4,2,5,3,6,7,8],\"table\":{\"11\":\"scan\",\"00\":\"punch\",\"10\":\"conflict\",\"01\":\"conflict\",\"partial\":\"wait\",\"flat\":\"indistinguishable\"}}",
+          "byRank": 2
+        }
+      ]
+    },
+    {
+      "id": "PAUSE",
+      "query": "blank advances width",
+      "need": [
+        {
+          "quote": "A blank advances by one cell."
+        }
+      ]
+    },
+    {
+      "id": "EMPTY",
+      "query": "quokka",
+      "need": "empty"
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; style-src 'unsafe-inline'; worker-src blob:; script-src 'sha256-@@HASH@@'">
+<title>Turn the Sheet · Local search lab</title>
+<style>
+@@CSS@@
+</style>
+</head>
+<body>
+<a class="jump" href="#ts-content" data-t="skip"></a>
+<header class="mast">
+  <div class="brand"><svg width="40" height="42" viewBox="0 0 40 42" aria-hidden="true"><path fill="#174990" d="M1 1H30L39 10V41H1Z"/><path fill="#b2caef" d="M30 1V10H39Z"/><g fill="#fffefa"><circle cx="12" cy="12" r="3"/><circle cx="22" cy="12" r="3"/><circle cx="12" cy="21" r="3"/><circle cx="22" cy="30" r="3"/></g><circle cx="12" cy="30" r="2.4" fill="#ef9453"/></svg>Turn the Sheet<span data-t="lab"></span></div>
+  <button id="language" type="button" class="quiet" lang="zh-Hans">中文</button>
+</header>
+<main id="ts-content" tabindex="-1">
+  <noscript>This local test needs JavaScript and Web Workers. 请启用 JavaScript 和浏览器后台线程。</noscript>
+  <div class="hero">
+    <h1 data-t="title"></h1>
+    <p data-t="intro"></p>
+  </div>
+  <div class="picker">
+    <div id="sources" role="group" aria-labelledby="collection">
+      <span id="collection" data-t="source"></span>
+      <button type="button" id="windows" aria-pressed="true" data-t="windows"></button>
+      <button type="button" id="sheet" aria-pressed="false" data-t="sheet"></button>
+      <button type="button" id="local" aria-pressed="false" data-t="local"></button>
+    </div>
+    <button id="reset" class="quiet" data-t="reset"></button>
+  </div>
+  <form id="form" class="columns" autocomplete="off" novalidate>
+    <section class="panel setup" aria-labelledby="heading">
+      <h2 id="heading" data-t="heading"></h2>
+      <p class="muted" id="what"></p>
+      <div class="launch">
+        <button id="run" type="button" class="primary"></button>
+        <button id="inspect" type="button" data-t="inspect"></button>
+        <button id="stop" type="button" hidden data-t="stop"></button>
+      </div>
+      <p id="cost" class="fine"></p>
+      <div id="meter" hidden>
+        <label for="progress" id="working"></label>
+        <progress id="progress" value="0" max="1"></progress>
+      </div>
+      <div id="error" role="alert" tabindex="-1" hidden></div>
+        <div id="mine" hidden>
+          <p class="note" data-t="private"></p>
+          <label><span data-t="chooseImage"></span><input id="image" type="file" accept=".v5"></label>
+          <label><span data-t="choosePolicy"></span><input id="policy" type="file" accept=".json,application/json"></label>
+          <label><span data-t="principal"></span><input id="principal" type="text" spellcheck="false"></label>
+          <label><span data-t="mount"></span><input id="imageId" type="text" spellcheck="false"></label>
+        </div>
+        <div class="pair counts">
+          <label><span data-t="old"></span><input id="before" type="number" min="1" max="8" step="1" required></label>
+          <label><span data-t="next"></span><input id="after" type="number" min="1" max="8" step="1" required></label>
+          <label><span data-t="trial"></span><input id="trial" type="number" min="1" max="8" step="1"></label>
+          <label><span data-t="bytes"></span><input id="cap" type="number" min="1" max="8192" step="1" required></label>
+        </div>
+        <label class="check"><input id="strict" type="checkbox"><span data-t="strict"></span></label>
+        <p id="criterion" class="muted"></p>
+        <input type="submit" tabindex="-1" hidden>
+    </section>
+    <div class="panel results" id="deck">
+        <details id="editor">
+          <summary id="editTitle" data-t="edit"></summary>
+          <p class="fine" data-t="guidance"></p>
+          <div id="cases"></div>
+          <button id="add" type="button" data-t="add"></button>
+          <p class="fine" data-t="contextHelp"></p>
+          <div class="launch duplicate">
+            <button id="runEdits" type="button" class="primary"></button>
+            <button id="inspectEdits" type="button" data-t="inspect"></button>
+          </div>
+        </details>
+      <section aria-labelledby="outhead" id="answer" tabindex="-1">
+        <div id="content"></div>
+      </section>
+    </div>
+  </form>
+  <p id="status" role="status" class="sr"></p>
+  <details class="about">
+    <summary data-t="how"></summary>
+    <div class="twocol">
+      <div><h2 data-t="scope"></h2><p data-t="scope1"></p><p data-t="scope2"></p></div>
+      <div><h2 data-t="storage"></h2><p data-t="data1"></p><p data-t="data2"></p></div>
+    </div>
+    <p class="fine" data-t="credits"></p>
+  </details>
+  <details class="about">
+    <summary data-t="license"></summary>
+    <pre id="notices" tabindex="0" lang="en">@@NOTICES@@</pre>
+    <pre id="license" tabindex="0" lang="en">@@LICENSE@@</pre>
+    <pre lang="en" tabindex="0">@@BUILDER@@</pre>
+  </details>
+</main>
+<footer><span>Turn the Sheet</span><span data-t="stack"></span></footer>
+<script type="application/json" id="assets">@@FILES@@</script>
+<script>@@CLIENT@@</script>
+</body>
+</html>

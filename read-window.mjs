@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Compare the same local task set at actual, independently executed search limits.
 import assert from 'node:assert/strict';
-import { isUtf8 } from 'node:buffer';
+import { eligible } from './passage-plan.mjs';
+import { bounded, finish, json, prepare, record, shape } from './window-logic.mjs';
 import { createHash } from 'node:crypto';
 import { lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -9,8 +10,6 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const sha = (data) => createHash('sha256').update(data).digest('hex');
-const json = (bytes) => JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
-const bounded = (n, max) => Number.isSafeInteger(n) && n >= 1 && n <= max;
 const MiB = 1024 * 1024;
 
 function file(path, max) {
@@ -21,175 +20,20 @@ function file(path, max) {
   return bytes;
 }
 
-function shape(value, fields) {
-  assert.ok(value && typeof value === 'object' && !Array.isArray(value));
-  assert.ok(Object.keys(value).every((k) => fields.includes(k)));
-}
-
-// Inputs are explicit files. A plan cannot name paths or expand another plan.
-function prepare(plan, objects) {
-  shape(plan, [
-    'version',
-    'sha256',
-    'stateRoot',
-    'policySha256',
-    'principal',
-    'imageId',
-    'maxExcerptBytes',
-    'limits',
-    'before',
-    'after',
-    'cases',
-  ]);
-  const { version, principal, imageId, maxExcerptBytes, limits, cases } = plan;
-  assert.equal(version, 1);
-  assert.ok(typeof principal === 'string' && principal.trim());
-  assert.match(imageId, /^[a-zA-Z0-9_][a-zA-Z0-9_.-]*$/);
-  assert.ok(bounded(maxExcerptBytes, 65536));
-  assert.ok(Array.isArray(limits) && bounded(limits.length, 16));
-  assert.ok(limits.every((v, i) => bounded(v, 1000) && (!i || v > limits[i - 1])));
-  assert.ok(limits.includes(plan.before) && limits.includes(plan.after));
-  assert.ok(Array.isArray(cases) && bounded(cases.length, 256));
-  assert.equal(new Set(cases.map((c) => c.id)).size, cases.length);
-  for (const task of cases) {
-    shape(task, ['id', 'query', 'need']);
-    assert.match(task.id, /^[A-Za-z0-9_-]{1,48}$/);
-    assert.ok(typeof task.query === 'string' && task.query.trim() && Buffer.byteLength(task.query) <= 4096);
-    assert.equal(task.query, task.query.normalize('NFKC').trim().replace(/\s+/gu, ' '));
-    if (task.need === 'empty') continue;
-    assert.ok(Array.isArray(task.need) && bounded(task.need.length, 64));
-    for (const span of task.need) {
-      shape(span, ['objectId', 'start', 'end', 'byRank']);
-      const obj = objects.get(span.objectId);
-      assert.ok(obj);
-      if (span.byRank !== undefined) assert.ok(bounded(span.byRank, 1000));
-      if (span.start === undefined && span.end === undefined) {
-        span.start = 0;
-        span.end = obj.length;
-      }
-      assert.ok(
-        Number.isSafeInteger(span.start) &&
-          span.start >= 0 &&
-          bounded(span.end, obj.length) &&
-          span.start < span.end
-      );
-      assert.ok(isUtf8(obj.subarray(span.start, span.end)));
-    }
-  }
-}
-
-// Requires explicit byte ranges, after prepare expands whole-object requirements.
-export function assess(need, returned) {
-  assert.ok(Array.isArray(returned));
-  if (need === 'empty') {
-    return { ok: !returned.length, issues: returned.length ? [{ reason: 'unexpected-hit' }] : [], ranks: [] };
-  }
-  assert.ok(Array.isArray(need) && need.length);
-  const issues = [];
-  const ranks = need.map(({ objectId, start, end, byRank }, i) => {
-    assert.ok(Number.isSafeInteger(start) && start >= 0 && Number.isSafeInteger(end) && end > start);
-    assert.ok(typeof objectId === 'string' && objectId && (byRank === undefined || bounded(byRank, 1000)));
-    const index = returned.findIndex((r) => r.objectId === objectId);
-    const hit = returned[index];
-    if (hit)
-      assert.ok(
-        Number.isSafeInteger(hit.start) &&
-          hit.start >= 0 &&
-          Number.isSafeInteger(hit.end) &&
-          hit.end >= hit.start
-      );
-    const overlap = hit ? Math.max(0, Math.min(end, hit.end) - Math.max(start, hit.start)) : 0;
-    const missing = end - start - overlap;
-    const late = hit && byRank !== undefined && index + 1 > byRank;
-    if (!hit || missing || late) {
-      issues.push({ item: i + 1, reason: !hit ? 'absent' : late ? 'late' : 'short', missing });
-    }
-    return hit ? index + 1 : null;
-  });
-  return { ok: !issues.length, issues, ranks };
-}
-
-// Cross only measured settings. A gain on B cannot make up for a loss on A.
-export function cross(limits, runs) {
-  const old = runs.before,
-    next = runs.after;
-  assert.equal(old.length, limits.length);
-  assert.equal(next.length, limits.length);
-  const sum = (rows) => rows.reduce((n, r) => n + r.bytes, 0);
-  return limits.flatMap((before, i) =>
-    limits.map((after, j) => {
-      const a = old[i],
-        b = next[j];
-      assert.deepEqual(
-        a.map((r) => [r.id, r.empty]),
-        b.map((r) => [r.id, r.empty])
-      );
-      const kept = [],
-        lost = [],
-        gained = [],
-        unmet = [];
-      a.forEach((r, k) => {
-        const group = r.ok ? (b[k].ok ? kept : lost) : b[k].ok ? gained : unmet;
-        group.push(r.id);
-      });
-      // A no-hit control cannot be the only working baseline for a plan
-      // that also asks for text. All-empty suites can test silence alone.
-      const baseline = a.some((r) => r.empty !== true)
-        ? a.some((r) => r.ok && !r.empty)
-        : a.some((r) => r.ok);
-      return {
-        before,
-        after,
-        oldPass: kept.length + lost.length,
-        newPass: kept.length + gained.length,
-        oldBytes: sum(a),
-        newBytes: sum(b),
-        lost,
-        gained,
-        unmet,
-        baseline,
-        retains: baseline && lost.length === 0,
-      };
-    })
-  );
-}
-
-function record(task, live, imageId) {
-  const { result, now, current } = live;
-  const { planRoot, resultRoot } = now.queryResult;
-  assert.equal(result.version, 1);
-  assert.equal(new Set(now.returned.map((r) => r.objectId)).size, now.returned.length);
-  for (const row of [...result.hits, ...result.receipts]) {
-    assert.equal(row.imageId, imageId);
-    assert.equal(row.receiptId, now.receiptId);
-    assert.equal(row.stateRoot, now.stateRoot);
-    assert.equal(row.match, now.match);
-    assert.equal(row.planRoot, planRoot);
-    assert.equal(row.resultRoot, resultRoot);
-  }
-  return {
-    id: task.id,
-    empty: task.need === 'empty',
-    ...assess(task.need, now.returned),
-    hits: result.hits.length,
-    bytes: result.hits.reduce((n, h) => n + Buffer.byteLength(h.excerpt), 0),
-    match: now.match,
-    planRoot,
-    resultRoot,
-    bundleSha256: 'sha256-' + sha(current),
-  };
-}
+export { file, json, prepare, shape };
+export { assess, cross } from './window-logic.mjs';
 
 function save(folder, name, data) {
   writeFileSync(join(folder, name), data, { flag: 'wx', mode: 0o600 });
 }
 
-async function run(args) {
+async function run(args, hint) {
   assert.ok(args.length >= 3);
   const [imagePath, policyFile, planFile, ...flags] = args;
   let keep,
     replay,
     expected,
+    review,
     strict = false;
   while (flags.length) {
     const flag = flags.shift();
@@ -201,20 +45,41 @@ async function run(args) {
       expected = flags.shift();
       assert.match(expected, /^[a-f0-9]{64}$/i);
       expected = expected.toLowerCase();
+    } else if (flag === '--review' && !review) {
+      const [number, host, output] = flags.splice(0, 3);
+      assert.match(number, /^[1-9][0-9]{0,2}$/);
+      assert.ok(['mcp', 'ai-sdk', 'mastra', 'openai-agents'].includes(host));
+      assert.ok(output && !output.startsWith('-'));
+      review = { index: Number(number) - 1, host, output };
     } else throw new Error('Invalid options');
   }
-  const { openKnowledgeImageV5 } = await import('@knolo/core');
+  if (review) {
+    hint('--review requires a complete --recheck of the saved run.');
+    assert.ok(replay);
+  }
+  hint('Install the locked dependencies at the project root and in study.');
+  const core = await import('@knolo/core');
   const { Before, After, search, withReviewed } = await import('./live-readers.mjs');
+  hint('Check the plan file. Use UTF-8 JSON up to 1 MiB.');
   const raw = file(planFile, MiB),
     plan = json(raw);
-  const image = file(imagePath, 32 * MiB),
-    policy = file(policyFile, MiB);
+  hint('Check the image file and its SHA-256 against the approved plan.');
+  const image = file(imagePath, 32 * MiB);
   assert.equal(plan.sha256, sha(image));
+  hint('Check the policy file and its SHA-256 against the approved plan.');
+  const policy = file(policyFile, MiB);
   assert.equal(plan.policySha256, sha(policy));
-  const contents = openKnowledgeImageV5(image).materialize();
+  hint('The policy starts with a UTF-8 BOM. Review a BOM-free copy and pin its new digest before rerunning.');
+  assert.ok(!policy.subarray(0, 3).equals(Buffer.from([239, 187, 191])));
+  hint('The image must be valid and match the approved stateRoot.');
+  const contents = core.mountKnowledgeImageV5(image);
   assert.equal(plan.stateRoot, contents.stateRoot);
-  const objects = new Map(contents.objects.map((o) => [o.id, Buffer.from(o.bytes)]));
-  prepare(plan, objects);
+  hint('Check the committed policy, principal, and both query and read access to chunks.');
+  const authorized = eligible(core, contents, policy, plan.principal, false);
+  const objects = new Map(Array.from(authorized, ([id, data]) => [id, Buffer.from(data.buffer, data.byteOffset, data.byteLength)]));
+  hint('Check the plan version, image ID, principal, hit limits and cases. See WINDOW.md.');
+  prepare(plan, objects, hint);
+  hint('Check that the policy is valid UTF-8 JSON.');
   const { limits, cases, imageId, principal, maxExcerptBytes } = plan;
   const note = {
     pack: { byteSha256: plan.sha256, stateRoot: plan.stateRoot },
@@ -222,17 +87,29 @@ async function run(args) {
     policy: json(policy),
     receipt: { imageId },
   };
-  if (keep) assert.equal(lstatSync(keep, { throwIfNoEntry: false }), undefined);
+  if (keep) {
+    hint('Use a new directory for --keep. Do not reuse a previous run.');
+    assert.equal(lstatSync(keep, { throwIfNoEntry: false }), undefined);
+  }
   let reviewed;
   if (replay) {
     // Only a digest received separately identifies the originally reviewed folder.
+    hint('Check the saved directory and its report file.');
     assert.ok(lstatSync(replay).isDirectory());
     const saved = file(join(replay, 'report.json'), 64 * MiB);
+    hint('The saved report does not match the independent digest. Stop and compare with the reviewed copy.');
     assert.equal(sha(saved), expected);
+    hint('Check the saved report and use the exact original plan file for --recheck.');
     reviewed = json(saved);
     assert.equal(reviewed.planSha256, sha(raw));
+    hint('Repeat the same --require-all setting as the original run.');
     assert.equal(reviewed.strict, strict);
   }
+  if (review) {
+    hint('Pick a numbered text case in this plan. A no-hit control cannot be a host review.');
+    assert.ok(review.index < cases.length && cases[review.index].need !== 'empty');
+  }
+  hint('A writable temporary directory is required.');
   const temp = mkdtempSync(join(tmpdir(), 'sheet-upgrade-'));
   const path = join(temp, 'pinned.v5'),
     policyPath = join(temp, 'policy.json');
@@ -244,8 +121,7 @@ async function run(args) {
   try {
     save(temp, 'pinned.v5', image);
     save(temp, 'policy.json', policy);
-    const runs = [],
-      measured = { before: [], after: [] };
+    const runs = [];
     for (const [side, version, Service] of [
       ['before', '0.2.2', Before],
       ['after', '0.2.5', After],
@@ -253,27 +129,42 @@ async function run(args) {
       for (const limit of limits) {
         const rows = [];
         for (const [i, task] of cases.entries()) {
+          const label = 'Case ' + (i + 1) + ', Tools ' + version + ', limit ' + limit + '. ';
+          hint(label + 'Check access to the temporary directory.');
           const dir = mkdtempSync(join(temp, 'run-'));
           try {
             // search replays the redacted export, checks the citation's exact
             // file hash, and compares every returned excerpt to the image.
-            const live = await search(
-              dir,
-              { path, policyPath, note, original },
-              Service,
-              maxExcerptBytes,
-              limit,
-              task.query
-            );
-            const row = record(task, live, imageId);
+            let live;
+            hint(label + 'The search or receipt check failed. Check the policy, principal, query and image.');
+            try {
+              live = await search(dir, { path, policyPath, note, original }, Service, maxExcerptBytes, limit, task.query);
+            } catch (error) {
+              if (error?.code === 'EXCERPT_BOM') {
+                hint(label + 'The reader dropped the leading UTF-8 BOM. The delivered bytes differ from the receipt. Keep the original and check the reader version.');
+              } else if (maxExcerptBytes < 4 && error?.code === 'IMAGE_INVALID') {
+                hint(label + 'Check UTF-8 and maxExcerptBytes. If the first character does not fit, test a separate plan with at least 4 bytes.');
+              }
+              throw error;
+            }
+            // A silent control must exercise a real search. A tokenizer that
+            // removes every term cannot establish absence of the target.
+            if (task.need === 'empty' && live.result.hits.length === 0) {
+              hint(label + 'No searchable terms in this control. Review the query or quote a short literal, then approve a new plan.');
+              assert.ok(live.now.queryResult.plan.textQuery?.terms?.length);
+            }
+            hint(label + 'Check returned objects, receipt IDs and byte ranges.');
+            const row = record(task, live, imageId, sha);
             if (keep || replay) row.file = side + '-' + limit + '-' + (i + 1) + '.json';
             if (keep) save(temp, row.file, live.current);
             if (replay) {
               // Never follow paths from a report. Read only numbered local files.
+              hint(label + 'Check the saved receipt name and exact bytes against the reviewed report.');
               const prior = reviewed.runs[runs.length].rows[i];
               assert.equal(prior.file, row.file);
               const input = file(join(replay, row.file), 16 * MiB);
               assert.equal(prior.bundleSha256, 'sha256-' + sha(input));
+              hint(label + 'The saved receipt or result does not match the fresh search.');
               await withReviewed(image, input, (_dir, checked) => {
                 const past = checked.note;
                 for (const key of ['pack', 'policy', 'principal']) assert.deepEqual(past[key], note[key]);
@@ -293,30 +184,10 @@ async function run(args) {
           }
         }
         runs.push({ side, version, limit, rows });
-        measured[side].push(rows);
       }
     }
-    const matrix = cross(limits, measured);
-    const sameBaseline = matrix.filter((p) => p.before === plan.before);
-    const selected = sameBaseline.find((p) => p.after === plan.after);
-    const firstRetaining = sameBaseline.find((p) => p.retains)?.after ?? null;
-    const passes = (pair) => pair.retains && (!strict || pair.newPass === cases.length);
-    const firstPassing = sameBaseline.find(passes)?.after ?? null;
-    const report = {
-      version: 1,
-      planSha256: sha(raw),
-      imageSha256: plan.sha256,
-      maxExcerptBytes,
-      limits,
-      searches: cases.length * runs.length,
-      selected,
-      firstRetaining,
-      strict,
-      firstPassing,
-      accepted: passes(selected),
-      matrix,
-      runs,
-    };
+    hint('Check the complete run and saved comparisons. Split large plans into smaller groups of questions.');
+    const report = finish(plan, sha(raw), strict, runs);
     if (replay) assert.deepEqual(report, reviewed);
     let output = JSON.stringify(report, null, 2) + '\n';
     if (Buffer.byteLength(output) > 16 * MiB) output = JSON.stringify(report) + '\n';
@@ -324,6 +195,7 @@ async function run(args) {
       assert.ok(Buffer.byteLength(output) <= 64 * MiB);
       // Do not publish a partial run if a later query fails. A failed copy
       // may leave files on disk. Write the completion record last.
+      hint('Check space and parent directory access. Discard any partial copy and choose a new directory.');
       mkdirSync(keep, { mode: 0o700 });
       for (const { rows } of runs) {
         for (const row of rows) save(keep, row.file, readFileSync(join(temp, row.file)));
@@ -332,6 +204,21 @@ async function run(args) {
       console.error('report.json SHA-256 ' + sha(output));
     }
     if (replay) console.error('Rechecked all ' + report.searches + ' saved receipts against fresh searches.');
+    // A single optional review starts from the approved old receipt. It
+    // requests the chosen new limit. It cannot grant a larger probe budget.
+    if (review) {
+      const { index, host } = review;
+      const row = runs.find((r) => r.side === 'before' && r.limit === plan.before).rows[index];
+      hint('The selected case needs a passing text search in the old reader.');
+      assert.ok(row.ok && !row.empty);
+      const handoff = {
+        host, mount: imageId, bundleSha256: row.bundleSha256,
+        limit: plan.after, need: cases[index].need,
+      };
+      hint('Choose a new writable review file. Existing files are never replaced.');
+      writeFileSync(review.output, JSON.stringify(handoff, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
+      console.error('Review prepared for ' + row.file + '. The recorded upgrade decision is unchanged.');
+    }
     process.stdout.write(output);
     return report.accepted ? 0 : 1;
   } finally {
@@ -340,15 +227,16 @@ async function run(args) {
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  // Use only fixed messages and loop positions. Never echo a query, case
+  // ID, exception text, file path or digest supplied by the caller.
+  let message = 'Check the command options and the 64-digit report digest for --recheck.';
   try {
-    process.exitCode = await run(process.argv.slice(2));
+    process.exitCode = await run(process.argv.slice(2), (text) => { message = text; });
   } catch {
     // An error from an adapter or a parser can contain private text or paths.
+    console.error('Stopped. ' + message);
     console.error(
-      'Stopped. Check both installs, the plan, input pins, the directory and any saved report digest.'
-    );
-    console.error(
-      'Usage: node read-window.mjs IMAGE POLICY PLAN [--require-all] [--keep NEW_DIR | --recheck DIR REPORT_SHA256]'
+      'Usage: node read-window.mjs IMAGE POLICY PLAN [--require-all] [--keep NEW_DIR | --recheck DIR REPORT_SHA256 [--review CASE HOST NEW_FILE]]'
     );
     process.exitCode = 2;
   }

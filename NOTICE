@@ -1,0 +1,21 @@
+Turn the Sheet · Local search experiment
+https://github.com/AALWindfall/turn-the-sheet
+
+windows.v5 is the unmodified skills.v5 from the Windows Node CI example.
+policy.json is byte-identical to its policy. The questions here are new.
+https://github.com/HiveForensics-AI/knolo-core/tree/386962ea771253944ed2f33ac99b098270770d76/examples/windows-node-ci-pack/verification
+
+Search-lab.html bundles code from @knolo/core 6.2.4, @knolo/cli 6.2.11
+and @knolo/tools 0.2.2 and 0.2.5. The browser build uses an in-memory
+adapter and a constant process ID for temporary filenames. No upstream
+command, reader or query implementation is patched on disk. See LICENSE
+and LAB.md for distribution, test and reproduction details.
+
+KnoLo Core
+Copyright (c) 2025 Sam Paniagua
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0

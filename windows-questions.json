@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "imageId": "skills",
+  "principal": "box:reader",
+  "limits": [
+    1,
+    2
+  ],
+  "before": 1,
+  "after": 1,
+  "maxExcerptBytes": 640,
+  "cases": [
+    {
+      "id": "WORKTREE",
+      "query": "CRLF fixtures?",
+      "need": [
+        {
+          "quote": "gets CRLF in the working tree.",
+          "whole": true,
+          "byRank": 2
+        }
+      ]
+    },
+    {
+      "id": "GIT",
+      "query": "Does Git change fixtures?",
+      "need": [
+        {
+          "quote": "Keep byte-hashed fixtures stable",
+          "whole": true,
+          "byRank": 2
+        }
+      ]
+    },
+    {
+      "id": "CONTROL",
+      "query": "quokka",
+      "need": "empty"
+    }
+  ]
+}

@@ -1,0 +1,304 @@
+// SPDX-License-Identifier: Apache-2.0
+import { byId, button, makeDetails, node } from './lab-editor.mjs';
+
+const content = () => byId('content');
+const title = (label) => {
+  const h = node('h2', '', label);
+  h.id = 'outhead';
+  return h;
+};
+const literal = (tag, style, value) => {
+  const el = node(tag, style, value);
+  el.dir = 'auto';
+  return el;
+};
+const bytes = (n) => n.toLocaleString('en-US') + ' B';
+const range = (p) => '[' + p.start + ', ' + p.end + ')';
+const heading = (line, name) => content().replaceChildren(node('p', 'eyebrow', line), title(name));
+
+function pinned(t, p) {
+  const rank = p.byRank ? t(' · by rank ', ' · 最迟第 ') + p.byRank + t('', ' 条') : '';
+  return bytes(p.end - p.start) + ' · ' + range(p) + rank;
+}
+
+export function preview(t, questions, answer, savePlan) {
+  byId('deck').className = 'panel results';
+  const plan = answer?.author.plan;
+  heading(plan ? t('Plan checked · no searches yet', '计划已核对 · 尚未检索') :
+    t('Before the search', '检索之前'), plan ? t('Review the pinned passages', '核对已定位的原文') :
+    t('What must come back?', '检索必须找回什么？'));
+  content().append(node('p', 'muted prelude', plan ?
+    t('Each quote has one exact location. These ranges count UTF-8 bytes from zero and exclude the end.',
+      '指定的原文都能唯一定位。范围按 UTF-8 字节从零计算，不含结束位置。') :
+    t('Each question is checked separately. You can change the questions and specify different passages before running.',
+      '每道题都单独核对。可以先修改问题，指定自己要找回的原文。')));
+  for (const [i, q] of questions.cases.entries()) {
+    const item = node('div', 'goal');
+    const box = node('div');
+    box.append(literal('h3', '', q.query || t('Enter your question', '请填写检索问题')));
+    if (q.need === 'empty') {
+      box.append(node('p', 'muted', t('No-hit control · expect zero results', '空白对照 · 应当没有命中')));
+    } else {
+      for (const [j, need] of q.need.entries()) {
+        const what = need.whole ? t('Whole chunk containing this quote', '要求包含以下文字的完整片段') :
+          t('Require this exact passage', '要求以下原文');
+        const deadline = need.byRank ? t(' · by rank ', ' · 最迟第 ') + need.byRank + t('', ' 条') : '';
+        box.append(node('p', 'muted', what + deadline),
+          literal('span', 'quote', need.quote || t('Paste exact text from your source', '请粘贴资料中的原文')));
+        if (plan) {
+          const p = plan.cases[i].need[j];
+          box.append(node('p', '', pinned(t, p)), node('code', '', p.objectId));
+        }
+      }
+    }
+    item.append(node('span', 'num', String(i + 1).padStart(2, '0')), box);
+    content().append(item);
+  }
+  if (plan) {
+    const part = node('div', 'export');
+    part.append(node('h3', '', t('Plan file · SHA-256', '计划文件 · SHA-256')),
+      node('code', '', answer.author.planHash),
+      node('p', 'fine', t('The plan includes queries, principal and ranges. Save the exact bytes for an independent check.',
+        '计划包含问题、主体和范围。请保留文件原件，以便独立复查。')),
+      button(t('Save plan.json', '保存 plan.json'), savePlan));
+    content().append(part);
+  }
+}
+
+function outcome(t, task, row, view) {
+  const status = node('span');
+  if (row.ok) {
+    status.append(node('b', 'hit', task.need === 'empty' ? t('No hits', '无命中') : t('Delivered', '已送达')));
+  } else {
+    const reasons = new Set(row.issues.map((i) => i.reason));
+    const labels = {
+      absent: t('Missing', '未返回'), short: t('Cut short', '被截断'),
+      late: t('Too late', '名次太靠后'), 'unexpected-hit': t('Unexpected hit', '意外命中'),
+    };
+    status.append(node('b', 'miss', [...reasons].map((name) => labels[name]).join(' · ')));
+  }
+  if (task.need === 'empty') {
+    status.append(node('small', '', row.hits + t(' hits', ' 条命中')));
+  } else {
+    for (const [j, need] of task.need.entries()) {
+      const issue = row.issues.find((i) => i.item === j + 1);
+      const size = need.end - need.start;
+      const rank = row.ranks[j];
+      const pos = rank ? '#' + rank + ' · ' : '';
+      status.append(node('small', '', pos + (size - (issue?.missing ?? 0)) + '/' + size + ' B'));
+    }
+  }
+  if (!view.terms) status.append(node('small', '', t('No searchable terms', '无有效检索词')));
+  return status;
+}
+
+function trace(t, task, row, view, version) {
+  const group = node('div');
+  group.append(node('h3', '', 'Tools ' + version + ' · ' + t('hits ', '命中 ') + row.hits));
+  if (task.need !== 'empty') {
+    for (const [i, requirement] of task.need.entries()) {
+      const failure = row.issues.find((x) => x.item === i + 1);
+      const position = row.ranks[i];
+      const missing = failure?.missing || 0;
+      const size = requirement.end - requirement.start;
+      const line = t('Passage ', '原文 ') + (i + 1) + ' · ' + (position ? '#' + position : t('absent', '未返回'));
+      group.append(node('p', '', line), node('p', 'fine',
+        (size - missing) + ' / ' + size + t(' B received', ' 字节已收到') +
+        (missing ? t(' · missing ', ' · 缺 ') + bytes(missing) : '') +
+        (failure?.reason === 'late' ? t(' · past the rank deadline', ' · 超出名次要求') : '')));
+    }
+  }
+  for (const [k, hit] of view.hits.entries()) {
+    const info = makeDetails('#' + (k + 1) + ' · ' + bytes(hit.end - hit.start));
+    info.append(node('code', '', hit.objectId));
+    if (hit.excerpt !== undefined) {
+      const snippet = node('pre', 'snippet');
+      snippet.tabIndex = 0;
+      // Highlight only the part actually delivered, using byte offsets
+      // even when CJK characters or emoji span multiple bytes.
+      const data = new TextEncoder().encode(hit.excerpt);
+      const ranges = task.need === 'empty' ? [] : task.need.filter((r) =>
+        r.objectId === hit.objectId && r.start < hit.end).sort((a, b) => a.start - b.start);
+      const decode = (a, b) => new TextDecoder('utf8', { fatal: true, ignoreBOM: true }).decode(data.subarray(a, b));
+      let previous = hit.start;
+      for (const r of ranges) {
+        const start = Math.max(previous, r.start), end = Math.min(hit.end, r.end);
+        if (start >= end) continue;
+        snippet.append(decode(previous, start), node('mark', '', decode(start, end)));
+        previous = end;
+      }
+      snippet.append(decode(previous, hit.end));
+      info.append(snippet);
+    }
+    group.append(info);
+  }
+  const proof = makeDetails(t('Receipt hashes', '回执摘要'));
+  proof.append(node('p', 'fine', row.file));
+  for (const key of ['bundleSha256', 'planRoot', 'resultRoot']) proof.append(node('p', 'fine', key), node('code', '', row[key]));
+  group.append(proof);
+  return group;
+}
+
+function breakdown(t, answer) {
+  const { report, author, views } = answer;
+  const section = node('div', 'cases');
+  const head = node('div', 'line head');
+  for (const label of [t('Open for evidence', '展开查看依据'), t('Old · 0.2.2', '旧版 · 0.2.2'), t('New · 0.2.5', '新版 · 0.2.5')]) {
+    head.append(node('span', '', label));
+  }
+  section.append(head);
+  const selected = (side) => report.runs.find((r) =>
+    r.side === side && r.limit === report.selected[side]);
+  const old = selected('before'), next = selected('after');
+  for (const [i, task] of author.plan.cases.entries()) {
+    const pair = [[old, old.rows[i]], [next, next.rows[i]]];
+    const details = makeDetails('', 'row');
+    const visible = node('span', 'line');
+    const left = node('span');
+    left.append(literal('span', 'query', task.query));
+    const lost = old.rows[i].ok && !next.rows[i].ok;
+    const gained = !old.rows[i].ok && next.rows[i].ok;
+    const word = lost ? t('Lost', '丢失') : gained ? t('Gained', '新增') :
+      next.rows[i].ok ? t('Kept', '保留') : t('Both missed', '两版均未达标');
+    left.append(document.createTextNode(' '), node('span', 'chip ' +
+      (lost ? 'warn' : gained || next.rows[i].ok ? 'good' : 'warn'), word));
+    visible.append(left);
+    const body = node('div', 'trace');
+    if (task.need === 'empty') body.append(node('p', '', t('Expected no hits', '要求无命中')));
+    else for (const [j, need] of task.need.entries()) {
+      body.append(node('p', '', t('Required ', '原文 ') + (j + 1) + ' · ' + pinned(t, need)),
+        node('code', '', need.objectId));
+    }
+    const sides = node('div', 'pair');
+    for (const [run, row] of pair) {
+      const view = views.find((v) => v.file === row.file);
+      const result = outcome(t, task, row, view);
+      result.prepend(node('span', 'sr', 'Tools ' + run.version + ' '));
+      visible.append(result);
+      sides.append(trace(t, task, row, view, run.version));
+    }
+    body.append(sides);
+    details.firstChild.append(visible);
+    details.append(body);
+    section.append(details);
+  }
+  return section;
+}
+
+function lineOf(table, values, tag, selected = false) {
+  const tr = node('tr', selected ? 'chosen' : '');
+  values.forEach((value, i) => {
+    const cell = node(tag === 'th' || i === 0 ? 'th' : 'td', '', String(value));
+    if (tag === 'th' || i === 0) cell.scope = tag === 'th' ? 'col' : 'row';
+    tr.append(cell);
+  });
+  table.append(tr);
+}
+function trials(t, report) {
+  const sizes = makeDetails(t('Compare all measured limits', '查看实测的各档上限'), 'stats');
+  const table = node('table');
+  table.append(node('caption', '', t('At old limit ', '固定旧版条数 ') + report.selected.before));
+  const head = node('thead'), body = node('tbody');
+  lineOf(head, [t('New limit', '新版条数'), t('Passed', '通过'), t('Lost', '丢失'), t('Gained', '新增'), t('Bytes', '字节')], 'th');
+  for (const p of report.matrix.filter((r) => r.before === report.selected.before)) {
+    lineOf(body, [p.after, p.newPass, p.lost.length, p.gained.length, p.newBytes], 'td', p.after === report.selected.after);
+  }
+  table.append(head, body);
+  sizes.append(table);
+  const first = report.firstPassing;
+  sizes.append(node('p', 'fine', first === null ?
+    t('None of the tested limits meet this plan.', '已测各档均未满足本计划。') :
+    t('Smallest tested limit meeting this plan is ', '符合本计划的最小实测条数为 ') + first + t('.', '。')),
+    node('p', 'fine', t('Byte totals count all delivered excerpts, including irrelevant hits. Each limit was run separately. Untested limits are unknown.',
+      '字节合计包含所有已送达摘录，包括无关命中。每一档均独立运行，未测档位没有结论。')));
+  return sizes;
+}
+
+export function results(t, answer, elapsed, retry, exportZip, local, version) {
+  const { report, digest, author } = answer;
+  const p = report.selected, n = author.plan.cases.length;
+  const pass = report.accepted;
+  byId('deck').className = 'panel results ' + (pass ? 'pass' : 'fail');
+  let main;
+  if (!p.baseline) main = t('No working baseline', '旧版缺少有效基准');
+  else if (p.lost.length && p.oldPass === p.newPass) main = t('Same score. Different passages.', '总分相同，找回的原文变了。');
+  else if (p.lost.length) main = t('A previous pass was lost', '原本通过的题丢失了');
+  else if (pass && p.newPass === n) main = t('Every new result meets the plan', '新版每道题都达标');
+  else if (pass) main = t('Old passes kept. Gaps remain.', '旧版通过项都保住了，仍有缺口。');
+  else main = t('The strict plan still has gaps', '尚未满足严格要求');
+  heading((pass ? t('Pass', '通过') : t('Hold upgrade', '暂缓升级')) + ' · ' +
+    report.searches + t(' verified receipts', ' 份回执已核验'), main);
+  const top = node('div', 'bar');
+  top.append(content().firstChild, button(t('Recheck & save ↓', '复查和保存 ↓'), () => {
+    const dest = content().querySelector('.export');
+    dest.focus({ preventScroll: true });
+    dest.scrollIntoView({ block: 'nearest' });
+  }, 'quiet'));
+  content().prepend(top);
+  const scores = node('div', 'scores');
+  for (const [version, limit, count, size] of [
+    ['0.2.2', p.before, p.oldPass, p.oldBytes], ['0.2.5', p.after, p.newPass, p.newBytes],
+  ]) {
+    const card = node('div', 'score');
+    card.append(node('strong', '', 'Tools ' + version + t(' · top ', ' · 前 ') + limit + t('', ' 条')),
+      node('b', '', count + ' / ' + n), node('span', '', t('checks passed · ', '项通过 · 共 ') + bytes(size) + t(' returned', '')));
+    scores.append(card);
+  }
+  const statement = node('div', 'result-line ' + (pass ? 'good' : 'warn'));
+  const gap = p.lost.length + t(' lost · ', ' 丢失 · ') + p.gained.length + t(' gained · ', ' 新增 · ') +
+    p.unmet.length + t(' missed by both', ' 两版均未达标');
+  statement.append(node('span', '', gap));
+  if (!pass && report.firstPassing !== null) {
+    statement.append(button(t('Rerun with top ', '重新运行，取前 ') + report.firstPassing + t('', ' 条'),
+      () => retry(report.firstPassing)));
+  }
+  content().append(scores, statement);
+  if (!p.baseline) content().append(node('p', 'muted',
+    t('A plan asking for text needs an old answer that delivered all its passages. A passing control alone cannot establish that.',
+      '含文字要求的计划中，旧版至少要完整答对一道文字题。只有空白对照通过，无法确认升级保留了答案。')));
+  if (local) content().append(node('p', 'fine', t('Your excerpts stay hidden. Expand a question to see IDs, ranges and ranks.',
+    '自选资料的返回原文保持隐藏。展开问题可查看对象 ID、范围和名次。')));
+  content().append(breakdown(t, answer), trials(t, report),
+    node('p', 'fine', t('Local run ', '本机本次用时 ') + (elapsed / 1000).toFixed(2) +
+      t(' s including setup and verification. Timing varies by device.', ' 秒，含准备和核验。耗时取决于设备。')));
+  const output = node('div', 'export');
+  output.tabIndex = -1;
+  output.append(node('h3', '', t('Recheck this run in Node', '用 Node 独立复查本次结果')),
+    node('p', 'fine', t('Keep this report SHA-256 separately. A digest that comes only from the download cannot identify the approved run.',
+      '请另存下方报告的 SHA-256。单凭下载包内的摘要无法确认它就是已审的那次结果。')),
+    node('code', '', digest));
+  const help = makeDetails(t('Commands and expected exit', '复查命令与预期退出码'));
+  const files = 'image.v5 policy.json ';
+  help.append(node('p', 'fine', 'Turn the Sheet ' + version + ' · ' + t('Install the locked root and study dependencies. Unpack into a new folder named check. ',
+      '先在项目内安装根目录和 study 的锁定依赖。将 ZIP 解压到新建的 check 目录。') +
+    (local ? t('Put your two original files there as image.v5 and policy.json.', '将两份原始输入放入该目录，命名为 image.v5 和 policy.json。') : '')),
+    node('pre', '', 'cd check\nnode ../pin-passages.mjs ' + files + 'questions.json --check plan.json\n' +
+      'node ../read-window.mjs ' + files + 'plan.json ' + (report.strict ? '--require-all ' : '') +
+      '--recheck run ' + digest),
+    node('p', 'fine', t('Expected exit ', '预期退出码为 ') + (pass ? 0 : 1) +
+      t(' after all receipts are rechecked. Exit 2 means the check did not complete.',
+        '，须看到全部回执复验完成的提示。退出码 2 表示复查未完成。')));
+  output.append(help);
+  const baseline = report.runs.find((r) => r.side === 'before' && r.limit === p.before);
+  const index = baseline.rows.findIndex((row) => row.ok && !row.empty);
+  if (index >= 0) {
+    const next = makeDetails(t('Check an actual adapter', '交给实际接入端复核'));
+    next.append(node('p', 'fine', t('To prepare question ', '如需将第 ') + (index + 1) +
+      t(' for MCP, append these options to the recheck command. Keep the approved receipt below.',
+        ' 题交给 MCP，请在复查命令末尾加上下列参数。保留下方对应的已审回执。')),
+      node('code', '', '--review ' + (index + 1) + ' mcp review.json'),
+      node('code', '', 'run/' + baseline.rows[index].file),
+      node('p', 'fine', t('See LAB.md for the separate search-preflight branch and a trusted local config. You can also use ai-sdk, mastra or openai-agents. This page does not run the host.',
+        '请参照 LAB.md 使用单独的 search-preflight 分支和可信的本地配置。也支持 ai-sdk、mastra 和 openai-agents。网页未运行宿主。')));
+    output.append(next);
+  }
+  const text = t('ZIP includes your queries, quotes, context, principal, policy and receipts. ',
+    'ZIP 包含问题、引文、前后文、主体、策略和回执。') + (local ?
+    t('The private image is omitted. Keep this ZIP private.', '不含自选镜像。请妥善保管。') :
+    t('The public example files are included.', '包含公开示例文件。'));
+  output.append(node('p', 'fine', text));
+  const buttons = node('div', 'actions');
+  buttons.append(button(t('Save evidence ZIP', '保存复查包 ZIP'), exportZip, 'primary'));
+  output.append(buttons);
+  content().append(output);
+}

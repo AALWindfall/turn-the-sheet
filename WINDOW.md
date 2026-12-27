@@ -16,6 +16,8 @@ Try **1 → 1**. The total improves from 38 to 39 while Q12 loses its section. T
 
 The [ChangeProof author](https://github.com/jajazpua/ChangeProof/tree/2dda2e478dc3444a85d601c6a4fe0eeecadcd7a0/pilots/knolo-294/search) fixed the questions and target sections before their study. We compare **raw searches** and require the entire target section within the selected limit. The original study scored the first hit and also evaluated a separate ranking policy. We use neither that policy nor its scores. At 8 → 4 both readers pass 39 of 40 section checks and 4 of 10 no-hit controls. Q10 and six controls remain unmet. These hand-written questions cover one document.
 
+**Want to write a question before searching?** The [local search lab](LAB.md) runs both readers in a browser and makes new receipts. This page's 50-question viewer compares recorded runs and accepts reports.
+
 ## Run the small case first
 
 From the root of the [project ZIP](https://github.com/AALWindfall/turn-the-sheet/archive/refs/heads/main.zip), use Node.js 22.13+ and npm. Install both locked readers once. The checks then run locally.
@@ -23,7 +25,7 @@ From the root of the [project ZIP](https://github.com/AALWindfall/turn-the-sheet
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund
 npm ci --prefix study --ignore-scripts --no-audit --no-fund
-node --test read-window.test.mjs
+npm run upgrade-check
 node read-window.mjs files.v5 policy.json window-plan.json --keep worksheet-run
 ```
 
@@ -52,14 +54,37 @@ The first command prints the digest for the second one. With a folder, the scrip
 
 Fifty questions × eight limits × two readers gives 800 searches. The 64 table cells pair measured runs. Even if one result list looks like the beginning of another, a different limit changes the search plan. Every search gets its own export, local verification and citation with Knolo CLI 6.2.11 and Core 6.2.4. The runner compares returned bytes to the pinned V5 image. A receipt can verify even if a question fails.
 
+## Start from the actual words
+
+You can write a [question file](questions.json) without object IDs or offsets. Choose a quote you need before looking at search results. One of the worksheet tasks asks for the exact sentence `A blank advances by one cell.` You can instead require a whole chunk containing a phrase, as in [the Windows questions](windows-questions.json).
+
+```sh
+node pin-passages.mjs files.v5 policy.json questions.json new-plan.json
+node pin-passages.mjs files.v5 policy.json questions.json --check new-plan.json
+node read-window.mjs files.v5 policy.json new-plan.json --keep new-run
+```
+
+Review the files, principal, query, limits and resolved ranges before running. `--check` compares the plan as parsed JSON. `--recheck` needs the exact original bytes of the saved plan, including whitespace. Keep that file. A semantically equivalent file with different formatting will fail the digest check.
+
+| Field on a passage | Effect |
+| --- | --- |
+| `quote` | Exact, nonempty text from one chunk. Unicode composition and line breaks are significant. |
+| `prefix`, `suffix` | Optional adjacent text to locate one of several identical passages. Neither counts towards delivery. |
+| `whole: true` | Require the entire chunk containing that occurrence. |
+| `byRank` | Optional latest acceptable position, starting at 1. |
+
+The locator verifies the image and policy and checks both query and read access before scanning the chunks. Repeated and overlapping matches need disambiguation. It cannot join adjacent chunks. It handles up to 1,000 chunks. Use explicit IDs for larger images. The input image limit is 32 MiB. The policy, questions and resulting plan each have a 1 MiB limit. Use UTF-8 without a BOM for the policy. This tool never rewrites the supplied image or policy.
+
+For a caller-redacted export that has already been rechecked, append `--review 1 mcp new-review.json` to the `--recheck` command. This requires an old passing text case. It uses the new limit and never grants extra probes. See [the host exercise](LAB.md#check-the-same-requirement-through-a-host).
+
 ## Set your own requirements
 
 For an upgrade of the same image and policy, copy [window-plan.json](window-plan.json). Review the purpose of each question before running. If you want to preserve every range in existing receipts, use [the receipt comparison](UPGRADE.md) instead.
 
-- Pin the exact image and policy bytes with `sha256` and `policySha256` in lowercase hex. Set `stateRoot`, the local `imageId` and the authorized policy `principal`. Use regular files and UTF-8 JSON.
+- Pin the exact image and policy bytes with `sha256` and `policySha256` in lowercase hex. Set `stateRoot`, the local `imageId` and the authorized policy `principal`. Use regular files and UTF-8 JSON. Explicit plans also require query and read permission for chunks.
 - Choose `limits` in ascending order, up to 16 distinct positive hit counts through 1,000. Set `before` and `after` to two entries in that list, or the same entry. Set the per-hit `maxExcerptBytes` from 1 through 65,536.
 - Give each case a unique short `id` (1–48 ASCII letters, digits, underscores or hyphens) and a nonempty `query` in normalized NFKC form with single spaces and no outer whitespace. The query limit is 4,096 UTF-8 bytes.
-- Use `"need": "empty"` when even one hit would be a failure. Otherwise require one or more passages by object ID. Omit both offsets for the whole object. For a span, use zero-based UTF-8 byte offsets with an exclusive end. Set `byRank` to require a position from 1 through 1,000. All passages must pass together.
+- Use `"need": "empty"` when even one hit would be a failure. If tokenization drops every search term, that control cannot pass. Otherwise require one or more passages by object ID. Omit both offsets for the whole object. For a span, use zero-based UTF-8 byte offsets with an exclusive end. Set `byRank` to require a position from 1 through 1,000. All passages must pass together.
 
 ```sh
 node read-window.mjs IMAGE POLICY PLAN
@@ -73,6 +98,8 @@ node read-window.mjs IMAGE POLICY PLAN --require-all
 | 2 | Input, installation, search, verification or output error. There is no valid new report. |
 
 A mixed plan needs at least one successful old text question. An all-empty plan needs at least one successful old control. `firstRetaining` is the smallest tested new limit keeping every old pass for the chosen old limit. `firstPassing` also applies the requested strictness. Either can be `null`. When checking a strict run, repeat `--require-all`. Changing the view does not change a saved decision.
+
+A backed-up receipt can verify even if the corresponding service dropped a leading UTF-8 BOM from an excerpt. The live comparison checks the actual bytes and stops on this difference. If the first character cannot fit under a tiny byte budget, start a separate test with at least four bytes.
 
 **Privacy and size.** The viewer reads a local report up to 16 MiB and recomputes its totals. It cannot replace receipt verification. Reports include task IDs, counts, ranks and hashes. Exports can include the question, principal, policy, object IDs and every returned range, even after caller redaction. Use a private directory. A failed copy can leave partial files. Trust only a completed run with its recorded digest. The CLI accepts a 32 MiB image, a 1 MiB policy, a 1 MiB plan, up to 256 cases and 64 spans per case. Recheck accepts 64 MiB reports and 16 MiB per receipt. Start small and split large plans by question.
 

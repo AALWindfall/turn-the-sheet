@@ -59,7 +59,14 @@ export async function search(dir, { path, policyPath, note, original }, Service,
   assert.deepEqual(now.returned, result.hits.map(({ objectId, start, end }) => ({ objectId, start, end })));
   for (const hit of result.hits) {
     assert.equal(hit.start, 0);
-    assert.deepEqual(Buffer.from(hit.excerpt), original(hit));
+    const expected = original(hit), delivered = Buffer.from(hit.excerpt);
+    if (expected.subarray(0, 3).equals(Buffer.from([0xef, 0xbb, 0xbf])) &&
+        delivered.equals(expected.subarray(3))) {
+      const error = new Error('The excerpt omitted the leading UTF-8 BOM.');
+      error.code = 'EXCERPT_BOM';
+      throw error;
+    }
+    assert.deepEqual(delivered, expected);
   }
   return { current, now, result, service };
 }

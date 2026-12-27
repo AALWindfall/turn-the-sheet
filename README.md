@@ -4,7 +4,7 @@
 
 In this simulated exercise, a teacher recorded dents on the back of a Braille worksheet as `4 15 0 124`. Read from one end, the row matches the exercise. From the other, it is eight marks off. Can an assistant ask a second reader to check just two places without showing the answer key?
 
-**[Try the one-byte test online](https://turn-the-sheet.frankpistachio8.chatgpt.site/)** · **[Download the offline check](https://github.com/AALWindfall/turn-the-sheet/raw/refs/heads/main/receiver/Check-the-rule.html)** · [File on GitHub](receiver/Check-the-rule.html) · [Project ZIP](https://github.com/AALWindfall/turn-the-sheet/archive/refs/heads/main.zip)
+**[Try the one-byte test online](https://turn-the-sheet.frankpistachio8.chatgpt.site/)** · **[Run two live readers](https://turn-the-sheet.frankpistachio8.chatgpt.site/lab/)** · **[Download the offline check](https://github.com/AALWindfall/turn-the-sheet/raw/refs/heads/main/receiver/Check-the-rule.html)** · [File on GitHub](receiver/Check-the-rule.html) · [Project ZIP](https://github.com/AALWindfall/turn-the-sheet/archive/refs/heads/main.zip)
 
 Open the saved HTML in Edge or Firefox. No install or server. Two real Knolo searches used the same question and found the same card. Both receipts verify locally. The first excerpt closes an inner object. The retest includes **one more byte**, so the rule parses and selects the upper-left site of cells **1 and 4**.
 
@@ -13,6 +13,16 @@ Switch from **Rule** to **Whole card**. The very same retest now falls **146 byt
 下载 HTML 后双击打开。先看「规则」，再选「整卡」。按 Tab 移到核验结果，可读出两次检索各缺多少字节。在「核验我的文件」中可另选保存的引用，核对已审回执是否为原件。核验只在本机进行。
 
 [![First search covers 162 of 163 rule bytes. The retest covers all 163 and selects the first and last cells.](receiver/preview.png)](receiver/README.md)
+
+## Run the search yourself
+
+**[Run Knolo Tools 0.2.2 and 0.2.5 in your browser](https://turn-the-sheet.frankpistachio8.chatgpt.site/lab/)** · [Offline HTML](https://github.com/AALWindfall/turn-the-sheet/raw/refs/heads/main/Search-lab.html) · [Recheck in Node and a host](LAB.md)
+
+On **Windows CI**, select **Run both versions**. Both pass two of three checks. Expand *CRLF fixtures?* and see the required explanation fall from **313/313** to **0/313 bytes**. Another question gained a passage. Choose **Rerun with top 2**. The new reader now passes all three. Try 312 bytes per hit to see how the right passage can still fall short.
+
+Edit a question or choose your own V5 image and policy. Identify the exact words that must arrive before searching. The two real services run locally with temporary, in-memory storage. Download the plan, report and fresh caller-redacted receipts for independent verification. The same requirement can then be checked through [MCP, AI SDK, Mastra or OpenAI Agents](LAB.md#check-the-same-requirement-through-a-host).
+
+点「运行两版检索」，展开第一题。两版分数相同，原来的 313 字节说明却消失了。把新版改成前两条，它就会回来。可以自己改题，先核对原文，再下载回执，交给另一台机器复查。私有资料请使用可信离线副本，复查包仍含问题和策略。
 
 ## Keep the right results after an upgrade
 
@@ -37,7 +47,8 @@ The twelve tests include a replay with the published Knolo CLI. Both [verificati
 
 - **Run a live repair.** [`node proof.mjs deliver`](DELIVERY.md) uses three MCP searches and three permitted reads of **1 + 19 + 149** bytes. All 534 rule bytes reach the parser. Denying a required read stops delivery.
 - **Try search alone.** [The optional host test](receiver/README.md#run-the-live-test) uses [Knolo PR #4170](https://github.com/HiveForensics-AI/knolo-core/pull/4170) and a different set of three fixed questions. Changing two limits delivers all three rules for 1,259 extra excerpt bytes. The test also shows when increasing the limits cannot help.
-- **Check the full project.** Run `npm run check` for the test suite, answer grid, receipt replay and live delivery.
+- **Check the worksheet.** `npm run check` covers its tests, answer grid, receipt replay and live delivery.
+- **Check the upgrade and lab separately.** Install the [locked study and receiver dependencies](LAB.md#rebuild-and-audit), then run `npm run upgrade-check` and `npm run lab-check`. The latter rebuilds the offline page in memory and verifies the embedded worker against the native CLI.
 
 [Open guide](field-guide.md) · [Pack](files.v5) · [Pin](pin.json) · [Verify and cite](evidence.json) · [Create and audit fresh receipts](VERIFY.md)
 
@@ -75,4 +86,4 @@ In [the worksheet](Turn-the-Sheet.html), choose **Ask a reader → Keep private 
 
 Both modes could ask about 215,665 of [234,866 reserved eight-dot strips](study/README.md). We simulated both orders and one-cell shifts with unknown off-strip answers. One more misread could reverse the standard verdict in 5,724 of 862,660 cases and the [stronger verdict](mixed.png) in 0. Across the full set, the stronger mode declined 8,875 more clean strips. Counting from the wrong end throughout can still fool both. Receipts cover searches. No physical reader study was conducted.
 
-[Apache-2.0](LICENSE) · [Knolo Challenge, Lane 3](https://github.com/HiveForensics-AI/knolo-core/issues/294) · [Version 1.4.1](https://github.com/AALWindfall/turn-the-sheet/tree/7f1220eee1f907c0070f01b933d0836f775d79dc) · [First edition](https://github.com/AALWindfall/turn-the-sheet/tree/cd8735a3eab317961294daa8e0c14cc068a7aba6). OpenAI Codex produced the original guide, code, synthetic examples and test runs. AALWindfall authorized the submission and takes responsibility for it.
+[Apache-2.0](LICENSE) · [Knolo Challenge, Lane 3](https://github.com/HiveForensics-AI/knolo-core/issues/294) · [Worksheet v1.5.0](https://github.com/AALWindfall/turn-the-sheet/tree/1c4bed7788272ff332f6e00a60027f760f9a92c2) · [Version 1.4.1](https://github.com/AALWindfall/turn-the-sheet/tree/7f1220eee1f907c0070f01b933d0836f775d79dc) · [First edition](https://github.com/AALWindfall/turn-the-sheet/tree/cd8735a3eab317961294daa8e0c14cc068a7aba6). OpenAI Codex produced the original guide, code, synthetic examples and test runs. AALWindfall authorized the submission and takes responsibility for it.

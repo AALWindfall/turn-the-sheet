@@ -19,3 +19,12 @@ sheet-observations*.json
 audit/
 knolo-mcp.json
 npm-debug.log*
+
+# Local plans and evidence produced by the documented examples
+/check/
+/worksheet-run/
+/new-plan.json
+/new-run/
+/new-review.json
+/study-run/
+*.json.audit/
