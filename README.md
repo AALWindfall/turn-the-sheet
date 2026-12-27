@@ -1,42 +1,48 @@
 # Turn the Sheet · 翻面核点
 
-A teacher recorded the dents on a Braille worksheet as `4 15 0 124`. From one end, the row matches the exercise. From the other, it is eight marks off. **Where should a second reader check without seeing the answer key?**
+**Both excerpts end in `}`. Only one can tell a reader where to check the paper.**
 
-On this sheet, start at the **upper left of the first and last cells** on the back, top edge up. Only one of those sites should have a dent. Which one depends on the recording order. A Knolo guide lets the host choose both sites from the record alone. Can an agent still find that rule after a tool update?
+In this simulated exercise, a teacher recorded dents on the back of a Braille worksheet as `4 15 0 124`. Read from one end, the row matches the exercise. From the other, it is eight marks off. Can an assistant ask a second reader to check just two places without showing the answer key?
 
-**[Open the offline page](Turn-the-Sheet.html)** · Choose **Download raw file** on GitHub and open the saved HTML. Or [extract the project ZIP](https://github.com/AALWindfall/turn-the-sheet/archive/refs/heads/main.zip). No install needed.
+**[Download the offline check](https://github.com/AALWindfall/turn-the-sheet/raw/refs/heads/main/receiver/Check-the-rule.html)** · [File on GitHub](receiver/Check-the-rule.html) · [Project ZIP](https://github.com/AALWindfall/turn-the-sheet/archive/refs/heads/main.zip)
 
-1. **Replay the search.** Same image, same question. Knolo Tools 0.2.2 finds **Paired observation**. With 0.2.5 the last term changes from `ends?` to `ends` and **Blank advances** comes first.
-2. **Try “paired observation”.** The host rejects the unrelated card, retries once and [checks three complete rules](short.png) against the image.
-3. **Check the simulated paper.** Start one cell late. Two pairs agree on the wrong order. [Cell 1, site 4 contradicts both](recovered.png). Expand [the four searches](receipts.png) or try **Wrong end** to see a mistake that still gets through.
+Open the saved HTML in Edge or Firefox. No install or server. Two real Knolo searches used the same question and found the same card. Both receipts verify locally. The first excerpt closes an inner object. The retest includes **one more byte**, so the rule parses and selects the upper-left site of cells **1 and 4**.
 
-打开 HTML，依次选「回放检索」「改搜」「用三条规则核对模拟纸」。实际核对时，只分享「保存问题页」生成的文件。
+Switch from **Rule** to **Whole card**. The very same retest now falls **146 bytes short**. Try **Check my files** with two search receipts and a trusted image. If you saved a citation when you approved the first receipt, the page can also check you have that exact file.
 
-<img src="lookups.png" width="600" alt="The same question returns Paired observation with Tools 0.2.2 and Blank advances with 0.2.5. The host pauses and offers a shorter query.">
+下载 HTML 后双击打开。先看「规则」，再选「整卡」。按 Tab 移到核验结果，可读出两次检索各缺多少字节。在「核验我的文件」中可另选保存的引用，核对已审回执是否为原件。核验只在本机进行。
 
-## Run a live check
+[![First search covers 162 of 163 rule bytes. The retest covers all 163 and selects the first and last cells.](receiver/preview.png)](receiver/README.md)
 
-**What if the receipt verifies but the closing `}` is missing?** A host can keep the useful part of a search, read just the missing bytes with permission, and withhold the whole decision if any read fails. No second query or fallback phrase is needed when the required passages are known.
+## Verify the evidence
 
-Run at the root with Node.js 22.13+ and npm.
+Extract the project ZIP. Run from its root with Node.js 22.13+ and npm.
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund
-node proof.mjs deliver
-node proof.mjs demo --receipts sheet-evidence
-node proof.mjs audit sheet-evidence
-npm run check
+node --test receiver/check.test.mjs
 ```
 
-- [`deliver`](DELIVERY.md) runs three MCP searches. The first rule needs one more byte, the second needs 19 and the third is missing entirely. Three separate reads supply **1 + 19 + 149** bytes. The parser receives all 534 bytes. The simulated one-cell slip stops the comparison. The search receipts remain unchanged.
-- [`demo` and `audit`](VERIFY.md) share three fresh query receipts without the worksheet or answers. [`recover`](study/RETRIEVAL.md) replays the HTML's retry with 15 saved receipts.
+The twelve tests include a replay with the published Knolo CLI. Both [verification and citation](receiver/evidence.json) must match the saved outputs. The [offline page](receiver/README.md) reconstructs the recorded excerpts from the pinned image.
 
-[Guide](field-guide.md) · [Verify and cite outputs](evidence.json) · [Pin](pin.json) · [1.3.0 Windows, Linux and Orca tests](study/PLATFORMS.md)
+### Optional checks
+
+- **Run a live repair.** [`node proof.mjs deliver`](DELIVERY.md) uses three MCP searches and three permitted reads of **1 + 19 + 149** bytes. All 534 rule bytes reach the parser. Denying a required read stops delivery.
+- **Try search alone.** [The optional host test](receiver/README.md#run-the-live-test) uses [Knolo PR #4170](https://github.com/HiveForensics-AI/knolo-core/pull/4170) and a different set of three fixed questions. Changing two limits delivers all three rules for 1,259 extra excerpt bytes. The test also shows when increasing the limits cannot help.
+- **Check the full project.** Run `npm run check` for the test suite, answer grid, receipt replay and live delivery.
+
+[Open guide](field-guide.md) · [Pack](files.v5) · [Pin](pin.json) · [Verify and cite](evidence.json) · [Create and audit fresh receipts](VERIFY.md)
 
 ```text
 sha256     9bd0f6c0649229f1d5f5b2b4e94ab12b4403ac86dfca3c0ae084fafc3a9e80c8
 stateRoot  sha256-20588febb4d54f7d98ae1150f56d8033a2185e59895cf1ebfe2e99117e1ab8f2
 ```
+
+## Try the worksheet
+
+Open [Turn-the-Sheet.html](Turn-the-Sheet.html) from the ZIP. Choose **Replay the search**. Knolo Tools 0.2.2 finds **Paired observation**. With 0.2.5, the last term changes from `ends?` to `ends` and **Blank advances** comes first. Try **paired observation** to [recover the rule](short.png).
+
+Start one cell late on the simulated paper. Two pairs agree on the wrong order. [Cell 1, site 4 contradicts both](recovered.png). Expand [the four searches](receipts.png) or try **Wrong end** to see a mistake that still gets through.
 
 ## Before you upgrade a reader
 
@@ -55,10 +61,10 @@ We replayed 264 nonempty exports from 21 projects at their original hit limits w
 
 ## Check a real exercise
 
-Choose **Ask a reader → Keep private copy → Save reader page**. Share only the generated `reader-*.html` ([preview](question.png)). It shows the grid, width, positions and return ID. Answer with Tab and Space. [Reopen the reply](VERIFY.md#two-people-one-strip) or [trace a displaced mark](positions.png).
+In [the worksheet](Turn-the-Sheet.html), choose **Ask a reader → Keep private copy → Save reader page**. Share only the generated `reader-*.html` ([preview](question.png)). It shows the grid, width, positions and return ID. Answer with Tab and Space. [Reopen the reply](VERIFY.md#two-people-one-strip) or [trace a displaced mark](positions.png).
 
 **Unsure which row?** [One direction check fits 16 different rows](study/NEIGHBOUR.md). Use **How it works → Try a sample PEF page** for a separate [row preview](row.png).
 
 Both modes could ask about 215,665 of [234,866 reserved eight-dot strips](study/README.md). We simulated both orders and one-cell shifts with unknown off-strip answers. One more misread could reverse the standard verdict in 5,724 of 862,660 cases and the [stronger verdict](mixed.png) in 0. Across the full set, the stronger mode declined 8,875 more clean strips. Counting from the wrong end throughout can still fool both. Receipts cover searches. No physical reader study was conducted.
 
-[Apache-2.0](LICENSE) · [Knolo Challenge, Lane 3](https://github.com/HiveForensics-AI/knolo-core/issues/294) · [First edition](https://github.com/AALWindfall/turn-the-sheet/tree/cd8735a3eab317961294daa8e0c14cc068a7aba6). OpenAI Codex produced the original guide, code, synthetic examples and test runs. AALWindfall authorized the submission and takes responsibility for it.
+[Apache-2.0](LICENSE) · [Knolo Challenge, Lane 3](https://github.com/HiveForensics-AI/knolo-core/issues/294) · [Version 1.4.1](https://github.com/AALWindfall/turn-the-sheet/tree/7f1220eee1f907c0070f01b933d0836f775d79dc) · [First edition](https://github.com/AALWindfall/turn-the-sheet/tree/cd8735a3eab317961294daa8e0c14cc068a7aba6). OpenAI Codex produced the original guide, code, synthetic examples and test runs. AALWindfall authorized the submission and takes responsibility for it.
