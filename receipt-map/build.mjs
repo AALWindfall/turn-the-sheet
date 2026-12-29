@@ -34,10 +34,7 @@ const data = {
   policy: pinned('policy.json', policySha256), worker: b64(worker),
   LICENSE: b64(read('../LICENSE')), NOTICE: b64(read('../NOTICE')),
 };
-const mark = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 40" fill="none" stroke="#005c48" stroke-width="1.8" aria-hidden="true">' +
-  '<path d="M3 2h17l9 9v27H3zM20 2v9h9"/>' +
-  [0, 1, 2, 3, 4, 5].map(i => '<circle cx="' + (10 + (i%2)*10) + '" cy="' +
-    (14 + Math.floor(i/2)*7.7) + '" r="1.9" fill="' + ([0, 2, 5].includes(i) ? '#005c48' : 'none') + '"/>').join('') + '</svg>';
+const mark = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 42" aria-hidden="true" fill="none"><path fill="#3049d3" d="M5 1h17l12 12v24a4 4 0 0 1-4 4H5a4 4 0 0 1-4-4V5a4 4 0 0 1 4-4Z"/><path fill="#ffc451" d="M22 1v9a3 3 0 0 0 3 3h9Z"/><g fill="#fff"><circle cx="10.5" cy="12" r="2.6"/><circle cx="10.5" cy="21.5" r="2.6"/><circle cx="20" cy="31" r="2.6"/></g><g fill="#9eadff"><circle cx="20" cy="21.5" r="2.6"/><circle cx="10.5" cy="31" r="2.6"/></g></svg>';
 const escape = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const blocks = {
   ICON: b64(mark), MARK: mark, CLIENT: code, HASH: sha(code, 'base64'),

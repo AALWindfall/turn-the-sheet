@@ -152,7 +152,7 @@ export function reader(data, mode) {
   const title = task.imageId === 'slate' ? say('worksheet rule', '盲文规则') : say('Windows passage', 'Windows 原文');
   const bytes = task.end - task.start;
   id('arrival').textContent = !rank || missing ? say('Required text incomplete.', '所需原文不完整。') :
-    say('The ' + bytes + '-byte ' + title + ' is hit #' + rank + '.', bytes + ' 字节的' + title + '排在第 ' + rank + ' 条。');
+    say('The ' + bytes + '-byte ' + title + ' is hit #' + rank + '.', title + '共 ' + bytes + ' 字节，排在第 ' + rank + ' 条。');
   id('met').textContent = ok ? say('Within reach', '读得到') : say('Missed', '读不到');
   id('met').className = ok ? 'pass' : 'fail';
   id('locate').hidden = !rank || !!missing;
