@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; style-src 'unsafe-inline'; worker-src blob:; script-src 'sha256-@@HASH@@'">
+<title>Turn the Sheet · Which receipt covers this hit?</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,@@ICON@@">
+<style>
+@@CSS@@
+</style>
+</head>
+<body>
+<a class="skip" href="#main" data-zh="跳到核对区">Skip to the check</a>
+<header>
+  <a class="brand" href="https://turn-the-sheet.frankpistachio8.chatgpt.site/">
+    @@MARK@@<span>Turn the Sheet</span>
+  </a>
+  <nav aria-label="Turn the Sheet">
+    <a href="https://turn-the-sheet.frankpistachio8.chatgpt.site/" data-zh="一个字节">One byte</a>
+    <a href="https://turn-the-sheet.frankpistachio8.chatgpt.site/lab/#two-packs" data-zh="双包检索">Search lab</a>
+    <a href="https://github.com/AALWindfall/turn-the-sheet/tree/main/receipt-map" data-zh="源码 ↗">Source ↗</a>
+  </nav>
+  <button id="lang" lang="zh-Hans">中文</button>
+</header>
+<main id="main">
+  <div class="intro">
+    <div>
+      <p class="eyebrow" data-zh="Knolo　/　多来源回执核对">Knolo &nbsp;/&nbsp; Receipt map</p>
+      <h1><span data-zh="每条结果都能溯源吗">Can you trace every hit</span><em data-zh="？">?</em></h1>
+    </div>
+    <div class="tools">
+      <span class="device" data-zh="在本机检索 · 无需登录">Local search · No sign-in</span>
+      <a href="#audit" id="jump" data-zh="核验我的文件 ↓">Check my files ↓</a>
+    </div>
+  </div>
+  <p class="introcopy" data-zh="在本机用 Knolo 检索，模拟应用怎样展示结果。两张回执都有效，只附第一张会漏掉什么？">Run a real Knolo search locally. Simulate an app showing just the first of two valid receipts.</p>
+  <noscript>Turn on JavaScript to run the local checks. 需要 JavaScript 才能运行本地核验。</noscript>
+  <section class="controls" aria-labelledby="example-label">
+    <h2 class="sr" id="example-label" data-zh="检索示例">Search examples</h2>
+    <div class="examples" id="examples">
+      <button data-case="crlf" aria-pressed="true" data-zh="换行符">CRLF</button>
+      <button data-case="git" aria-pressed="false" data-zh="混合结果">Mixed hits</button>
+      <button data-case="none" aria-pressed="false" data-zh="零命中">Zero hits</button>
+      <button data-case="alias" aria-pressed="false" data-zh="同包异名">Aliases</button>
+      <button data-case="slate" aria-pressed="false" data-zh="盲文练习">Worksheet</button>
+    </div>
+    <form id="search" autocomplete="off">
+      <label class="line">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.6"/><path d="m15 15 6 6"/></svg>
+        <span class="sr" data-zh="检索问题">Question</span>
+        <input id="query" maxlength="4096" required spellcheck="false" value="CRLF fixtures">
+      </label>
+      <button class="primary" id="run" data-zh="重新检索">Search again</button>
+    </form>
+  </section>
+  <div id="info">
+    <button id="swap"><span aria-hidden="true">⇄</span> <span id="order"></span></button>
+    <span id="proof" role="status"></span>
+  </div>
+  <div id="warning" role="alert" hidden></div>
+  <section id="results" aria-labelledby="compare-label" hidden>
+    <h2 class="sr" id="compare-label" data-zh="三种展示方式">Three ways to show the results</h2>
+    <div class="compare" id="modes">
+      <button data-mode="first" aria-pressed="true">
+        <span data-zh="只附第一张">First receipt</span><strong></strong><small></small>
+      </button>
+      <button data-mode="paired" aria-pressed="false">
+        <span data-zh="逐包配对">Both receipts</span><strong></strong><small></small>
+      </button>
+      <button data-mode="only" aria-pressed="false">
+        <span id="target"></span><strong></strong><small></small>
+      </button>
+    </div>
+    <div class="hint">
+      <p id="reason" role="status"></p>
+      <button class="action" id="switch"></button>
+    </div>
+    <div id="reader" hidden>
+      <div class="budget">
+        <label for="cut" data-zh="读取原始结果前几条">Read first N raw hits</label>
+        <select id="cut"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+        <b id="met"></b>
+      </div>
+      <p id="arrival" role="status"></p>
+      <button id="locate"></button>
+      <button id="other"></button>
+    </div>
+    <div class="desk">
+      <div class="hitlist">
+        <h2 data-zh="检索结果">Search results</h2>
+        <div id="hits"></div>
+      </div>
+      <div class="ledger">
+        <h2 data-zh="来源回执">Source receipts</h2>
+        <div id="tickets"></div>
+      </div>
+    </div>
+    <p id="limit" class="fine"></p>
+    <details id="edit">
+      <summary data-zh="试着改掉一行，再检查输出">Edit a row and check the host output</summary>
+      <div class="panel">
+        <p data-zh="下方是同一次检索的逐包配对结果。改动后可与保留的原结果逐条核对。">Start with the paired output for this search. Change it, then compare it with the original response.</p>
+        <div class="buttons">
+          <button id="damage" data-zh="改一个字符">Change a character</button>
+          <button id="omit" data-zh="删去一张回执">Drop a receipt</button>
+          <button id="restore" data-zh="还原">Restore</button>
+        </div>
+        <label for="view" class="sr" data-zh="展示的 JSON">Displayed JSON</label>
+        <textarea id="view" rows="8" spellcheck="false" autocomplete="off" maxlength="200000"></textarea>
+        <div class="buttons">
+          <button class="primary" id="judge" data-zh="核对输出">Check output</button>
+          <span id="verdict" role="status"></span>
+        </div>
+      </div>
+    </details>
+    <details id="export">
+      <summary data-zh="保存本次检索，离线复验">Save this search for independent review</summary>
+      <div class="panel">
+        <p data-zh="压缩包包含当前选中方式的展示文件、脱敏回执、原始响应、知识包和许可。不会包含练习区的修改。问题、摘录和策略仍然可见，请妥善保管。">The ZIP contains the selected view, caller-redacted receipts, original response, packs and licenses. Edits in the exercise stay out. Keep it private. Questions, excerpts and policy remain visible.</p>
+        <p data-zh="单独保存下方 capture.json 的 SHA-256 摘要。校验时请使用先前保存的摘要。">Retain this SHA-256 of capture.json separately so you can check the exact search later.</p>
+        <code id="digest" tabindex="0"></code>
+        <button id="download" class="primary" data-zh="保存复查包">Save evidence ZIP</button>
+        <p class="fine" data-zh="只附第一张的文件故意不完整。解压后可用 paired.json 替换 display.json 进行对照。">The first-receipt view is deliberately incomplete. For a positive control, replace display.json with paired.json after extraction.</p>
+      </div>
+    </details>
+  </section>
+  <details id="audit">
+    <summary data-zh="核验我的文件">Check my files</summary>
+    <div class="panel">
+      <p data-zh="选择已解压的 capture.json、display.json，以及每份资料的 pack-N.v5 和 receipt-N.json。最多 8 份资料、共 32 MiB。输出只含统计、行号和错误类型。">Select the extracted capture.json, display.json and numbered pack-N.v5 and receipt-N.json files together. Up to eight sources and 32 MiB total. Reports show counts, positions and issue types only.</p>
+      <label for="pin" data-zh="之前独立保存的 capture.json 摘要">Independently saved capture.json SHA-256</label>
+      <input id="pin" autocomplete="off" spellcheck="false" maxlength="66">
+      <label for="files" data-zh="选择文件">Choose files</label>
+      <input type="file" multiple id="files">
+      <label for="top" data-zh="约定展示的前几条。展示文件必须恰好列出这些行，留空检查全部。">Agreed prefix. The display must contain exactly those leading rows. Leave empty for all.</label>
+      <input id="top" type="text" inputmode="numeric" maxlength="4" autocomplete="off">
+      <div class="buttons">
+        <button class="primary" id="inspect" data-zh="在本机核验">Verify locally</button>
+        <button id="clear" data-zh="清空">Clear</button>
+        <a href="https://github.com/AALWindfall/turn-the-sheet/tree/main/receipt-map#check-your-own-host" data-zh="文件格式 ↗">File format ↗</a>
+      </div>
+      <p role="status" id="audit-result"></p>
+      <pre id="report" tabindex="0" hidden></pre>
+    </div>
+  </details>
+  <details id="story">
+    <summary data-zh="原始案例与复现方法">Where this example came from</summary>
+    <div class="panel">
+      <p data-zh="上面的检索在本机运行 Knolo Tools 0.2.5，模拟三种展示方式。原始 Windows 示例只打印对象编号和第一张回执的编号。原文摘录来自本次实时检索。">This page runs Knolo Tools 0.2.5 locally. It models three host choices. The original Windows example printed object IDs and the first receipt ID. Excerpts here come from fresh searches.</p>
+      <p data-zh="另有一组真实的 MCP 记录。4 道题、2 种顺序，原示例所附回执覆盖了 22 条中的 11 条。用同批导出的两张回执重建，可对应全部 22 条。#4166 单独搜索 Windows，保留 16 条 Windows 结果，另 6 条来自 TrialAtlas。">In a separate MCP recording with four questions in both orders, the first receipt covered 11 of 22 hits. Reconstructing the mapping with both exports covered all 22. The Windows-only proposal retained all 16 Windows hits and excluded six TrialAtlas hits.</p>
+      <div class="buttons">
+        <a href="https://github.com/HiveForensics-AI/knolo-core/blob/978831c6cb32f3da5c7cd81d7ba4c0d2cb44da7b/examples/windows-node-ci-pack/query.mjs" data-zh="原示例 ↗">Original code ↗</a>
+        <a href="https://github.com/HiveForensics-AI/knolo-core/pull/4166" data-zh="单包方案 #4166 ↗">Proposal #4166 ↗</a>
+        <a href="https://github.com/AALWindfall/turn-the-sheet/tree/main/receipt-map#replay-the-recorded-example" data-zh="复验 24 份导出 ↗">Replay 24 exports ↗</a>
+      </div>
+      <p data-zh="回执可核验包内检索。跨包顺序和批次靠独立留存的完整响应核对。判断回答是否正确、用户看到了什么，还需要其他证据。">Receipts check the search within a pack. Cross-pack order and grouping rely on a separately retained response. Assess the answer and the rendered screen separately.</p>
+    </div>
+  </details>
+</main>
+<footer>
+  <p data-zh="在本机处理 · Knolo Core 6.2.4 与 CLI 6.2.11">On this device · Knolo Core 6.2.4 and CLI 6.2.11</p>
+  <details id="license">
+    <summary data-zh="作者与开源许可">Credits and licenses</summary>
+    <pre tabindex="0">@@NOTICE@@
+
+@@LICENSE@@
+
+@@BUILDER@@</pre>
+  </details>
+</footer>
+<script type="application/json" id="data">@@DATA@@</script>
+<script>@@CLIENT@@</script>
+</body>
+</html>
