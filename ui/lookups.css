@@ -1,12 +1,4 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-.top,
-nav {
-  flex-wrap: wrap;
-}
-.top {
-  border-bottom: 0;
-  padding: 19px 0 15px;
-}
 #openReads {
   display: flex;
   align-items: center;
@@ -14,31 +6,32 @@ nav {
   width: 100%;
   gap: 16px;
   border-radius: 6px;
-  padding: 12px 17px;
+  padding: 11px 16px;
   line-height: 1.4;
-  background: #e7eefb;
-  border: 1px solid #b7c8e5;
-  color: #193665;
+  background: var(--ink);
+  color: var(--paper);
 }
 #openReads:hover {
-  background: #dce7fa;
-  border-color: var(--blue);
+  background: #202e55;
 }
 #openReads .eyebrow {
-  color: #193f86;
+  color: var(--gold);
   padding-right: 16px;
-  border-right: 1px solid #93a9c9;
+  border-right: 1px solid #5c6a8d;
 }
 .hook {
   flex: 1;
 }
 .replayLink {
-  color: #153f90;
+  color: var(--paper);
   font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
 }
-.replayLink span:first-child {
+#openReads:hover .replayLink span {
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-underline-offset: 4px;
 }
 #readStep,
 .firstCaption {
@@ -58,23 +51,22 @@ nav {
   justify-content: space-between;
 }
 .ruleFits {
-  color: #005d44;
+  color: var(--blue);
 }
 .ruleHold {
-  color: #8b3209;
+  color: var(--bad);
 }
 #readCase {
   width: 780px;
   max-width: 94vw;
   max-height: 92vh;
   padding: 14px clamp(15px, 3vw, 30px) 20px;
-  border-top: 5px solid #214b98;
 }
 #readCase .eyebrow {
   color: var(--blue);
 }
 #readTitle {
-  font: 500 clamp(25px, 3vw, 34px) / 1.18 var(--serif);
+  font: 700 clamp(25px, 3vw, 32px) / 1.18 var(--display);
   letter-spacing: -0.02em;
   margin: 7px 0 8px;
 }
@@ -85,7 +77,7 @@ nav {
 }
 #readIntro {
   font-size: 15px;
-  color: #35455b;
+  color: var(--ink);
 }
 #readModes,
 #readFiles,
@@ -100,28 +92,26 @@ nav {
 }
 #readModes button,
 #readFiles button {
-  background: #fffef9;
-  border: 1px solid #98a5b0;
+  background: var(--paper);
+  border: 1px solid #aab9d8;
   font-size: 14px;
   padding: 7px 12px;
 }
 #readModes button:hover,
 #readFiles button:hover {
-  background: #e6edf5;
+  background: var(--bluewash);
 }
 #readModes button[aria-pressed='true'] {
   background: var(--blue);
   color: white;
   border-color: var(--blue);
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 #searchPhrase {
   font: 600 16px/1.45 var(--mono);
   padding: 11px 14px;
   color: var(--ink);
-  background: #eceee8;
-  border-left: 4px solid var(--ink);
+  background: var(--bg);
+  border-left: 3px solid var(--blue);
   overflow-wrap: anywhere;
 }
 #readCards {
@@ -133,8 +123,8 @@ nav {
 .lookupCard {
   min-width: 0;
   background: white;
-  border: 1px solid #bcc6cb;
-  border-radius: 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
   padding: 14px 15px;
   display: flex;
   flex-direction: column;
@@ -152,14 +142,14 @@ nav {
 .terms code {
   font: 500 14px/1.5 var(--mono);
   padding: 1px 5px;
-  color: #334358;
-  background: #eef1f4;
+  color: var(--ink);
+  background: var(--bg);
   border-radius: 4px;
 }
 .terms code.termDiff {
   font-weight: 700;
   color: #82330c;
-  background: #ffedcc;
+  background: var(--warn);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -175,12 +165,12 @@ nav {
   margin: 2px 0 4px;
 }
 .objectRange {
-  color: #445770;
+  color: var(--muted);
   font-size: 13px;
 }
 #readFinding {
-  background: #e7eefc;
-  color: #19293b;
+  background: var(--bluewash);
+  color: var(--ink);
   border-left: 4px solid var(--blue);
   padding: 12px 16px;
   font-size: 15px;
@@ -189,13 +179,17 @@ nav {
 #readFinding p {
   margin-top: 4px;
 }
+#readHeadline {
+  display: block;
+  overflow-wrap: anywhere;
+}
 #readFinding[data-result='review-return'] {
-  background: #fbefd8;
-  border-color: #965213;
+  background: var(--warn);
+  border-color: var(--gold);
 }
 #readFinding[data-result='same-read'] {
-  background: #e4f0e7;
-  border-color: var(--green);
+  background: var(--bluewash);
+  border-color: var(--blue);
 }
 #compareFiles {
   margin-top: 8px;
@@ -208,7 +202,7 @@ nav {
 }
 #compareCommand {
   display: block;
-  background: #f0f2ef;
+  background: var(--bg);
   padding: 10px;
   font-size: 14px;
 }
@@ -272,9 +266,11 @@ nav {
 @media (max-width: 420px) {
   #openReads .eyebrow {
     letter-spacing: 0.04em;
+    font-size: 12px;
   }
   .replayLink {
     font-size: 13px;
+    gap: 4px;
   }
   #readStep button {
     width: 100%;
