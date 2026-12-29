@@ -10,6 +10,8 @@ Turn the Sheet checks the text a Knolo host hands to the next reader. A search a
 2. **Try mixed hits.** All six rows match, but the required Git passage ranks fourth. Choose **Windows only**. The same 201 bytes arrive first. Three hits from the other pack are now out of scope.
 3. **Worksheet.** Keep both sources. Swap their order to move the 163-byte rule from fourth to second. Ask the Windows question to see why one order cannot serve both tasks.
 
+[![Three Windows results are left out when a host attaches a zero-hit TrialAtlas receipt. Attach both receipts to cover all three.](receipt-map.png)](https://turn-the-sheet.frankpistachio8.chatgpt.site/receipts/)
+
 **[Replay the recorded Windows example](receipt-map/README.md#replay-the-recorded-example)** or run fresh searches with Node.js 22.13+ from the [project ZIP](https://github.com/AALWindfall/turn-the-sheet/archive/refs/heads/main.zip).
 
 ```sh

@@ -1,6 +1,6 @@
 {
   "name": "turn-the-sheet",
-  "version": "1.9.0",
+  "version": "1.9.1",
   "private": true,
   "description": "Check the passages and receipts a Knolo host hands to a reader, from a Braille worksheet to your own V5 images.",
   "license": "Apache-2.0",

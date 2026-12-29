@@ -46,7 +46,7 @@ function demo(root) {
   assert.equal(data.rows.length, 50);
   assert.equal(data.rows.filter(x => x.expected === null).length, 10);
   const previous = pinned('Reading-window.html',
-    '672802e5dd7a32fee73ffb352a40f3ebbf24c0a40dc5c09b9a6e083072d8a1d5').toString('utf8');
+    'f3dacc0558ae4265325444122184979b00ddd7b9df27c58d91d34d7cef2e521e').toString('utf8');
   const prior = JSON.parse(/<script type="application\/json" id="samples">(.*?)<\/script>/s.exec(previous)[1]);
   assert.deepEqual(data.rows.map(({ id, query, expected }) => ({ id, query, expected })), prior.labels.fifty);
   const plan = {

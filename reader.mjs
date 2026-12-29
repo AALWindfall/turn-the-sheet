@@ -126,28 +126,28 @@ export function renderPositions(host, q, zh, marks, onChange, prefix = '') {
   }
 }
 export const positionStyles = `
-.probeLine{min-width:0;display:grid;grid-template-columns:46px minmax(120px,1fr) minmax(210px,1.35fr);align-items:center;gap:12px;border:0;border-bottom:1px solid #d1d5cb;padding:9px 1px;margin:0;break-inside:avoid}
-.probeMode{display:flex;align-items:center;gap:10px;background:#eef3ed;color:#174c40;border-radius:7px;padding:9px 12px;margin:8px 0 12px;font:14px/1.45 'Segoe UI',system-ui,'Microsoft YaHei',sans-serif;cursor:pointer}
-.probeMode input{accent-color:#174c40;flex:none;width:18px;height:18px;margin:0;cursor:pointer}
-.probeMode input:focus-visible{outline:3px solid #254baa;outline-offset:3px}
+.probeLine{min-width:0;display:grid;grid-template-columns:46px minmax(120px,1fr) minmax(210px,1.35fr);align-items:center;gap:12px;border:0;border-bottom:1px solid #d5dcee;padding:9px 1px;margin:0;break-inside:avoid}
+.probeMode{display:flex;align-items:center;gap:10px;background:#e9eeff;color:#2035ab;border-radius:5px;padding:9px 12px;margin:8px 0 12px;font:14px/1.45 'Segoe UI','Microsoft YaHei',system-ui,sans-serif;cursor:pointer}
+.probeMode input{accent-color:#3049d3;flex:none;width:18px;height:18px;margin:0;cursor:pointer}
+.probeMode input:focus-visible{outline:3px solid #3049d3;outline-offset:3px}
 .probeMode input:focus-visible+span{outline:0}
 .probeMode span{display:flex;flex-wrap:wrap;gap:1px 10px}
-.probeTip{color:#35455b}
-.probeLine:first-of-type{border-top:1px solid #d1d5cb}
+.probeTip{color:#506080}
+.probeLine:first-of-type{border-top:1px solid #d5dcee}
 .probeHidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .probeWhere{display:grid;gap:1px;font-size:16px;line-height:1.32}
-.probeWhere span{font-size:13px;color:#35455b}
-.probeMap{display:grid;grid-template-columns:repeat(2,14px);justify-content:center;gap:3px 6px}
-.probeMap span{display:grid;place-items:center;font:600 10px/1 Consolas,monospace;border:1px solid #929da4;width:14px;height:14px;border-radius:50%;background:white;color:#485567}
-.probeMap .probeMark{background:#194d98;color:white;outline:2px solid #194d98;border-color:white}
+.probeWhere span{font-size:13px;color:#506080}
+.probeMap{display:grid;grid-template-columns:repeat(2,16px);justify-content:center;gap:3px 6px}
+.probeMap span{display:grid;place-items:center;font:600 11px/1 Consolas,monospace;border:1px solid #92a1c3;width:16px;height:16px;border-radius:50%;background:white;color:#506080}
+.probeMap .probeMark{background:#3049d3;color:white;outline:2px solid #3049d3;border-color:white}
 .probeOptions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
 .probeOptions label{position:relative;cursor:pointer;display:block;margin:0}
 .probeOptions input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;margin:0}
-.probeOptions span,.probeOptions button.probeChoice{display:grid;min-width:0;place-items:center;text-align:center;min-height:42px;font-size:14px;line-height:1.22;font-weight:600;padding:5px 3px;color:#263a48;background:#fffef9;border:1px solid #98a39f;border-radius:7px}
-.probeOptions input:checked+span,.probeOptions button.probeChoice[aria-pressed=true]{text-decoration:underline;text-underline-offset:3px;background:#174c40;border-color:#174c40;color:white}
-.probeOptions input:focus-visible+span,.probeOptions button.probeChoice:focus-visible{outline:3px solid #254baa;outline-offset:2px}
-.probeOptions input:not(:disabled):hover+span,.probeOptions button.probeChoice:hover{box-shadow:inset 0 0 0 1px #174c40}
-.probeOptions input:disabled:not(:checked)+span{color:#555f68;background:transparent;border-color:#c9cfc8}
+.probeOptions span,.probeOptions button.probeChoice{display:grid;min-width:0;place-items:center;text-align:center;min-height:42px;font-size:14px;line-height:1.22;font-weight:600;padding:5px 3px;color:#141d38;background:#ffffff;border:1px solid #92a1c3;border-radius:5px}
+.probeOptions input:checked+span,.probeOptions button.probeChoice[aria-pressed=true]{text-decoration:underline;text-underline-offset:3px;background:#3049d3;border-color:#3049d3;color:white}
+.probeOptions input:focus-visible+span,.probeOptions button.probeChoice:focus-visible{outline:3px solid #3049d3;outline-offset:2px}
+.probeOptions input:not(:disabled):hover+span,.probeOptions button.probeChoice:hover{box-shadow:inset 0 0 0 1px #2035ab}
+.probeOptions input:disabled:not(:checked)+span{color:#506080;background:transparent;border-color:#d5dcee}
 .probeOptions input:disabled{cursor:default}
 @media(max-width:540px){
 .probeLine{grid-template-columns:40px minmax(0,1fr);gap:7px 10px;padding:8px 2px}
@@ -264,16 +264,22 @@ export function readerHTML(q, zh = false) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Turn the Sheet</title><style>
-*{box-sizing:border-box}body{font:16px/1.48 'Segoe UI',system-ui,'Microsoft YaHei',sans-serif;color:#19293b;background:#f6f5ef;margin:0;padding:clamp(10px,3vw,32px)}
-main{max-width:700px;margin:auto;padding:clamp(12px,3vw,30px);background:#fffef9;border:1px solid #cdcec3;border-top:5px solid #1d5c4c;border-radius:10px}
-header,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#tag,#progress{margin-right:auto;color:#174c40;letter-spacing:.04em;font-weight:650;font-size:14px}
-h1{font:500 clamp(25px,4vw,34px)/1.2 Georgia,serif;margin:18px 0 10px}p{margin:8px 0 16px;color:#35455b}
-button{font-weight:600;line-height:1.35;font-family:inherit;font-size:15px;cursor:pointer;border-radius:7px;padding:9px 12px;border:1px solid #9dafaa;color:#174c40;background:white}
-button:focus-visible{outline:3px solid #254baa;outline-offset:3px}
-#return{background:#194d40;color:white;border-color:#194d40}#return:disabled{background:#e3e6e1;color:#4a555e;cursor:default;border-color:#bfc7c0}
+*{box-sizing:border-box}body{font:16px/1.48 'Segoe UI','Microsoft YaHei',system-ui,sans-serif;color:#141d38;background:#f5f7fc;margin:0;padding:clamp(10px,3vw,32px)}
+main{max-width:700px;margin:auto;padding:clamp(12px,3vw,30px);background:#ffffff;border:1px solid #d5dcee;border-top:5px solid #3049d3;border-radius:8px}
+#tag{font-family:Consolas,'Microsoft YaHei',monospace}
+header,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#tag,#progress{margin-right:auto;color:#2035ab;letter-spacing:.04em;font-weight:650;font-size:14px}
+h1{font:700 clamp(24px,4vw,32px)/1.2 'Segoe UI Variable Display','Segoe UI','Microsoft YaHei',system-ui,sans-serif;letter-spacing:-.03em;margin:18px 0 10px}
+:lang(zh) h1{letter-spacing:normal}p{margin:8px 0 16px;color:#506080}
+button{font-weight:600;line-height:1.35;font-family:inherit;font-size:15px;cursor:pointer;border-radius:5px;padding:9px 12px;border:1px solid #92a1c3;color:#2035ab;background:white}
+button:hover:not(:disabled){background:#e9eeff;border-color:#3049d3}
+button:focus-visible{outline:3px solid #3049d3;outline-offset:3px}
+#return:hover:not(:disabled){background:#2035ab}
+#return{background:#3049d3;color:white;border-color:#3049d3}#return:disabled{background:#f5f7fc;color:#506080;cursor:default;border-color:#d5dcee}
 footer{margin-top:17px}#help{font-size:14px;margin-bottom:0}
+@media(max-width:490px){#tag{flex-basis:100%}header button{font-size:14px;padding:7px 12px}}
 ${positionStyles}
-@media print{body,main{background:white;color:black;padding:0;border:none}button,footer,#help{display:none}}
+@media print{body,main{background:white;color:black;padding:0;border:none}button,footer,#help{display:none}
+#tag,p,.probeMap span,.probeWhere span{color:black}.probeLine{border-color:#747474}}
 </style></head><body><main><header><span id="tag"></span><button id="language"></button><button id="print"></button></header>
 <h1 id="title"></h1><p id="intro"></p><div id="rows"></div><footer><span id="progress" role="status"></span><button id="return" disabled></button></footer><p id="help"></p></main>
 <noscript>Enable local JavaScript. 请启用本地 JavaScript。</noscript>
