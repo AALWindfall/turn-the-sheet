@@ -14,7 +14,13 @@ English section names are from that project. Turn the Sheet added the
 translations, two-pack experiments and viewer. See ORDER.md.
 https://github.com/jajazpua/ChangeProof/tree/2dda2e478dc3444a85d601c6a4fe0eeecadcd7a0/pilots/knolo-294
 
-Search-lab.html bundles code from @knolo/core 6.2.4, @knolo/cli 6.2.11
+trialatlas.v5 is an unchanged copy of pack/files.v5 from TrialAtlas
+by plasticmemories-0823 (Apache-2.0). The receipt map pairs it with the
+Windows example above. We recorded the two example scripts' output and
+redacted bundles separately. See receipt-map/README.md for provenance.
+https://github.com/plasticmemories-0823/trialatlas/tree/7efb49ae7ef0ea017277ab93d3c17015e2952041
+
+Search-lab.html and Receipt-map.html bundle @knolo/core 6.2.4, @knolo/cli 6.2.11
 and @knolo/tools 0.2.2 and 0.2.5. The browser build uses an in-memory
 adapter and a constant process ID for temporary filenames. No upstream
 command, reader or query implementation is patched on disk. See LICENSE

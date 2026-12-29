@@ -1,10 +1,29 @@
 # Turn the Sheet · 翻面核点
 
-**Will an agent still get the passage it needs after an upgrade or a second pack?**
+**Three Windows hits. One valid receipt. Zero of those hits on it.**
 
-The [TrialAtlas author](https://github.com/HiveForensics-AI/knolo-core/issues/294#issuecomment-7935976865) reproduced a finding from our earlier reader comparison. An upgrade dropped a passage in 40 of their 152 records. **In 28 of those 40, the first hit stayed the same.**
+**[Try Receipt map](https://turn-the-sheet.frankpistachio8.chatgpt.site/receipts/)** · [Download the offline page](https://github.com/AALWindfall/turn-the-sheet/raw/refs/heads/main/Receipt-map.html) · [Check your own host](receipt-map/README.md#check-your-own-host) · [Original worksheet and pin](#verify-the-evidence) · [中文演示](https://turn-the-sheet.frankpistachio8.chatgpt.site/receipts/#zh)
 
-[Check your own passages](LAB.md#ask-your-own-question) · [Test two packs together](ORDER.md#check-your-own-two-packs) · [See one result move from seventh to first](https://turn-the-sheet.frankpistachio8.chatgpt.site/order/)
+Turn the Sheet checks the text a Knolo host hands to the next reader. A search across two packs can print the right results beside the wrong receipt. Even with every receipt attached, a reader who stops at two hits can miss the passage it needs.
+
+1. **Attach both receipts.** The page runs Knolo Tools locally and simulates an app that keeps only the first receipt. TrialAtlas returned nothing for `CRLF fixtures`. Attach the Windows receipt and all three hits match.
+2. **Try mixed hits.** All six rows match, but the required Git passage ranks fourth. Choose **Windows only**. The same 201 bytes arrive first. Three hits from the other pack are now out of scope.
+3. **Worksheet.** Keep both sources. Swap their order to move the 163-byte rule from fourth to second. Ask the Windows question to see why one order cannot serve both tasks.
+
+**[Replay the recorded Windows example](receipt-map/README.md#replay-the-recorded-example)** or run fresh searches with Node.js 22.13+ from the [project ZIP](https://github.com/AALWindfall/turn-the-sheet/archive/refs/heads/main.zip).
+
+```sh
+npm ci --ignore-scripts --no-audit --no-fund
+node receipt-map/replay.mjs
+npm ci --prefix study --ignore-scripts --no-audit --no-fund
+node proof.mjs map
+```
+
+All 24 recorded receipts verify. The first receipt listed **11 of 22** displayed object IDs across eight cases. Reconstructing the pairing from both exports covers all 22. The [Windows-only proposal](https://github.com/HiveForensics-AI/knolo-core/pull/4166) instead keeps all 16 Windows hits. [A second example](https://github.com/HiveForensics-AI/knolo-core/pull/4512) checks the receipt even when another agent has already matched the quote. These checks concern delivery and attribution. Assess the answer separately.
+
+打开「回执核对」，依次点「附上两张回执」「试试混合结果」「只查 Windows」。前两步能把来源配齐，最后一步让只读前两条的助手读到目标原文。也可以选「盲文练习」，交换资料顺序，让规则从第 4 条移到第 2 条。私有资料请用可信的离线副本。
+
+## Why one byte matters
 
 **Both excerpts end in `}`. Only one can tell a reader where to check the paper.**
 
@@ -58,6 +77,8 @@ Edit a question or choose your own V5 image and policy. Identify the exact words
 
 ## Keep the right results after an upgrade
 
+The [TrialAtlas author](https://github.com/HiveForensics-AI/knolo-core/issues/294#issuecomment-7935976865) reproduced a finding from our earlier reader comparison. An upgrade dropped a passage in 40 of their 152 records. **In 28 of those 40, the first hit stayed the same.** [Check your own passages](LAB.md#ask-your-own-question) or [test two packs together](ORDER.md#check-your-own-two-packs).
+
 **42 questions pass before the upgrade. 42 pass after. Which answer disappeared?** [Download the offline comparison](https://github.com/AALWindfall/turn-the-sheet/raw/refs/heads/main/Reading-window.html) or [reproduce the searches](WINDOW.md). No upload is needed.
 
 In [jajazpua’s public ChangeProof question set](https://github.com/jajazpua/ChangeProof/tree/2dda2e478dc3444a85d601c6a4fe0eeecadcd7a0/pilots/knolo-294/search), Q35 loses its required chapter and Q30 gains one. Our comparison checks for a complete chapter within the chosen limit. Move the new reader from **3** hits to **4**. All 42 previous passes survive. Try **Braille worksheet** to see the risk on this pack, then [set your own requirements](WINDOW.md#set-your-own-requirements).
@@ -75,19 +96,19 @@ node --test receiver/check.test.mjs
 
 The twelve tests include a replay with the published Knolo CLI. Both [verification and citation](receiver/evidence.json) must match the saved outputs. The [offline page](receiver/README.md) reconstructs the recorded excerpts from the pinned image.
 
+[Original Apache-2.0 guide](field-guide.md) · [Pack](files.v5) · [Pin](pin.json) · [Verify and cite](evidence.json) · [Create fresh receipts](VERIFY.md) · [Third-party credits](NOTICE)
+
+```text
+sha256     9bd0f6c0649229f1d5f5b2b4e94ab12b4403ac86dfca3c0ae084fafc3a9e80c8
+stateRoot  sha256-20588febb4d54f7d98ae1150f56d8033a2185e59895cf1ebfe2e99117e1ab8f2
+```
+
 ### Optional checks
 
 - **Run a live repair.** [`node proof.mjs deliver`](DELIVERY.md) uses three MCP searches and three permitted reads of **1 + 19 + 149** bytes. All 534 rule bytes reach the parser. Denying a required read stops delivery.
 - **Try search alone.** [The optional host test](receiver/README.md#run-the-live-test) uses [Knolo PR #4170](https://github.com/HiveForensics-AI/knolo-core/pull/4170) and a different set of three fixed questions. Changing two limits delivers all three rules for 1,259 extra excerpt bytes. The test also shows when increasing the limits cannot help.
 - **Check the worksheet.** `npm run check` covers its tests, answer grid, receipt replay and live delivery.
 - **Check the upgrade and lab separately.** Install the [locked study and receiver dependencies](LAB.md#rebuild-and-audit), then run `npm run upgrade-check` and `npm run lab-check`. The latter rebuilds the offline page in memory and verifies the embedded worker against the native CLI.
-
-[Open guide](field-guide.md) · [Pack](files.v5) · [Pin](pin.json) · [Verify and cite](evidence.json) · [Create and audit fresh receipts](VERIFY.md)
-
-```text
-sha256     9bd0f6c0649229f1d5f5b2b4e94ab12b4403ac86dfca3c0ae084fafc3a9e80c8
-stateRoot  sha256-20588febb4d54f7d98ae1150f56d8033a2185e59895cf1ebfe2e99117e1ab8f2
-```
 
 ## Try the worksheet
 

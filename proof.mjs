@@ -1049,7 +1049,7 @@ try {
     if (
       flag === '--receipts' &&
       !receipts &&
-      ['demo', 'issue', 'accept', 'review', 'batch', 'trial', 'order'].includes(command)
+      ['demo', 'issue', 'accept', 'review', 'batch', 'trial', 'order', 'map'].includes(command)
     )
       receipts = dest;
     else if (flag === '--report' && !privateOutput && ['accept', 'review'].includes(command))
@@ -1075,6 +1075,13 @@ try {
     const result = coverageFiles(args);
     console.log(JSON.stringify(result, null, 2));
     if (!result.covered) process.exitCode = 1;
+  } else if (command === 'map' && args.length <= 1) {
+    try {
+      const { demo } = await import('./receipt-map/demo.mjs');
+      await demo({ root, scratch, session }, receipts, arg);
+    } catch {
+      throw new RowError('Check both installs, use a searchable question and choose a new output folder. See receipt-map/README.md.', 'map');
+    }
   } else if (command === 'order') {
     let hint = 'Install the root and study dependencies. See ORDER.md.';
     try {
@@ -1127,7 +1134,7 @@ try {
   } else if (command === 'decide' && args.length === 0) await decide();
   else
     throw new RowError(
-      'Use demo, review [private.json], issue <new-directory>, accept <private.json> <reply.json>, batch, trial, audit <receipt-directory>, compare [image before after], baseline <image before after>, coverage <image reviewed candidate> [entry start end], deliver [both] [image reviewed [entry start end]], scopes [check digest], order [check runDigest companion companionDigest ID] [--receipts new-directory], recover, readers, wording [codex absolute-path], verify, replay, inspect, decide, mount <new-directory> or record <new-directory>',
+      'Use demo, review [private.json], issue <new-directory>, accept <private.json> <reply.json>, batch, trial, audit <receipt-directory>, compare [image before after], baseline <image before after>, coverage <image reviewed candidate> [entry start end], deliver [both] [image reviewed [entry start end]], map [question] [--receipts new-directory], scopes [check digest], order [check runDigest companion companionDigest ID] [--receipts new-directory], recover, readers, wording [codex absolute-path], verify, replay, inspect, decide, mount <new-directory> or record <new-directory>',
       'usage'
     );
 } catch (error) {

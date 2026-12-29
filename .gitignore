@@ -37,3 +37,17 @@ npm-debug.log*
 /worksheet-result/
 /short.json
 /exact.json
+
+# Private handoff files in the receipt-map examples
+/review/
+/request.json
+/response.json
+/display.json
+/capture.json
+/paired.json
+/first.json
+/atlas.v5
+/atlas.json
+/windows.json
+/pack-*.v5
+/receipt-[0-9]*.json

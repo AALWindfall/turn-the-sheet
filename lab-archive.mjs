@@ -3,6 +3,7 @@
 // no archive input, no host paths and a fixed DOS date (1980-01-01).
 const utf8 = new TextEncoder();
 const names = /^(?:(?:plan|questions|policy)\.json|image\.v5|README\.txt|NOTICE|LICENSE|scope\/(?:report|visible-[1-6]-[12]|only-[1-6]-1)\.json|run\/(?:report|(?:before|after)-[1-8]-[1-6])\.json)$/;
+const mapFiles = /^(?:(?:capture|display|first|paired|receipt-[12])\.json|pack-[12]\.v5|README\.txt|NOTICE|LICENSE)$/;
 const table = Uint32Array.from({ length: 256 }, (_, n) => {
   for (let i = 0; i < 8; i++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1;
   return n;
@@ -20,12 +21,13 @@ function header(size) {
   return { data, short, long };
 }
 
-export function archive(entries) {
+export function archive(entries, kind = 'lab') {
+  const allowed = kind === 'map' ? mapFiles : names;
   const parts = [], index = [], seen = new Set();
   let offset = 0;
   if (!entries.length || entries.length > 64) throw new Error('Wrong file count');
   for (const { name, data } of entries) {
-    if (typeof name !== 'string' || !names.test(name) || seen.has(name) ||
+    if (typeof name !== 'string' || !allowed.test(name) || seen.has(name) ||
         !(data instanceof Uint8Array) || offset + data.length > 16 * 1024 * 1024) {
       throw new Error('Invalid export');
     }

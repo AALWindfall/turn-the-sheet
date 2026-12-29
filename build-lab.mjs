@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { build } from './receiver/node_modules/esbuild-wasm/lib/main.js';
+import { bundle } from './browser-bundle.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const read = (p) => readFileSync(join(root, p));
@@ -18,7 +18,7 @@ const pins = {
   "questions.json": "c211deb08cdbaddd14252182a1a3fed36e54434fcd2848d46be754c15da07cec",
   "windows-questions.json": "01ca236712baad77d2debcf00922daefed4663da3625903f25809ead4b359db6",
   "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
-  "package-lock.json": "39a0c67cb9f491e1561fb2191ae62281440d91d27065696b00bb6bd560be0775",
+  "package-lock.json": "3eec3b0061ff6116cf99db3ef4b2324b9bf6f7814e49494c2068cd5de54efd82",
   "receiver/package-lock.json": "3678bf0600d5ea2e588913c138ae77ccdfb3f2d5fcb4ab3736f9e20757882ccf",
   "study/package-lock.json": "1ec96837a6091b72469222b6a4e78e5265889996524f433d82b8b68497a430a3"
 };
@@ -34,46 +34,15 @@ for (const [prefix, version] of [['', '0.2.2'], ['study/', '0.2.5']]) {
 assert.equal(JSON.parse(text('node_modules/@knolo/cli/package.json')).version, '6.2.11');
 assert.equal(JSON.parse(text('receiver/node_modules/esbuild-wasm/package.json')).version, '0.25.12');
 
-async function bundle(worker) {
-  const paths = ['node:crypto', 'node:path', 'node:os', 'node:fs/promises'];
-  const options = worker ? {
-    alias: Object.fromEntries(paths.map((p) => [p, './memory-io.mjs'])),
-    define: { 'process.pid': '1' },
-  } : {};
-  const result = await build({
-    absWorkingDir: root, entryPoints: [worker ? 'lab-worker.mjs' : 'lab-ui.mjs'],
-    platform: 'browser', format: 'iife', bundle: true, write: false, metafile: true,
-    target: 'es2022', minify: true, legalComments: 'inline', ...options,
-  });
-  assert.equal(result.outputFiles.length, 1);
-  const { inputs, outputs } = result.metafile;
-  assert.deepEqual(Object.values(outputs)[0].imports, []);
-  const files = Object.keys(inputs).sort();
-  const deps = files.filter((p) => p.includes('node_modules/'));
-  const own = files.filter((p) => !deps.includes(p));
-  assert.deepEqual(own, worker
+function lab(worker) {
+  const expected = worker
     ? ['lab-engine.mjs', 'lab-worker.mjs', 'local-search.mjs', 'memory-io.mjs', 'passage-plan.mjs', 'scope-logic.mjs', 'search-checked.mjs', 'window-logic.mjs']
-    : ['lab-archive.mjs', 'lab-copy.mjs', 'lab-editor.mjs', 'lab-ui.mjs', 'lab-view.mjs']);
-  if (worker) {
-    // Include every transitive input (path + byte hash) from the installed
-    // upstream packages. Refuse stale or locally modified dependencies.
-    assert.equal(deps.length, 181);
-    assert.ok(deps.every((p) => /^(study\/)?node_modules\/@knolo\/(core|cli|tools)\//.test(p)));
-    const digest = sha(deps.map((p) => p + ' ' + sha(read(p)) + '\n').join(''));
-    assert.equal(digest, '3a036ddf8638751f66d7c9e82f2e6517e1bceea00d9a210e25efc674f8ba0c6f');
-    const resolved = new Set(deps.flatMap((p) => inputs[p].imports
-      .filter((i) => i.path === 'memory-io.mjs').map((i) => i.original)));
-    assert.deepEqual(resolved, new Set(paths));
-  } else {
-    assert.equal(deps.length, 0);
-  }
-  const js = result.outputFiles[0].text;
-  assert.ok(!/<\/script[\s>]/i.test(js) && !/\beval\s*\(|\bnew Function\s*\(/.test(js));
-  return js;
+    : ['lab-archive.mjs', 'lab-copy.mjs', 'lab-editor.mjs', 'lab-ui.mjs', 'lab-view.mjs'];
+  return bundle(worker, worker ? 'lab-worker.mjs' : 'lab-ui.mjs', expected);
 }
 
 const b64 = (data) => Buffer.from(data).toString('base64');
-const client = await bundle(false);
+const client = await lab(false);
 const version = JSON.parse(text('package.json')).version;
 assert.equal(version, JSON.parse(text('package-lock.json')).version);
 const samples = {
@@ -86,7 +55,7 @@ const samples = {
   sheet: { image: b64(read('files.v5')), questions: JSON.parse(text('questions.json')) },
   policy: b64(read('policy.json')),
   notice: b64(read('NOTICE')), license: b64(read('LICENSE')),
-  worker: b64(await bundle(true)),
+  worker: b64(await lab(true)),
 };
 const escape = (v) => v.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const blocks = {
