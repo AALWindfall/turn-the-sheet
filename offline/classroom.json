@@ -1,0 +1,1124 @@
+[
+  {
+    "capture": {
+      "version": 1,
+      "query": "Which paired observation can test both ends?",
+      "response": {
+        "version": 1,
+        "hits": [
+          {
+            "imageId": "skills",
+            "objectId": "sha256-99cdef3f91754506833e1993b868b293aff137318a1f89136ba6ef3d7b2942c4",
+            "kind": "chunk",
+            "excerpt": "source: skills/windows-npm-bin-shims/SKILL.md\nlocator: lines 38-50\n\n## Test it\n\nWrite both shims in the fixture directory: the POSIX script for Unix and a\n`.cmd` wrapper for Windows that forwards to the same script:\n\n```bat\n@echo off\n\"C:\\Program Files\\Git\\bin\\bash.exe\" \"%~dp0tool\" %*\n```\n\nKeep the tests' `PATH` isolated; embed an absolute interpreter path in the\nwrapper so it does not depend on `PATH`.",
+            "start": 0,
+            "end": 405,
+            "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c",
+            "planRoot": "sha256-f35d0cb516bd38df7aa3ee316bb81bbbd69926a360bf1e16099f2e89ddc9678a",
+            "resultRoot": "sha256-9ff3918785bc90baf3635d70d4334ff17bc7bf046a7861749bb179ad190f1ea3",
+            "receiptId": "qr_cdf37fde451541f9b163c22a",
+            "match": "partial"
+          },
+          {
+            "imageId": "skills",
+            "objectId": "sha256-2e07b51a0a45486a182bf6a276e955d1089b7d9e02e8355b2f9011f0f4ed967e",
+            "kind": "chunk",
+            "excerpt": "source: skills/windows-posix-test-assumptions/SKILL.md\nlocator: lines 1-5\n\n---\nname: windows-posix-test-assumptions\ndescription: Find and gate the POSIX-only assumptions that break a Node test suite on Windows.\n---",
+            "start": 0,
+            "end": 214,
+            "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c",
+            "planRoot": "sha256-f35d0cb516bd38df7aa3ee316bb81bbbd69926a360bf1e16099f2e89ddc9678a",
+            "resultRoot": "sha256-9ff3918785bc90baf3635d70d4334ff17bc7bf046a7861749bb179ad190f1ea3",
+            "receiptId": "qr_cdf37fde451541f9b163c22a",
+            "match": "partial"
+          },
+          {
+            "imageId": "slate",
+            "objectId": "sha256-7c2248f8e4455a76e48843340062097fd1451cf1abf15274e5ff5eedb3c7322a",
+            "kind": "chunk",
+            "excerpt": "source: cards/field-guide.md\nlocator: lines 83-97\n\n# Blank advances · Preserve width at both ends\n\nBoth sides must cover the same complete row between known boundaries. A blank advances by one cell. A missing observation is unknown and must never be filled with a blank. A cropped edge or unequal widths invalidate positional comparison. Do not trim, shift the shorter row, or compare only overlapping cells.\n\nUse one increasing string of site numbers per cell and exactly one ASCII space between cells. Write `0` for an explicitly blank cell. Alternatively enter a contiguous row of Unicode Braille patterns. U+2800 is a blank cell. An ordinary space is not a Braille pattern. Record the row length alongside Unicode when moving data between tools.\n\nExample: `0 1 0 0` needs `0 0 4 0` on the back. Dropping the last token could turn a four-cell job into an apparently plausible three-cell comparison. Reject the unequal pair even if every remaining mark looks right.\n\n空方占一个位置，未知方不能用零补齐。两面必须取自同一行的完整边界。不要裁掉开头或结尾的空方。\n\nProbe\n```json\n{\"front\":\"0 1 0 0\",\"back\":\"0 0 4\",\"dots\":6,\"order\":\"scan\",\"error\":\"width\"}\n`",
+            "start": 0,
+            "end": 1200,
+            "stateRoot": "sha256-20588febb4d54f7d98ae1150f56d8033a2185e59895cf1ebfe2e99117e1ab8f2",
+            "planRoot": "sha256-f35d0cb516bd38df7aa3ee316bb81bbbd69926a360bf1e16099f2e89ddc9678a",
+            "resultRoot": "sha256-accf5e16c9e148a65109d9884a61dcf7d8d178f0fd749ed2b0cfdda2a466905e",
+            "receiptId": "qr_4d13be3b0a374fa484a7b05b",
+            "match": "partial"
+          },
+          {
+            "imageId": "slate",
+            "objectId": "sha256-e0290d586e46ff02dbd0a930e3e7f7cd0dbfecd475d157a619001d4984cca955",
+            "kind": "chunk",
+            "excerpt": "source: cards/field-guide.md\nlocator: lines 98-117\n\n# Paired observation · Ask about two sites before showing a target\n\nUse a complete back record of whole cells in viewer coordinates. Keep the same face, top and boundaries. The only unknown is which end came first. Compare opposite record cells from the outside in. At the first unequal pair, take the first differing site in priority order.\n\nAsk about that site in both physical cells, counted from the left of the back. Withhold the target and predictions. For each answer, write 1 if it agrees with the record at that index, 0 otherwise. Use the table below. If either answer is unavailable use partial. If no pair differs use flat.\n\nOne wrong answer creates a conflict when the record is faithful. Two wrong answers can mimic the other order. Never certify a whole row from two sites. Stop on a conflict and check the source.\n\n从纸背左端数，查看指定两方的同一位置。先观察再对照。只错看一处会冲突，两处都看反仍可能误判。\n\nRule\n```json\n{\"id\":\"paired-sites/1\",\"priority\":[1,4,2,5,3,6,7,8],\"table\":{\"11\":\"scan\",\"00\":\"punch\",\"10\":\"conflict\",\"01\":\"conflict\",\"partial\":\"wait\",\"flat\":\"indistinguishable\"}}",
+            "start": 0,
+            "end": 1200,
+            "stateRoot": "sha256-20588febb4d54f7d98ae1150f56d8033a2185e59895cf1ebfe2e99117e1ab8f2",
+            "planRoot": "sha256-f35d0cb516bd38df7aa3ee316bb81bbbd69926a360bf1e16099f2e89ddc9678a",
+            "resultRoot": "sha256-accf5e16c9e148a65109d9884a61dcf7d8d178f0fd749ed2b0cfdda2a466905e",
+            "receiptId": "qr_4d13be3b0a374fa484a7b05b",
+            "match": "partial"
+          }
+        ],
+        "receipts": [
+          {
+            "imageId": "skills",
+            "receiptId": "qr_cdf37fde451541f9b163c22a",
+            "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c",
+            "planRoot": "sha256-f35d0cb516bd38df7aa3ee316bb81bbbd69926a360bf1e16099f2e89ddc9678a",
+            "resultRoot": "sha256-9ff3918785bc90baf3635d70d4334ff17bc7bf046a7861749bb179ad190f1ea3",
+            "match": "partial"
+          },
+          {
+            "imageId": "slate",
+            "receiptId": "qr_4d13be3b0a374fa484a7b05b",
+            "stateRoot": "sha256-20588febb4d54f7d98ae1150f56d8033a2185e59895cf1ebfe2e99117e1ab8f2",
+            "planRoot": "sha256-f35d0cb516bd38df7aa3ee316bb81bbbd69926a360bf1e16099f2e89ddc9678a",
+            "resultRoot": "sha256-accf5e16c9e148a65109d9884a61dcf7d8d178f0fd749ed2b0cfdda2a466905e",
+            "match": "partial"
+          }
+        ]
+      },
+      "pins": [
+        {
+          "image": "1be1d3583d0fc9fbb7d34923d611a2a752edf2600672b55b3746b991a5edf501",
+          "bundle": "15a1359720de79da497a4d30ac45942566b8097be6b0a1721063d84a573cabdd"
+        },
+        {
+          "image": "9bd0f6c0649229f1d5f5b2b4e94ab12b4403ac86dfca3c0ae084fafc3a9e80c8",
+          "bundle": "d109f4ed75630454fe9dacd61b6f882e05a80537790e118100e1d1de3bc2f535"
+        }
+      ]
+    },
+    "display": {
+      "query": "Which paired observation can test both ends?",
+      "sources": [
+        {
+          "imageId": "skills",
+          "receiptId": "qr_cdf37fde451541f9b163c22a"
+        },
+        {
+          "imageId": "slate",
+          "receiptId": "qr_4d13be3b0a374fa484a7b05b"
+        }
+      ],
+      "rows": [
+        {
+          "imageId": "skills",
+          "receiptId": "qr_cdf37fde451541f9b163c22a",
+          "objectId": "sha256-99cdef3f91754506833e1993b868b293aff137318a1f89136ba6ef3d7b2942c4",
+          "start": 0,
+          "end": 405,
+          "excerpt": "source: skills/windows-npm-bin-shims/SKILL.md\nlocator: lines 38-50\n\n## Test it\n\nWrite both shims in the fixture directory: the POSIX script for Unix and a\n`.cmd` wrapper for Windows that forwards to the same script:\n\n```bat\n@echo off\n\"C:\\Program Files\\Git\\bin\\bash.exe\" \"%~dp0tool\" %*\n```\n\nKeep the tests' `PATH` isolated; embed an absolute interpreter path in the\nwrapper so it does not depend on `PATH`."
+        },
+        {
+          "imageId": "skills",
+          "receiptId": "qr_cdf37fde451541f9b163c22a",
+          "objectId": "sha256-2e07b51a0a45486a182bf6a276e955d1089b7d9e02e8355b2f9011f0f4ed967e",
+          "start": 0,
+          "end": 214,
+          "excerpt": "source: skills/windows-posix-test-assumptions/SKILL.md\nlocator: lines 1-5\n\n---\nname: windows-posix-test-assumptions\ndescription: Find and gate the POSIX-only assumptions that break a Node test suite on Windows.\n---"
+        }
+      ]
+    },
+    "receipts": [
+      {
+        "version": "knolo-receipt-bundle-v1",
+        "type": "openclaw-knolo-query-v1",
+        "pack": {
+          "byteSha256": "1be1d3583d0fc9fbb7d34923d611a2a752edf2600672b55b3746b991a5edf501",
+          "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c"
+        },
+        "principal": "box:reader",
+        "policy": {
+          "version": 1,
+          "default": "deny",
+          "rules": [
+            {
+              "effect": "allow",
+              "action": "query",
+              "principal": "box:reader",
+              "kind": "chunk"
+            },
+            {
+              "effect": "allow",
+              "action": "read",
+              "principal": "box:reader",
+              "kind": "chunk"
+            }
+          ]
+        },
+        "redacted": {
+          "caller": true
+        },
+        "receipt": {
+          "version": "openclaw-knolo-query-v1",
+          "receiptId": "qr_cdf37fde451541f9b163c22a",
+          "createdAt": "2026-12-30T08:46:47.797Z",
+          "imageId": "skills",
+          "byteSha256": "1be1d3583d0fc9fbb7d34923d611a2a752edf2600672b55b3746b991a5edf501",
+          "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c",
+          "query": "Which paired observation can test both ends?",
+          "match": "partial",
+          "hitCount": 2,
+          "durationMs": 38,
+          "queryResult": {
+            "version": 1,
+            "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c",
+            "plan": {
+              "version": 1,
+              "source": "knowledge-image-v5",
+              "kind": "chunk",
+              "filters": [],
+              "search": null,
+              "limit": 2,
+              "textQuery": {
+                "mode": "partial",
+                "terms": [
+                  {
+                    "text": "paired",
+                    "phrase": false
+                  },
+                  {
+                    "text": "observation",
+                    "phrase": false
+                  },
+                  {
+                    "text": "test",
+                    "phrase": false
+                  },
+                  {
+                    "text": "both",
+                    "phrase": false
+                  },
+                  {
+                    "text": "ends",
+                    "phrase": false
+                  }
+                ],
+                "rank": "relevance"
+              }
+            },
+            "planRoot": "sha256-f35d0cb516bd38df7aa3ee316bb81bbbd69926a360bf1e16099f2e89ddc9678a",
+            "hits": [
+              {
+                "objectId": "sha256-99cdef3f91754506833e1993b868b293aff137318a1f89136ba6ef3d7b2942c4",
+                "kind": "chunk"
+              },
+              {
+                "objectId": "sha256-2e07b51a0a45486a182bf6a276e955d1089b7d9e02e8355b2f9011f0f4ed967e",
+                "kind": "chunk"
+              }
+            ],
+            "resultRoot": "sha256-9ff3918785bc90baf3635d70d4334ff17bc7bf046a7861749bb179ad190f1ea3"
+          },
+          "authorization": {
+            "version": 1,
+            "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c",
+            "policyRoot": "sha256-f8a22a5f1cc3700af15056343ba8372c80927fe5c618bd69a9ffeb46608df336",
+            "planRoot": "sha256-f35d0cb516bd38df7aa3ee316bb81bbbd69926a360bf1e16099f2e89ddc9678a",
+            "principal": "box:reader",
+            "action": "query",
+            "decision": "allow",
+            "allowedHits": [
+              {
+                "objectId": "sha256-99cdef3f91754506833e1993b868b293aff137318a1f89136ba6ef3d7b2942c4",
+                "kind": "chunk"
+              },
+              {
+                "objectId": "sha256-2e07b51a0a45486a182bf6a276e955d1089b7d9e02e8355b2f9011f0f4ed967e",
+                "kind": "chunk"
+              }
+            ],
+            "deniedHits": [],
+            "authorizationRoot": "sha256-7f2b2bee572cb872d791d41c02012add3db81be96dc3f01c892e5ba1914f526c"
+          },
+          "returned": [
+            {
+              "objectId": "sha256-99cdef3f91754506833e1993b868b293aff137318a1f89136ba6ef3d7b2942c4",
+              "start": 0,
+              "end": 405
+            },
+            {
+              "objectId": "sha256-2e07b51a0a45486a182bf6a276e955d1089b7d9e02e8355b2f9011f0f4ed967e",
+              "start": 0,
+              "end": 214
+            }
+          ]
+        }
+      },
+      {
+        "version": "knolo-receipt-bundle-v1",
+        "type": "openclaw-knolo-query-v1",
+        "pack": {
+          "byteSha256": "9bd0f6c0649229f1d5f5b2b4e94ab12b4403ac86dfca3c0ae084fafc3a9e80c8",
+          "stateRoot": "sha256-20588febb4d54f7d98ae1150f56d8033a2185e59895cf1ebfe2e99117e1ab8f2"
+        },
+        "principal": "box:reader",
+        "policy": {
+          "version": 1,
+          "default": "deny",
+          "rules": [
+            {
+              "effect": "allow",
+              "action": "query",
+              "principal": "box:reader",
+              "kind": "chunk"
+            },
+            {
+              "effect": "allow",
+              "action": "read",
+              "principal": "box:reader",
+              "kind": "chunk"
+            }
+          ]
+        },
+        "redacted": {
+          "caller": true
+        },
+        "receipt": {
+          "version": "openclaw-knolo-query-v1",
+          "receiptId": "qr_4d13be3b0a374fa484a7b05b",
+          "createdAt": "2026-12-30T08:46:47.818Z",
+          "imageId": "slate",
+          "byteSha256": "9bd0f6c0649229f1d5f5b2b4e94ab12b4403ac86dfca3c0ae084fafc3a9e80c8",
+          "stateRoot": "sha256-20588febb4d54f7d98ae1150f56d8033a2185e59895cf1ebfe2e99117e1ab8f2",
+          "query": "Which paired observation can test both ends?",
+          "match": "partial",
+          "hitCount": 2,
+          "durationMs": 20,
+          "queryResult": {
+            "version": 1,
+            "stateRoot": "sha256-20588febb4d54f7d98ae1150f56d8033a2185e59895cf1ebfe2e99117e1ab8f2",
+            "plan": {
+              "version": 1,
+              "source": "knowledge-image-v5",
+              "kind": "chunk",
+              "filters": [],
+              "search": null,
+              "limit": 2,
+              "textQuery": {
+                "mode": "partial",
+                "terms": [
+                  {
+                    "text": "paired",
+                    "phrase": false
+                  },
+                  {
+                    "text": "observation",
+                    "phrase": false
+                  },
+                  {
+                    "text": "test",
+                    "phrase": false
+                  },
+                  {
+                    "text": "both",
+                    "phrase": false
+                  },
+                  {
+                    "text": "ends",
+                    "phrase": false
+                  }
+                ],
+                "rank": "relevance"
+              }
+            },
+            "planRoot": "sha256-f35d0cb516bd38df7aa3ee316bb81bbbd69926a360bf1e16099f2e89ddc9678a",
+            "hits": [
+              {
+                "objectId": "sha256-7c2248f8e4455a76e48843340062097fd1451cf1abf15274e5ff5eedb3c7322a",
+                "kind": "chunk"
+              },
+              {
+                "objectId": "sha256-e0290d586e46ff02dbd0a930e3e7f7cd0dbfecd475d157a619001d4984cca955",
+                "kind": "chunk"
+              }
+            ],
+            "resultRoot": "sha256-accf5e16c9e148a65109d9884a61dcf7d8d178f0fd749ed2b0cfdda2a466905e"
+          },
+          "authorization": {
+            "version": 1,
+            "stateRoot": "sha256-20588febb4d54f7d98ae1150f56d8033a2185e59895cf1ebfe2e99117e1ab8f2",
+            "policyRoot": "sha256-f8a22a5f1cc3700af15056343ba8372c80927fe5c618bd69a9ffeb46608df336",
+            "planRoot": "sha256-f35d0cb516bd38df7aa3ee316bb81bbbd69926a360bf1e16099f2e89ddc9678a",
+            "principal": "box:reader",
+            "action": "query",
+            "decision": "allow",
+            "allowedHits": [
+              {
+                "objectId": "sha256-7c2248f8e4455a76e48843340062097fd1451cf1abf15274e5ff5eedb3c7322a",
+                "kind": "chunk"
+              },
+              {
+                "objectId": "sha256-e0290d586e46ff02dbd0a930e3e7f7cd0dbfecd475d157a619001d4984cca955",
+                "kind": "chunk"
+              }
+            ],
+            "deniedHits": [],
+            "authorizationRoot": "sha256-b29b9493a6fe3652114cc6f15c37c9741d2d05ad82814e2e2f80b6d9f4ebb99e"
+          },
+          "returned": [
+            {
+              "objectId": "sha256-7c2248f8e4455a76e48843340062097fd1451cf1abf15274e5ff5eedb3c7322a",
+              "start": 0,
+              "end": 1200
+            },
+            {
+              "objectId": "sha256-e0290d586e46ff02dbd0a930e3e7f7cd0dbfecd475d157a619001d4984cca955",
+              "start": 0,
+              "end": 1200
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "capture": {
+      "version": 1,
+      "query": "Which paired observation can test both ends?",
+      "response": {
+        "version": 1,
+        "hits": [
+          {
+            "imageId": "slate",
+            "objectId": "sha256-7c2248f8e4455a76e48843340062097fd1451cf1abf15274e5ff5eedb3c7322a",
+            "kind": "chunk",
+            "excerpt": "source: cards/field-guide.md\nlocator: lines 83-97\n\n# Blank advances · Preserve width at both ends\n\nBoth sides must cover the same complete row between known boundaries. A blank advances by one cell. A missing observation is unknown and must never be filled with a blank. A cropped edge or unequal widths invalidate positional comparison. Do not trim, shift the shorter row, or compare only overlapping cells.\n\nUse one increasing string of site numbers per cell and exactly one ASCII space between cells. Write `0` for an explicitly blank cell. Alternatively enter a contiguous row of Unicode Braille patterns. U+2800 is a blank cell. An ordinary space is not a Braille pattern. Record the row length alongside Unicode when moving data between tools.\n\nExample: `0 1 0 0` needs `0 0 4 0` on the back. Dropping the last token could turn a four-cell job into an apparently plausible three-cell comparison. Reject the unequal pair even if every remaining mark looks right.\n\n空方占一个位置，未知方不能用零补齐。两面必须取自同一行的完整边界。不要裁掉开头或结尾的空方。\n\nProbe\n```json\n{\"front\":\"0 1 0 0\",\"back\":\"0 0 4\",\"dots\":6,\"order\":\"scan\",\"error\":\"width\"}\n`",
+            "start": 0,
+            "end": 1200,
+            "stateRoot": "sha256-20588febb4d54f7d98ae1150f56d8033a2185e59895cf1ebfe2e99117e1ab8f2",
+            "planRoot": "sha256-f35d0cb516bd38df7aa3ee316bb81bbbd69926a360bf1e16099f2e89ddc9678a",
+            "resultRoot": "sha256-accf5e16c9e148a65109d9884a61dcf7d8d178f0fd749ed2b0cfdda2a466905e",
+            "receiptId": "qr_d896787bde9e47f4b293c581",
+            "match": "partial"
+          },
+          {
+            "imageId": "slate",
+            "objectId": "sha256-e0290d586e46ff02dbd0a930e3e7f7cd0dbfecd475d157a619001d4984cca955",
+            "kind": "chunk",
+            "excerpt": "source: cards/field-guide.md\nlocator: lines 98-117\n\n# Paired observation · Ask about two sites before showing a target\n\nUse a complete back record of whole cells in viewer coordinates. Keep the same face, top and boundaries. The only unknown is which end came first. Compare opposite record cells from the outside in. At the first unequal pair, take the first differing site in priority order.\n\nAsk about that site in both physical cells, counted from the left of the back. Withhold the target and predictions. For each answer, write 1 if it agrees with the record at that index, 0 otherwise. Use the table below. If either answer is unavailable use partial. If no pair differs use flat.\n\nOne wrong answer creates a conflict when the record is faithful. Two wrong answers can mimic the other order. Never certify a whole row from two sites. Stop on a conflict and check the source.\n\n从纸背左端数，查看指定两方的同一位置。先观察再对照。只错看一处会冲突，两处都看反仍可能误判。\n\nRule\n```json\n{\"id\":\"paired-sites/1\",\"priority\":[1,4,2,5,3,6,7,8],\"table\":{\"11\":\"scan\",\"00\":\"punch\",\"10\":\"conflict\",\"01\":\"conflict\",\"partial\":\"wait\",\"flat\":\"indistinguishable\"}}",
+            "start": 0,
+            "end": 1200,
+            "stateRoot": "sha256-20588febb4d54f7d98ae1150f56d8033a2185e59895cf1ebfe2e99117e1ab8f2",
+            "planRoot": "sha256-f35d0cb516bd38df7aa3ee316bb81bbbd69926a360bf1e16099f2e89ddc9678a",
+            "resultRoot": "sha256-accf5e16c9e148a65109d9884a61dcf7d8d178f0fd749ed2b0cfdda2a466905e",
+            "receiptId": "qr_d896787bde9e47f4b293c581",
+            "match": "partial"
+          },
+          {
+            "imageId": "skills",
+            "objectId": "sha256-99cdef3f91754506833e1993b868b293aff137318a1f89136ba6ef3d7b2942c4",
+            "kind": "chunk",
+            "excerpt": "source: skills/windows-npm-bin-shims/SKILL.md\nlocator: lines 38-50\n\n## Test it\n\nWrite both shims in the fixture directory: the POSIX script for Unix and a\n`.cmd` wrapper for Windows that forwards to the same script:\n\n```bat\n@echo off\n\"C:\\Program Files\\Git\\bin\\bash.exe\" \"%~dp0tool\" %*\n```\n\nKeep the tests' `PATH` isolated; embed an absolute interpreter path in the\nwrapper so it does not depend on `PATH`.",
+            "start": 0,
+            "end": 405,
+            "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c",
+            "planRoot": "sha256-f35d0cb516bd38df7aa3ee316bb81bbbd69926a360bf1e16099f2e89ddc9678a",
+            "resultRoot": "sha256-9ff3918785bc90baf3635d70d4334ff17bc7bf046a7861749bb179ad190f1ea3",
+            "receiptId": "qr_ba859008f11a4056a98130a2",
+            "match": "partial"
+          },
+          {
+            "imageId": "skills",
+            "objectId": "sha256-2e07b51a0a45486a182bf6a276e955d1089b7d9e02e8355b2f9011f0f4ed967e",
+            "kind": "chunk",
+            "excerpt": "source: skills/windows-posix-test-assumptions/SKILL.md\nlocator: lines 1-5\n\n---\nname: windows-posix-test-assumptions\ndescription: Find and gate the POSIX-only assumptions that break a Node test suite on Windows.\n---",
+            "start": 0,
+            "end": 214,
+            "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c",
+            "planRoot": "sha256-f35d0cb516bd38df7aa3ee316bb81bbbd69926a360bf1e16099f2e89ddc9678a",
+            "resultRoot": "sha256-9ff3918785bc90baf3635d70d4334ff17bc7bf046a7861749bb179ad190f1ea3",
+            "receiptId": "qr_ba859008f11a4056a98130a2",
+            "match": "partial"
+          }
+        ],
+        "receipts": [
+          {
+            "imageId": "slate",
+            "receiptId": "qr_d896787bde9e47f4b293c581",
+            "stateRoot": "sha256-20588febb4d54f7d98ae1150f56d8033a2185e59895cf1ebfe2e99117e1ab8f2",
+            "planRoot": "sha256-f35d0cb516bd38df7aa3ee316bb81bbbd69926a360bf1e16099f2e89ddc9678a",
+            "resultRoot": "sha256-accf5e16c9e148a65109d9884a61dcf7d8d178f0fd749ed2b0cfdda2a466905e",
+            "match": "partial"
+          },
+          {
+            "imageId": "skills",
+            "receiptId": "qr_ba859008f11a4056a98130a2",
+            "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c",
+            "planRoot": "sha256-f35d0cb516bd38df7aa3ee316bb81bbbd69926a360bf1e16099f2e89ddc9678a",
+            "resultRoot": "sha256-9ff3918785bc90baf3635d70d4334ff17bc7bf046a7861749bb179ad190f1ea3",
+            "match": "partial"
+          }
+        ]
+      },
+      "pins": [
+        {
+          "image": "9bd0f6c0649229f1d5f5b2b4e94ab12b4403ac86dfca3c0ae084fafc3a9e80c8",
+          "bundle": "d71ff78b4ea9b344d7890d75c3307faa62ee944d742286b96e30f281cae9d864"
+        },
+        {
+          "image": "1be1d3583d0fc9fbb7d34923d611a2a752edf2600672b55b3746b991a5edf501",
+          "bundle": "7bd5d1044c9c5412f9b0b6bb0e52eaf4b59e3894149c9e999766ebcc2c98f584"
+        }
+      ]
+    },
+    "display": {
+      "query": "Which paired observation can test both ends?",
+      "sources": [
+        {
+          "imageId": "slate",
+          "receiptId": "qr_d896787bde9e47f4b293c581"
+        },
+        {
+          "imageId": "skills",
+          "receiptId": "qr_ba859008f11a4056a98130a2"
+        }
+      ],
+      "rows": [
+        {
+          "imageId": "slate",
+          "receiptId": "qr_d896787bde9e47f4b293c581",
+          "objectId": "sha256-7c2248f8e4455a76e48843340062097fd1451cf1abf15274e5ff5eedb3c7322a",
+          "start": 0,
+          "end": 1200,
+          "excerpt": "source: cards/field-guide.md\nlocator: lines 83-97\n\n# Blank advances · Preserve width at both ends\n\nBoth sides must cover the same complete row between known boundaries. A blank advances by one cell. A missing observation is unknown and must never be filled with a blank. A cropped edge or unequal widths invalidate positional comparison. Do not trim, shift the shorter row, or compare only overlapping cells.\n\nUse one increasing string of site numbers per cell and exactly one ASCII space between cells. Write `0` for an explicitly blank cell. Alternatively enter a contiguous row of Unicode Braille patterns. U+2800 is a blank cell. An ordinary space is not a Braille pattern. Record the row length alongside Unicode when moving data between tools.\n\nExample: `0 1 0 0` needs `0 0 4 0` on the back. Dropping the last token could turn a four-cell job into an apparently plausible three-cell comparison. Reject the unequal pair even if every remaining mark looks right.\n\n空方占一个位置，未知方不能用零补齐。两面必须取自同一行的完整边界。不要裁掉开头或结尾的空方。\n\nProbe\n```json\n{\"front\":\"0 1 0 0\",\"back\":\"0 0 4\",\"dots\":6,\"order\":\"scan\",\"error\":\"width\"}\n`"
+        },
+        {
+          "imageId": "slate",
+          "receiptId": "qr_d896787bde9e47f4b293c581",
+          "objectId": "sha256-e0290d586e46ff02dbd0a930e3e7f7cd0dbfecd475d157a619001d4984cca955",
+          "start": 0,
+          "end": 1200,
+          "excerpt": "source: cards/field-guide.md\nlocator: lines 98-117\n\n# Paired observation · Ask about two sites before showing a target\n\nUse a complete back record of whole cells in viewer coordinates. Keep the same face, top and boundaries. The only unknown is which end came first. Compare opposite record cells from the outside in. At the first unequal pair, take the first differing site in priority order.\n\nAsk about that site in both physical cells, counted from the left of the back. Withhold the target and predictions. For each answer, write 1 if it agrees with the record at that index, 0 otherwise. Use the table below. If either answer is unavailable use partial. If no pair differs use flat.\n\nOne wrong answer creates a conflict when the record is faithful. Two wrong answers can mimic the other order. Never certify a whole row from two sites. Stop on a conflict and check the source.\n\n从纸背左端数，查看指定两方的同一位置。先观察再对照。只错看一处会冲突，两处都看反仍可能误判。\n\nRule\n```json\n{\"id\":\"paired-sites/1\",\"priority\":[1,4,2,5,3,6,7,8],\"table\":{\"11\":\"scan\",\"00\":\"punch\",\"10\":\"conflict\",\"01\":\"conflict\",\"partial\":\"wait\",\"flat\":\"indistinguishable\"}}"
+        }
+      ]
+    },
+    "receipts": [
+      {
+        "version": "knolo-receipt-bundle-v1",
+        "type": "openclaw-knolo-query-v1",
+        "pack": {
+          "byteSha256": "9bd0f6c0649229f1d5f5b2b4e94ab12b4403ac86dfca3c0ae084fafc3a9e80c8",
+          "stateRoot": "sha256-20588febb4d54f7d98ae1150f56d8033a2185e59895cf1ebfe2e99117e1ab8f2"
+        },
+        "principal": "box:reader",
+        "policy": {
+          "version": 1,
+          "default": "deny",
+          "rules": [
+            {
+              "effect": "allow",
+              "action": "query",
+              "principal": "box:reader",
+              "kind": "chunk"
+            },
+            {
+              "effect": "allow",
+              "action": "read",
+              "principal": "box:reader",
+              "kind": "chunk"
+            }
+          ]
+        },
+        "redacted": {
+          "caller": true
+        },
+        "receipt": {
+          "version": "openclaw-knolo-query-v1",
+          "receiptId": "qr_d896787bde9e47f4b293c581",
+          "createdAt": "2026-12-30T08:46:48.772Z",
+          "imageId": "slate",
+          "byteSha256": "9bd0f6c0649229f1d5f5b2b4e94ab12b4403ac86dfca3c0ae084fafc3a9e80c8",
+          "stateRoot": "sha256-20588febb4d54f7d98ae1150f56d8033a2185e59895cf1ebfe2e99117e1ab8f2",
+          "query": "Which paired observation can test both ends?",
+          "match": "partial",
+          "hitCount": 2,
+          "durationMs": 18,
+          "queryResult": {
+            "version": 1,
+            "stateRoot": "sha256-20588febb4d54f7d98ae1150f56d8033a2185e59895cf1ebfe2e99117e1ab8f2",
+            "plan": {
+              "version": 1,
+              "source": "knowledge-image-v5",
+              "kind": "chunk",
+              "filters": [],
+              "search": null,
+              "limit": 2,
+              "textQuery": {
+                "mode": "partial",
+                "terms": [
+                  {
+                    "text": "paired",
+                    "phrase": false
+                  },
+                  {
+                    "text": "observation",
+                    "phrase": false
+                  },
+                  {
+                    "text": "test",
+                    "phrase": false
+                  },
+                  {
+                    "text": "both",
+                    "phrase": false
+                  },
+                  {
+                    "text": "ends",
+                    "phrase": false
+                  }
+                ],
+                "rank": "relevance"
+              }
+            },
+            "planRoot": "sha256-f35d0cb516bd38df7aa3ee316bb81bbbd69926a360bf1e16099f2e89ddc9678a",
+            "hits": [
+              {
+                "objectId": "sha256-7c2248f8e4455a76e48843340062097fd1451cf1abf15274e5ff5eedb3c7322a",
+                "kind": "chunk"
+              },
+              {
+                "objectId": "sha256-e0290d586e46ff02dbd0a930e3e7f7cd0dbfecd475d157a619001d4984cca955",
+                "kind": "chunk"
+              }
+            ],
+            "resultRoot": "sha256-accf5e16c9e148a65109d9884a61dcf7d8d178f0fd749ed2b0cfdda2a466905e"
+          },
+          "authorization": {
+            "version": 1,
+            "stateRoot": "sha256-20588febb4d54f7d98ae1150f56d8033a2185e59895cf1ebfe2e99117e1ab8f2",
+            "policyRoot": "sha256-f8a22a5f1cc3700af15056343ba8372c80927fe5c618bd69a9ffeb46608df336",
+            "planRoot": "sha256-f35d0cb516bd38df7aa3ee316bb81bbbd69926a360bf1e16099f2e89ddc9678a",
+            "principal": "box:reader",
+            "action": "query",
+            "decision": "allow",
+            "allowedHits": [
+              {
+                "objectId": "sha256-7c2248f8e4455a76e48843340062097fd1451cf1abf15274e5ff5eedb3c7322a",
+                "kind": "chunk"
+              },
+              {
+                "objectId": "sha256-e0290d586e46ff02dbd0a930e3e7f7cd0dbfecd475d157a619001d4984cca955",
+                "kind": "chunk"
+              }
+            ],
+            "deniedHits": [],
+            "authorizationRoot": "sha256-b29b9493a6fe3652114cc6f15c37c9741d2d05ad82814e2e2f80b6d9f4ebb99e"
+          },
+          "returned": [
+            {
+              "objectId": "sha256-7c2248f8e4455a76e48843340062097fd1451cf1abf15274e5ff5eedb3c7322a",
+              "start": 0,
+              "end": 1200
+            },
+            {
+              "objectId": "sha256-e0290d586e46ff02dbd0a930e3e7f7cd0dbfecd475d157a619001d4984cca955",
+              "start": 0,
+              "end": 1200
+            }
+          ]
+        }
+      },
+      {
+        "version": "knolo-receipt-bundle-v1",
+        "type": "openclaw-knolo-query-v1",
+        "pack": {
+          "byteSha256": "1be1d3583d0fc9fbb7d34923d611a2a752edf2600672b55b3746b991a5edf501",
+          "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c"
+        },
+        "principal": "box:reader",
+        "policy": {
+          "version": 1,
+          "default": "deny",
+          "rules": [
+            {
+              "effect": "allow",
+              "action": "query",
+              "principal": "box:reader",
+              "kind": "chunk"
+            },
+            {
+              "effect": "allow",
+              "action": "read",
+              "principal": "box:reader",
+              "kind": "chunk"
+            }
+          ]
+        },
+        "redacted": {
+          "caller": true
+        },
+        "receipt": {
+          "version": "openclaw-knolo-query-v1",
+          "receiptId": "qr_ba859008f11a4056a98130a2",
+          "createdAt": "2026-12-30T08:46:48.808Z",
+          "imageId": "skills",
+          "byteSha256": "1be1d3583d0fc9fbb7d34923d611a2a752edf2600672b55b3746b991a5edf501",
+          "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c",
+          "query": "Which paired observation can test both ends?",
+          "match": "partial",
+          "hitCount": 2,
+          "durationMs": 36,
+          "queryResult": {
+            "version": 1,
+            "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c",
+            "plan": {
+              "version": 1,
+              "source": "knowledge-image-v5",
+              "kind": "chunk",
+              "filters": [],
+              "search": null,
+              "limit": 2,
+              "textQuery": {
+                "mode": "partial",
+                "terms": [
+                  {
+                    "text": "paired",
+                    "phrase": false
+                  },
+                  {
+                    "text": "observation",
+                    "phrase": false
+                  },
+                  {
+                    "text": "test",
+                    "phrase": false
+                  },
+                  {
+                    "text": "both",
+                    "phrase": false
+                  },
+                  {
+                    "text": "ends",
+                    "phrase": false
+                  }
+                ],
+                "rank": "relevance"
+              }
+            },
+            "planRoot": "sha256-f35d0cb516bd38df7aa3ee316bb81bbbd69926a360bf1e16099f2e89ddc9678a",
+            "hits": [
+              {
+                "objectId": "sha256-99cdef3f91754506833e1993b868b293aff137318a1f89136ba6ef3d7b2942c4",
+                "kind": "chunk"
+              },
+              {
+                "objectId": "sha256-2e07b51a0a45486a182bf6a276e955d1089b7d9e02e8355b2f9011f0f4ed967e",
+                "kind": "chunk"
+              }
+            ],
+            "resultRoot": "sha256-9ff3918785bc90baf3635d70d4334ff17bc7bf046a7861749bb179ad190f1ea3"
+          },
+          "authorization": {
+            "version": 1,
+            "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c",
+            "policyRoot": "sha256-f8a22a5f1cc3700af15056343ba8372c80927fe5c618bd69a9ffeb46608df336",
+            "planRoot": "sha256-f35d0cb516bd38df7aa3ee316bb81bbbd69926a360bf1e16099f2e89ddc9678a",
+            "principal": "box:reader",
+            "action": "query",
+            "decision": "allow",
+            "allowedHits": [
+              {
+                "objectId": "sha256-99cdef3f91754506833e1993b868b293aff137318a1f89136ba6ef3d7b2942c4",
+                "kind": "chunk"
+              },
+              {
+                "objectId": "sha256-2e07b51a0a45486a182bf6a276e955d1089b7d9e02e8355b2f9011f0f4ed967e",
+                "kind": "chunk"
+              }
+            ],
+            "deniedHits": [],
+            "authorizationRoot": "sha256-7f2b2bee572cb872d791d41c02012add3db81be96dc3f01c892e5ba1914f526c"
+          },
+          "returned": [
+            {
+              "objectId": "sha256-99cdef3f91754506833e1993b868b293aff137318a1f89136ba6ef3d7b2942c4",
+              "start": 0,
+              "end": 405
+            },
+            {
+              "objectId": "sha256-2e07b51a0a45486a182bf6a276e955d1089b7d9e02e8355b2f9011f0f4ed967e",
+              "start": 0,
+              "end": 214
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "capture": {
+      "version": 1,
+      "query": "Which paired observation can test both ends?",
+      "response": {
+        "version": 1,
+        "hits": [
+          {
+            "imageId": "slate",
+            "objectId": "sha256-7c2248f8e4455a76e48843340062097fd1451cf1abf15274e5ff5eedb3c7322a",
+            "kind": "chunk",
+            "excerpt": "source: cards/field-guide.md\nlocator: lines 83-97\n\n# Blank advances · Preserve width at both ends\n\nBoth sides must cover the same complete row between known boundaries. A blank advances by one cell. A missing observation is unknown and must never be filled with a blank. A cropped edge or unequal widths invalidate positional comparison. Do not trim, shift the shorter row, or compare only overlapping cells.\n\nUse one increasing string of site numbers per cell and exactly one ASCII space between cells. Write `0` for an explicitly blank cell. Alternatively enter a contiguous row of Unicode Braille patterns. U+2800 is a blank cell. An ordinary space is not a Braille pattern. Record the row length alongside Unicode when moving data between tools.\n\nExample: `0 1 0 0` needs `0 0 4 0` on the back. Dropping the last token could turn a four-cell job into an apparently plausible three-cell comparison. Reject the unequal pair even if every remaining mark looks right.\n\n空方占一个位置，未知方不能用零补齐。两面必须取自同一行的完整边界。不要裁掉开头或结尾的空方。\n\nProbe\n```json\n{\"front\":\"0 1 0 0\",\"back\":\"0 0 4\",\"dots\":6,\"order\":\"scan\",\"error\":\"width\"}\n",
+            "start": 0,
+            "end": 1199,
+            "stateRoot": "sha256-20588febb4d54f7d98ae1150f56d8033a2185e59895cf1ebfe2e99117e1ab8f2",
+            "planRoot": "sha256-f35d0cb516bd38df7aa3ee316bb81bbbd69926a360bf1e16099f2e89ddc9678a",
+            "resultRoot": "sha256-accf5e16c9e148a65109d9884a61dcf7d8d178f0fd749ed2b0cfdda2a466905e",
+            "receiptId": "qr_e265856db873415ba3ddd4da",
+            "match": "partial"
+          },
+          {
+            "imageId": "slate",
+            "objectId": "sha256-e0290d586e46ff02dbd0a930e3e7f7cd0dbfecd475d157a619001d4984cca955",
+            "kind": "chunk",
+            "excerpt": "source: cards/field-guide.md\nlocator: lines 98-117\n\n# Paired observation · Ask about two sites before showing a target\n\nUse a complete back record of whole cells in viewer coordinates. Keep the same face, top and boundaries. The only unknown is which end came first. Compare opposite record cells from the outside in. At the first unequal pair, take the first differing site in priority order.\n\nAsk about that site in both physical cells, counted from the left of the back. Withhold the target and predictions. For each answer, write 1 if it agrees with the record at that index, 0 otherwise. Use the table below. If either answer is unavailable use partial. If no pair differs use flat.\n\nOne wrong answer creates a conflict when the record is faithful. Two wrong answers can mimic the other order. Never certify a whole row from two sites. Stop on a conflict and check the source.\n\n从纸背左端数，查看指定两方的同一位置。先观察再对照。只错看一处会冲突，两处都看反仍可能误判。\n\nRule\n```json\n{\"id\":\"paired-sites/1\",\"priority\":[1,4,2,5,3,6,7,8],\"table\":{\"11\":\"scan\",\"00\":\"punch\",\"10\":\"conflict\",\"01\":\"conflict\",\"partial\":\"wait\",\"flat\":\"indistinguishable\"}",
+            "start": 0,
+            "end": 1199,
+            "stateRoot": "sha256-20588febb4d54f7d98ae1150f56d8033a2185e59895cf1ebfe2e99117e1ab8f2",
+            "planRoot": "sha256-f35d0cb516bd38df7aa3ee316bb81bbbd69926a360bf1e16099f2e89ddc9678a",
+            "resultRoot": "sha256-accf5e16c9e148a65109d9884a61dcf7d8d178f0fd749ed2b0cfdda2a466905e",
+            "receiptId": "qr_e265856db873415ba3ddd4da",
+            "match": "partial"
+          },
+          {
+            "imageId": "skills",
+            "objectId": "sha256-99cdef3f91754506833e1993b868b293aff137318a1f89136ba6ef3d7b2942c4",
+            "kind": "chunk",
+            "excerpt": "source: skills/windows-npm-bin-shims/SKILL.md\nlocator: lines 38-50\n\n## Test it\n\nWrite both shims in the fixture directory: the POSIX script for Unix and a\n`.cmd` wrapper for Windows that forwards to the same script:\n\n```bat\n@echo off\n\"C:\\Program Files\\Git\\bin\\bash.exe\" \"%~dp0tool\" %*\n```\n\nKeep the tests' `PATH` isolated; embed an absolute interpreter path in the\nwrapper so it does not depend on `PATH`.",
+            "start": 0,
+            "end": 405,
+            "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c",
+            "planRoot": "sha256-f35d0cb516bd38df7aa3ee316bb81bbbd69926a360bf1e16099f2e89ddc9678a",
+            "resultRoot": "sha256-9ff3918785bc90baf3635d70d4334ff17bc7bf046a7861749bb179ad190f1ea3",
+            "receiptId": "qr_439f7c8b6f4347158496ad8a",
+            "match": "partial"
+          },
+          {
+            "imageId": "skills",
+            "objectId": "sha256-2e07b51a0a45486a182bf6a276e955d1089b7d9e02e8355b2f9011f0f4ed967e",
+            "kind": "chunk",
+            "excerpt": "source: skills/windows-posix-test-assumptions/SKILL.md\nlocator: lines 1-5\n\n---\nname: windows-posix-test-assumptions\ndescription: Find and gate the POSIX-only assumptions that break a Node test suite on Windows.\n---",
+            "start": 0,
+            "end": 214,
+            "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c",
+            "planRoot": "sha256-f35d0cb516bd38df7aa3ee316bb81bbbd69926a360bf1e16099f2e89ddc9678a",
+            "resultRoot": "sha256-9ff3918785bc90baf3635d70d4334ff17bc7bf046a7861749bb179ad190f1ea3",
+            "receiptId": "qr_439f7c8b6f4347158496ad8a",
+            "match": "partial"
+          }
+        ],
+        "receipts": [
+          {
+            "imageId": "slate",
+            "receiptId": "qr_e265856db873415ba3ddd4da",
+            "stateRoot": "sha256-20588febb4d54f7d98ae1150f56d8033a2185e59895cf1ebfe2e99117e1ab8f2",
+            "planRoot": "sha256-f35d0cb516bd38df7aa3ee316bb81bbbd69926a360bf1e16099f2e89ddc9678a",
+            "resultRoot": "sha256-accf5e16c9e148a65109d9884a61dcf7d8d178f0fd749ed2b0cfdda2a466905e",
+            "match": "partial"
+          },
+          {
+            "imageId": "skills",
+            "receiptId": "qr_439f7c8b6f4347158496ad8a",
+            "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c",
+            "planRoot": "sha256-f35d0cb516bd38df7aa3ee316bb81bbbd69926a360bf1e16099f2e89ddc9678a",
+            "resultRoot": "sha256-9ff3918785bc90baf3635d70d4334ff17bc7bf046a7861749bb179ad190f1ea3",
+            "match": "partial"
+          }
+        ]
+      },
+      "pins": [
+        {
+          "image": "9bd0f6c0649229f1d5f5b2b4e94ab12b4403ac86dfca3c0ae084fafc3a9e80c8",
+          "bundle": "3bf37336bd58e5c6816e3a3de56f51ca835e1d7d5309989837ed29c7188fe946"
+        },
+        {
+          "image": "1be1d3583d0fc9fbb7d34923d611a2a752edf2600672b55b3746b991a5edf501",
+          "bundle": "cf853ba53ee755e6ed2d899a56dbb59a69a628afe297947a8449d0463d0c678f"
+        }
+      ]
+    },
+    "display": {
+      "query": "Which paired observation can test both ends?",
+      "sources": [
+        {
+          "imageId": "slate",
+          "receiptId": "qr_e265856db873415ba3ddd4da"
+        },
+        {
+          "imageId": "skills",
+          "receiptId": "qr_439f7c8b6f4347158496ad8a"
+        }
+      ],
+      "rows": [
+        {
+          "imageId": "slate",
+          "receiptId": "qr_e265856db873415ba3ddd4da",
+          "objectId": "sha256-7c2248f8e4455a76e48843340062097fd1451cf1abf15274e5ff5eedb3c7322a",
+          "start": 0,
+          "end": 1199,
+          "excerpt": "source: cards/field-guide.md\nlocator: lines 83-97\n\n# Blank advances · Preserve width at both ends\n\nBoth sides must cover the same complete row between known boundaries. A blank advances by one cell. A missing observation is unknown and must never be filled with a blank. A cropped edge or unequal widths invalidate positional comparison. Do not trim, shift the shorter row, or compare only overlapping cells.\n\nUse one increasing string of site numbers per cell and exactly one ASCII space between cells. Write `0` for an explicitly blank cell. Alternatively enter a contiguous row of Unicode Braille patterns. U+2800 is a blank cell. An ordinary space is not a Braille pattern. Record the row length alongside Unicode when moving data between tools.\n\nExample: `0 1 0 0` needs `0 0 4 0` on the back. Dropping the last token could turn a four-cell job into an apparently plausible three-cell comparison. Reject the unequal pair even if every remaining mark looks right.\n\n空方占一个位置，未知方不能用零补齐。两面必须取自同一行的完整边界。不要裁掉开头或结尾的空方。\n\nProbe\n```json\n{\"front\":\"0 1 0 0\",\"back\":\"0 0 4\",\"dots\":6,\"order\":\"scan\",\"error\":\"width\"}\n"
+        },
+        {
+          "imageId": "slate",
+          "receiptId": "qr_e265856db873415ba3ddd4da",
+          "objectId": "sha256-e0290d586e46ff02dbd0a930e3e7f7cd0dbfecd475d157a619001d4984cca955",
+          "start": 0,
+          "end": 1199,
+          "excerpt": "source: cards/field-guide.md\nlocator: lines 98-117\n\n# Paired observation · Ask about two sites before showing a target\n\nUse a complete back record of whole cells in viewer coordinates. Keep the same face, top and boundaries. The only unknown is which end came first. Compare opposite record cells from the outside in. At the first unequal pair, take the first differing site in priority order.\n\nAsk about that site in both physical cells, counted from the left of the back. Withhold the target and predictions. For each answer, write 1 if it agrees with the record at that index, 0 otherwise. Use the table below. If either answer is unavailable use partial. If no pair differs use flat.\n\nOne wrong answer creates a conflict when the record is faithful. Two wrong answers can mimic the other order. Never certify a whole row from two sites. Stop on a conflict and check the source.\n\n从纸背左端数，查看指定两方的同一位置。先观察再对照。只错看一处会冲突，两处都看反仍可能误判。\n\nRule\n```json\n{\"id\":\"paired-sites/1\",\"priority\":[1,4,2,5,3,6,7,8],\"table\":{\"11\":\"scan\",\"00\":\"punch\",\"10\":\"conflict\",\"01\":\"conflict\",\"partial\":\"wait\",\"flat\":\"indistinguishable\"}"
+        }
+      ]
+    },
+    "receipts": [
+      {
+        "version": "knolo-receipt-bundle-v1",
+        "type": "openclaw-knolo-query-v1",
+        "pack": {
+          "byteSha256": "9bd0f6c0649229f1d5f5b2b4e94ab12b4403ac86dfca3c0ae084fafc3a9e80c8",
+          "stateRoot": "sha256-20588febb4d54f7d98ae1150f56d8033a2185e59895cf1ebfe2e99117e1ab8f2"
+        },
+        "principal": "box:reader",
+        "policy": {
+          "version": 1,
+          "default": "deny",
+          "rules": [
+            {
+              "effect": "allow",
+              "action": "query",
+              "principal": "box:reader",
+              "kind": "chunk"
+            },
+            {
+              "effect": "allow",
+              "action": "read",
+              "principal": "box:reader",
+              "kind": "chunk"
+            }
+          ]
+        },
+        "redacted": {
+          "caller": true
+        },
+        "receipt": {
+          "version": "openclaw-knolo-query-v1",
+          "receiptId": "qr_e265856db873415ba3ddd4da",
+          "createdAt": "2026-12-30T08:46:49.760Z",
+          "imageId": "slate",
+          "byteSha256": "9bd0f6c0649229f1d5f5b2b4e94ab12b4403ac86dfca3c0ae084fafc3a9e80c8",
+          "stateRoot": "sha256-20588febb4d54f7d98ae1150f56d8033a2185e59895cf1ebfe2e99117e1ab8f2",
+          "query": "Which paired observation can test both ends?",
+          "match": "partial",
+          "hitCount": 2,
+          "durationMs": 21,
+          "queryResult": {
+            "version": 1,
+            "stateRoot": "sha256-20588febb4d54f7d98ae1150f56d8033a2185e59895cf1ebfe2e99117e1ab8f2",
+            "plan": {
+              "version": 1,
+              "source": "knowledge-image-v5",
+              "kind": "chunk",
+              "filters": [],
+              "search": null,
+              "limit": 2,
+              "textQuery": {
+                "mode": "partial",
+                "terms": [
+                  {
+                    "text": "paired",
+                    "phrase": false
+                  },
+                  {
+                    "text": "observation",
+                    "phrase": false
+                  },
+                  {
+                    "text": "test",
+                    "phrase": false
+                  },
+                  {
+                    "text": "both",
+                    "phrase": false
+                  },
+                  {
+                    "text": "ends",
+                    "phrase": false
+                  }
+                ],
+                "rank": "relevance"
+              }
+            },
+            "planRoot": "sha256-f35d0cb516bd38df7aa3ee316bb81bbbd69926a360bf1e16099f2e89ddc9678a",
+            "hits": [
+              {
+                "objectId": "sha256-7c2248f8e4455a76e48843340062097fd1451cf1abf15274e5ff5eedb3c7322a",
+                "kind": "chunk"
+              },
+              {
+                "objectId": "sha256-e0290d586e46ff02dbd0a930e3e7f7cd0dbfecd475d157a619001d4984cca955",
+                "kind": "chunk"
+              }
+            ],
+            "resultRoot": "sha256-accf5e16c9e148a65109d9884a61dcf7d8d178f0fd749ed2b0cfdda2a466905e"
+          },
+          "authorization": {
+            "version": 1,
+            "stateRoot": "sha256-20588febb4d54f7d98ae1150f56d8033a2185e59895cf1ebfe2e99117e1ab8f2",
+            "policyRoot": "sha256-f8a22a5f1cc3700af15056343ba8372c80927fe5c618bd69a9ffeb46608df336",
+            "planRoot": "sha256-f35d0cb516bd38df7aa3ee316bb81bbbd69926a360bf1e16099f2e89ddc9678a",
+            "principal": "box:reader",
+            "action": "query",
+            "decision": "allow",
+            "allowedHits": [
+              {
+                "objectId": "sha256-7c2248f8e4455a76e48843340062097fd1451cf1abf15274e5ff5eedb3c7322a",
+                "kind": "chunk"
+              },
+              {
+                "objectId": "sha256-e0290d586e46ff02dbd0a930e3e7f7cd0dbfecd475d157a619001d4984cca955",
+                "kind": "chunk"
+              }
+            ],
+            "deniedHits": [],
+            "authorizationRoot": "sha256-b29b9493a6fe3652114cc6f15c37c9741d2d05ad82814e2e2f80b6d9f4ebb99e"
+          },
+          "returned": [
+            {
+              "objectId": "sha256-7c2248f8e4455a76e48843340062097fd1451cf1abf15274e5ff5eedb3c7322a",
+              "start": 0,
+              "end": 1199
+            },
+            {
+              "objectId": "sha256-e0290d586e46ff02dbd0a930e3e7f7cd0dbfecd475d157a619001d4984cca955",
+              "start": 0,
+              "end": 1199
+            }
+          ]
+        }
+      },
+      {
+        "version": "knolo-receipt-bundle-v1",
+        "type": "openclaw-knolo-query-v1",
+        "pack": {
+          "byteSha256": "1be1d3583d0fc9fbb7d34923d611a2a752edf2600672b55b3746b991a5edf501",
+          "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c"
+        },
+        "principal": "box:reader",
+        "policy": {
+          "version": 1,
+          "default": "deny",
+          "rules": [
+            {
+              "effect": "allow",
+              "action": "query",
+              "principal": "box:reader",
+              "kind": "chunk"
+            },
+            {
+              "effect": "allow",
+              "action": "read",
+              "principal": "box:reader",
+              "kind": "chunk"
+            }
+          ]
+        },
+        "redacted": {
+          "caller": true
+        },
+        "receipt": {
+          "version": "openclaw-knolo-query-v1",
+          "receiptId": "qr_439f7c8b6f4347158496ad8a",
+          "createdAt": "2026-12-30T08:46:49.799Z",
+          "imageId": "skills",
+          "byteSha256": "1be1d3583d0fc9fbb7d34923d611a2a752edf2600672b55b3746b991a5edf501",
+          "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c",
+          "query": "Which paired observation can test both ends?",
+          "match": "partial",
+          "hitCount": 2,
+          "durationMs": 39,
+          "queryResult": {
+            "version": 1,
+            "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c",
+            "plan": {
+              "version": 1,
+              "source": "knowledge-image-v5",
+              "kind": "chunk",
+              "filters": [],
+              "search": null,
+              "limit": 2,
+              "textQuery": {
+                "mode": "partial",
+                "terms": [
+                  {
+                    "text": "paired",
+                    "phrase": false
+                  },
+                  {
+                    "text": "observation",
+                    "phrase": false
+                  },
+                  {
+                    "text": "test",
+                    "phrase": false
+                  },
+                  {
+                    "text": "both",
+                    "phrase": false
+                  },
+                  {
+                    "text": "ends",
+                    "phrase": false
+                  }
+                ],
+                "rank": "relevance"
+              }
+            },
+            "planRoot": "sha256-f35d0cb516bd38df7aa3ee316bb81bbbd69926a360bf1e16099f2e89ddc9678a",
+            "hits": [
+              {
+                "objectId": "sha256-99cdef3f91754506833e1993b868b293aff137318a1f89136ba6ef3d7b2942c4",
+                "kind": "chunk"
+              },
+              {
+                "objectId": "sha256-2e07b51a0a45486a182bf6a276e955d1089b7d9e02e8355b2f9011f0f4ed967e",
+                "kind": "chunk"
+              }
+            ],
+            "resultRoot": "sha256-9ff3918785bc90baf3635d70d4334ff17bc7bf046a7861749bb179ad190f1ea3"
+          },
+          "authorization": {
+            "version": 1,
+            "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c",
+            "policyRoot": "sha256-f8a22a5f1cc3700af15056343ba8372c80927fe5c618bd69a9ffeb46608df336",
+            "planRoot": "sha256-f35d0cb516bd38df7aa3ee316bb81bbbd69926a360bf1e16099f2e89ddc9678a",
+            "principal": "box:reader",
+            "action": "query",
+            "decision": "allow",
+            "allowedHits": [
+              {
+                "objectId": "sha256-99cdef3f91754506833e1993b868b293aff137318a1f89136ba6ef3d7b2942c4",
+                "kind": "chunk"
+              },
+              {
+                "objectId": "sha256-2e07b51a0a45486a182bf6a276e955d1089b7d9e02e8355b2f9011f0f4ed967e",
+                "kind": "chunk"
+              }
+            ],
+            "deniedHits": [],
+            "authorizationRoot": "sha256-7f2b2bee572cb872d791d41c02012add3db81be96dc3f01c892e5ba1914f526c"
+          },
+          "returned": [
+            {
+              "objectId": "sha256-99cdef3f91754506833e1993b868b293aff137318a1f89136ba6ef3d7b2942c4",
+              "start": 0,
+              "end": 405
+            },
+            {
+              "objectId": "sha256-2e07b51a0a45486a182bf6a276e955d1089b7d9e02e8355b2f9011f0f4ed967e",
+              "start": 0,
+              "end": 214
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

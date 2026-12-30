@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { lesson, lessonStatus, lessonView } from './lesson-view.mjs';
+import { lesson, lessonStatus, lessonView, readerFolder } from './lesson-view.mjs';
 import { archive } from '../lab-archive.mjs';
 import { compare, question } from './map.mjs';
 import { parse, encode, evidenceFiles } from './files.mjs';
@@ -253,8 +253,9 @@ id('hits').onclick = event => {
     { name: 'README.txt', data: utf8.encode(
       'Turn the Sheet / One search hit\nKeep this local. The export includes your query.\n' +
       'stdout.json is the unedited hit from Receipt map, serialized as JSON.\n' +
-      'Use Check my files in Quote-check.html, or from the installed project run\n' +
-      'node quote/check.mjs DIR/stdout.json DIR/image.v5 DIR/receipt.json\n' +
+      'Use Check my files in Quote-check.html or a trusted review.mjs from Turn the Sheet.\n' +
+      'From Node.js 22.13+ run the following with DIR set to your extracted folder.\n' +
+      'node review.mjs --quote DIR/stdout.json DIR/image.v5 DIR/receipt.json\n' +
       'Use the full capture and its separately kept digest to check order or omissions.\n') },
   ];
   download(archive(files, 'hit'), 'sheet-hit-' + rank + '-' + run.digest.slice(0, 10) + '.zip');
@@ -273,15 +274,17 @@ function saveSearch(top) {
   for (const name of ['LICENSE', 'NOTICE']) files.push({ name, data: bytes(kit[name]) });
   files.push({ name: 'README.txt', data: utf8.encode(
     'Turn the Sheet / Receipt map\nPrivate search data. Retain the original capture digest separately.\n' +
+    'Use a trusted review.mjs from Turn the Sheet 1.12.0 or later with Node.js 22.13+.\n' +
+    'https://github.com/AALWindfall/turn-the-sheet\n' +
     (top ? 'Worksheet exercise. The reader got only the prefix in display.json.\n' +
       'Recheck the independently chosen row budget and the separately saved digest.\n' +
-      'node receipt-map/check.mjs DIRECTORY CAPTURE_SHA256 --top ' + top + ' --worksheet\n' +
+      'node review.mjs DIRECTORY CAPTURE_SHA256 --top ' + top + ' --worksheet\n' +
       'Remove --worksheet to check delivery alone. No simulated observations are included.\n' :
-      'Use Check my files on Receipt-map.html or run node receipt-map/check.mjs DIRECTORY CAPTURE_SHA256\n' +
-      'from the installed project. First-only ID lists are incomplete. Try paired.json as display.json.\n') +
+      'Use Check my files on Receipt-map.html or run node review.mjs DIRECTORY CAPTURE_SHA256\n' +
+      'First-only ID lists are incomplete. Try paired.json as display.json.\n') +
     'The capture and the exported files cannot establish their own origin.\n') });
-  const kind = top ? 'reader-' + top : mode;
-  download(archive(files, 'map'), 'sheet-' + kind + '-' + run.digest.slice(0, 10) + '.zip');
+  const name = top ? readerFolder(top, run.digest) : 'sheet-' + mode + '-' + run.digest.slice(0, 10);
+  download(archive(files, 'map'), name + '.zip');
 }
 function download(blob, name) {
   const a = document.createElement('a');

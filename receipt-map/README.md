@@ -39,23 +39,26 @@ With the back facing you and the top edge up, count cells from the left. Check e
 ### Recheck exactly what the reader got
 
 1. Open **Save and replay** in the classroom. Keep the hit limit and the full digest of `capture.json` separately. Choose **Save reader view + evidence** and unzip it. The ZIP includes the full search, images and receipts. Only `display.json` represents the handoff. Simulated replies stay out of the ZIP.
-2. From the project root with Node.js 22.13+ and npm, install once. Replace `DIR` with the extracted folder and `DIGEST` with the value you kept. Use your original limit in both commands.
+2. Use Node.js 22.13+ and a [trusted copy of `review.mjs`](../offline/README.md). The classroom fills in the command for you. Save it independently. Place the script beside the extracted folder and run the command from there. If you renamed the folder, adjust its name in the command.
+3. To try both checks, replace `DIR` with the extracted evidence folder and `DIGEST` with the value you kept. Use your original limit in both commands.
 
 ```sh
-npm ci --ignore-scripts --no-audit --no-fund
-node receipt-map/check.mjs DIR DIGEST --top 2
-node receipt-map/check.mjs DIR DIGEST --top 2 --worksheet
+node review.mjs DIR DIGEST --top 2
+node review.mjs DIR DIGEST --top 2 --worksheet
 ```
 
 The first command checks delivery. The second also tests the worksheet task against the original image and question. For Windows first, expect `delivery.ok` to be true and `request.state` to be `missed`. With the worksheet first, expect `ask` at 1,200 or `short` at 1,199.
+
+If the browser download shows `node receipt-map/check.mjs`, replace that part with `node review.mjs`. Keep all arguments. The installed checker uses the same comparison logic.
 
 With `--worksheet`, exit **0** means the reader can ask the question. Exit **1** means the delivered text is insufficient or the display differs. A mismatch produces `request: null`. Exit **2** means the invocation or evidence could not be checked. The search receipts cover each image separately. The independent capture is what lets you check cross-image order. A ZIP and a digest from the same untrusted sender cannot establish origin.
 
 ### Repeat with a live MCP server
 
-After the root install, run the first command for Tools 0.2.2. Add the study install to match the browser’s Tools 0.2.5.
+Install from the project root to run Tools 0.2.2. Add the study install to match the browser’s Tools 0.2.5.
 
 ```sh
+npm ci --ignore-scripts --no-audit --no-fund
 node proof.mjs classroom
 npm ci --prefix study --ignore-scripts --no-audit --no-fund
 node proof.mjs classroom study
@@ -107,6 +110,8 @@ In the page, **Save this search** exports the selected view as `display.json`. T
 ## Check your own host
 
 Use only material you have permission to keep. Keep the input and output paths outside version control. These example names are relative to the working directory. Use a trusted local copy of the checker. Caller-redacted receipts still include the question, policy and principal. The evidence folder also contains the images and excerpts.
+
+Creating a new capture with `save.mjs` requires the root install. Once you have it, you can check it on a separate machine with just Node.js and `review.mjs`. Replace `node receipt-map/check.mjs` in the examples below with `node review.mjs`.
 
 1. At the trusted search boundary, save the exact `knolo_search` arguments and tool result. Send explicit image IDs and a positive integer limit. Keep the IDs in request order and the limit as sent. If the adapter applies a lower cap, [supply that cap separately](#when-the-host-caps-the-request). For example, `{"query":"CRLF fixtures","imageIds":["trialatlas","skills"],"limit":3}`. Supply either the MCP result containing `structuredContent` or that v1 body directly. When both content forms are present they must agree.
 2. Before audit rotation, [export each receipt](https://github.com/HiveForensics-AI/knolo-core/blob/978831c6cb32f3da5c7cd81d7ba4c0d2cb44da7b/docs/guides/receipt-bundle.md) with `--redact`. Keep the matching V5 files, including every zero-hit source. List the image and export pairs in response order. For two sources, run

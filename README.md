@@ -7,16 +7,26 @@
 1. **Follow one quote.** In the [OpenAI Agents JS example](https://github.com/HiveForensics-AI/knolo-core/blob/978831c6cb32f3da5c7cd81d7ba4c0d2cb44da7b/examples/openai_agents_js/smoke.ts#L124-L167), two MCP sessions agree on a refund quote. With **Windows first**, the app prints a Windows receipt for zero hits. [Replay the runs](https://turn-the-sheet.frankpistachio8.chatgpt.site/quote/) and switch to **Policy first**. This time the printed ID matches. [Proposal #4512](https://github.com/HiveForensics-AI/knolo-core/pull/4512) follows the hit’s own receipt in either order.
 2. **Give a reader two results.** [Run a local search](https://turn-the-sheet.frankpistachio8.chatgpt.site/receipts/#worksheet-en) in a Windows guide and our Braille pack. Both rows match. A teacher still needs a rule at #4. Choose **Worksheet first** to put it at #2, then **Try one byte less**. When can you ask a second reader to check two spots?
 
+[Download the project](https://github.com/AALWindfall/turn-the-sheet/archive/refs/heads/main.zip) and extract it. Double-click [Quote-check.html](Quote-check.html) or [Receipt-map.html](Receipt-map.html) → **Worksheet** for the interactive version.
+
+**Recheck the evidence offline.** From the extracted project root, use Node.js 22.13+ with no package install.
+
+```sh
+node review.mjs
+```
+
+This verifies and cites **51 recorded receipts** against the included V5 files. Each classroom handoff passes both row checks. The reader gets **0, 163 or 162** of the 163 rule bytes. Only the middle case supplies the complete rule. [Check your own files or reproduce the reader](offline/README.md).
+
 [![The complete rule reaches the reader at hit 2. Check the upper-left site in cells 1 and 4 on the back of the simulated sheet.](worksheet-check.png)](https://turn-the-sheet.frankpistachio8.chatgpt.site/receipts/#worksheet-en)
 
-[Download the project](https://github.com/AALWindfall/turn-the-sheet/archive/refs/heads/main.zip) and extract it. Open [Quote-check.html](Quote-check.html) or [Receipt-map.html](Receipt-map.html) → **Worksheet** offline. To reproduce both examples from the project root, use Node.js 22.13+ and npm.
+**Run a fresh search.** To start the local MCP server and issue the queries again, use npm.
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund
 npm run walkthrough
 ```
 
-The command runs **four fresh MCP searches** and verifies and cites eight receipts. The root install uses Tools 0.2.2, where the rule moves from #3 to #1. [Repeat with Tools 0.2.5](receipt-map/README.md#read-the-worksheet) to match the browser’s #4 to #2. The command then checks two **recordings** against their original exports. The refund policy and classroom are synthetic. No model or account is required.
+The walkthrough runs **four MCP searches** and verifies and cites eight receipts. The root install uses Tools 0.2.2, where the rule moves from #3 to #1. [Repeat with Tools 0.2.5](receipt-map/README.md#read-the-worksheet) to match the browser’s #4 to #2. The command then checks two **recordings** against their original exports. The refund policy and classroom are synthetic. No model or account is required.
 
 | What do you have? | What can you check? |
 | --- | --- |
@@ -25,7 +35,7 @@ The command runs **four fresh MCP searches** and verifies and cites eight receip
 | [A reader with a limit](receipt-map/README.md#read-the-worksheet) | Replay just the delivered rows, then check whether they contain a usable rule. |
 | [A research pack and the original files](https://github.com/HiveForensics-AI/knolo-core/pull/4814) | The proposed CLI build compares the names and exact bytes of all supplied sources. |
 
-[核对一句引文](https://turn-the-sheet.frankpistachio8.chatgpt.site/quote/#zh)时，先看「Windows 在前」为什么会附上一张零命中的回执。[再试盲文练习](https://turn-the-sheet.frankpistachio8.chatgpt.site/receipts/#worksheet-zh)，把练习放在前面，然后少给一个字节。两条结果都能对上，助手还知道该问哪两处吗？私有资料请使用可信的离线副本。
+[核对一句引文](https://turn-the-sheet.frankpistachio8.chatgpt.site/quote/#zh)时，先看「Windows 在前」为什么会附上一张零命中的回执。[再试盲文练习](https://turn-the-sheet.frankpistachio8.chatgpt.site/receipts/#worksheet-zh)，把练习放在前面，然后少给一个字节。两条结果都能对上，助手还知道该问哪两处吗？私有资料请使用可信的离线副本。 解压完整项目后，有 Node.js 22.13 或更新版本就能用 `node review.mjs` 离线复查 51 张已保存的回执。要重新检索，请按上方说明安装依赖，再运行 `npm run walkthrough`。
 
 ## Which receipt covers each hit?
 

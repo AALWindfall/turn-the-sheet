@@ -2,6 +2,7 @@
 // Compare the same local task set at actual, independently executed search limits.
 import assert from 'node:assert/strict';
 import { eligible } from './passage-plan.mjs';
+import { file } from './read-file.mjs';
 import { bounded, finish, json, prepare, record, shape } from './window-logic.mjs';
 import { createHash } from 'node:crypto';
 import { lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -11,14 +12,6 @@ import { pathToFileURL } from 'node:url';
 
 const sha = (data) => createHash('sha256').update(data).digest('hex');
 const MiB = 1024 * 1024;
-
-function file(path, max) {
-  const st = lstatSync(path);
-  assert.ok(st.isFile() && bounded(st.size, max));
-  const bytes = readFileSync(path);
-  assert.equal(bytes.length, st.size);
-  return bytes;
-}
 
 export { file, json, prepare, shape };
 export { assess, cross } from './window-logic.mjs';

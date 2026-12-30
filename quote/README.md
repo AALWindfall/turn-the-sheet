@@ -8,7 +8,9 @@ The [original example](https://github.com/HiveForensics-AI/knolo-core/blob/97883
 
 ## Replay the six runs
 
-From the project root with Node.js 22.13+ and npm, run
+To include all six runs in the offline review, extract the full project ZIP and run `node review.mjs` with Node.js 22.13+. [See the other recorded checks](../offline/README.md).
+
+To see the quote results alone, use the installed CLI. From the project root with Node.js 22.13+ and npm, run
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund
@@ -29,7 +31,7 @@ After installation, the replay needs no network, model or account. It restores 4
 
 Use a trusted local copy for private material. The checker reports counts, positions and a reason. Keep raw files, configs and audit logs private. A caller-redacted receipt can still contain the query, principal and policy.
 
-**Have the original MCP config?** Save the host’s JSON when it is printed. Before the audit rotates, run
+**Have the original MCP config?** Use the installed version for this mode. Save the host’s JSON when it is printed. Before the audit rotates, run
 
 ```sh
 node quote/check.mjs stdout.json --config knolo-mcp.json
@@ -37,11 +39,13 @@ node quote/check.mjs stdout.json --config knolo-mcp.json
 
 Use your own trusted local MCP config and audit directory. This command reads the record for the printed ID. It checks the record digest, agent, principal and exact mount pins. Another mount of the same bytes cannot replace it. The CLI exports in memory. No server starts, no rebuild runs and no files are written. Repeating a search gives it a new ID.
 
-**Have an export?** Select the three files in **Check my files** or run
+**Have an export?** Select the three files in **Check my files** or use a trusted copy of the [standalone reader](../offline/README.md) with Node.js 22.13+. No npm install is needed.
 
 ```sh
-node quote/check.mjs stdout.json image.v5 receipt.json
+node review.mjs --quote stdout.json image.v5 receipt.json
 ```
+
+After the root install, `node quote/check.mjs stdout.json image.v5 receipt.json` performs the same check. A matching quote alone cannot tell you whether the file is the one you approved.
 
 1. Use one UTF-8 JSON object for `stdout.json`. Supply the original smoke output or **one hit** from `structuredContent.hits`. Preserve the printed `excerpt` and `receiptId`. For a native hit, use `writeFileSync('stdout.json', JSON.stringify(hit) + '\n', { flag: 'wx', mode: 0o600 })` from Node’s `node:fs`. An earlier search hit checks only that stage of the handoff.
 2. Use the exact Knowledge Image for the printed receipt as `image.v5`. Check its pin against an independent source.

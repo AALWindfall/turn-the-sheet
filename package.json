@@ -1,6 +1,6 @@
 {
   "name": "turn-the-sheet",
-  "version": "1.11.0",
+  "version": "1.12.0",
   "private": true,
   "description": "Check the passages and receipts a Knolo host hands to a reader, from a Braille worksheet to your own V5 images.",
   "license": "Apache-2.0",
@@ -11,6 +11,7 @@
   "scripts": {
     "build": "node ui/build-ui.mjs",
     "test": "node ui/build-ui.mjs --check && node --test quote/inspect.test.mjs quote/cases.test.mjs receipt-map/map.test.mjs receipt-map/evidence.test.mjs receipt-map/save.test.mjs receipt-map/targets.test.mjs receipt-map/lesson.test.mjs slate.test.mjs spots.test.mjs crosscheck.test.mjs minimum.test.mjs transfer.test.mjs receipt-diff.test.mjs baseline.test.mjs notice.test.mjs recovery.test.mjs coverage.test.mjs locator.test.mjs delivery.test.mjs delivery-reader.test.mjs receiver/check.test.mjs",
+    "test:offline": "node --test offline/review.test.mjs",
     "walkthrough": "node proof.mjs classroom && node quote/replay.mjs && node receipt-map/replay.mjs",
     "quotes": "node quote/replay.mjs",
     "map": "node receipt-map/replay.mjs && node proof.mjs map",

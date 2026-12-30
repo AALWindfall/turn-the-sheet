@@ -68,6 +68,9 @@
 #takeaway[open] { flex-basis:100%; max-width:100%; margin-top:6px; padding:0 16px 15px; border:1px solid var(--edge); border-radius:9px; background:white }
 #takeaway summary { min-height:44px; gap:8px }
 #takeaway code { overflow-wrap:anywhere; display:block; line-height:1.55; white-space:pre-wrap; padding:9px 12px; background:var(--paper); border-radius:4px; margin:10px 0 }
+#lesson-command, #lesson-digest { user-select:all }
+#takeaway .reader-help { margin-top:12px; display:flex; align-items:center; gap:8px 22px; flex-wrap:wrap }
+#takeaway .reader-help a { min-height:36px; max-width:100%; display:inline-flex; align-items:center; overflow-wrap:anywhere; text-decoration:underline; text-underline-offset:3px }
 #save-view { margin:0 0 12px }
 #lesson[aria-busy="true"] .paper-check { opacity:.75 }
 #lesson[aria-busy="true"] .lesson-proof::before { content:none }

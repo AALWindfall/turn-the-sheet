@@ -4,7 +4,7 @@
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
-const { mkdtempSync, readFileSync, rmSync, writeFileSync } = require('node:fs');
+const { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const { join, resolve } = require('node:path');
 const { pathToFileURL } = require('node:url');
@@ -78,7 +78,9 @@ async function exercise(browser) {
     if (!(await p.locator('#takeaway').evaluate(n => n.open))) await p.click('#takeaway summary');
     const digest = await text('#lesson-digest');
     assert.equal(digest, await text('#digest'));
-    assert.equal(await text('#lesson-command'), 'node receipt-map/check.mjs DIR DIGEST --top ' + top + ' --worksheet');
+    const folder = 'sheet-reader-' + top + '-' + digest.slice(0, 10);
+    const command = await text('#lesson-command');
+    assert.equal(command, 'node review.mjs ' + folder + ' ' + digest + ' --top ' + top + ' --worksheet');
     assert.equal(await p.getAttribute('#lesson', 'data-state'), state);
     const [item] = await Promise.all([p.waitForEvent('download'), p.click('#save-view')]);
     assert.equal(item.suggestedFilename(), 'sheet-reader-' + top + '-' + digest.slice(0, 10) + '.zip');
@@ -90,8 +92,11 @@ async function exercise(browser) {
     assert.deepEqual(display.rows, paired.rows.slice(0, top));
     assert.deepEqual(display.sources, paired.sources);
     assert.deepEqual(display.rows.map(h => h.imageId), ids);
-    const dir = mkdtempSync(join(tmpdir(), 'sheet-lesson-'));
+    const cwd = mkdtempSync(join(tmpdir(), 'sheet-lesson-'));
+    const dir = join(cwd, folder);
     try {
+      mkdirSync(dir);
+      writeFileSync(join(cwd, 'review.mjs'), readFileSync(join(root, 'review.mjs')), { flag: 'wx' });
       for (const [name, data] of files) writeFileSync(join(dir, name), data, { flag: 'wx', mode: 0o600 });
       const check = (expected, ...args) => {
         const cli = spawnSync(process.execPath, [join(root, 'receipt-map/check.mjs'), dir, digest, ...args],
@@ -101,6 +106,12 @@ async function exercise(browser) {
         return JSON.parse(cli.stdout);
       };
       const result = check(state === 'ask' ? 0 : 1, '--worksheet', '--top', String(top));
+      // Replay the exact displayed arguments without a shell or installed dependencies.
+      assert.ok(files.get('README.txt').toString().includes('node review.mjs DIRECTORY CAPTURE_SHA256 --top ' + top));
+      const portable = spawnSync(process.execPath, command.split(' ').slice(1),
+        { cwd, windowsHide: true, encoding: 'utf8', timeout: 30000 });
+      assert.equal(portable.status, state === 'ask' ? 0 : 1, portable.stderr);
+      assert.deepEqual(JSON.parse(portable.stdout), result);
       assert.equal(result.request.state, state);
       assert.equal(result.delivery.ok, true);
       assert.deepEqual(result.delivery, check(0, '--top', String(top)));
@@ -112,7 +123,7 @@ async function exercise(browser) {
       writeFileSync(join(dir, 'changed.json'), JSON.stringify(edited), { flag: 'wx', mode: 0o600 });
       assert.equal(check(1, '--top', String(top), '--display', join(dir, 'changed.json'), '--worksheet').request, null);
     } finally {
-      rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
+      rmSync(cwd, { recursive: true, force: true, maxRetries: 3 });
     }
     return { display, digest };
   }
@@ -124,6 +135,7 @@ async function exercise(browser) {
     assert.match(item.suggestedFilename(), new RegExp('^sheet-hit-' + rank + '-[0-9a-f]{10}[.]zip$'));
     const files = unpack(readFileSync(await item.path()), 'hit');
     await item.delete();
+    assert.ok(files.get('README.txt').toString().includes('node review.mjs --quote DIR/stdout.json'));
     const hit = JSON.parse(files.get('stdout.json'));
     assert.equal(hit.imageId, source);
     if (capture) {

@@ -3,7 +3,7 @@
 import { mount, writeFile, bundlePath, imagePath, clear } from '../memory-io.mjs';
 import { audit, verifyResponse } from './verify.mjs';
 
-async function stage(_i, image, bundle) {
+export async function stage(_i, image, bundle) {
   mount(image, new Uint8Array());
   await writeFile(bundlePath, bundle);
   return { dir: '/test', pack: imagePath, file: bundlePath };

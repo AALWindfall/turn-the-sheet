@@ -66,6 +66,13 @@ const outcomes = {
   wait: ['One site is unclear. Wait for another look.', '还有一处看不清，暂缓判断。'],
 };
 
+// The example command contains only the generated folder name, digest and
+// row count. Never put a query, filename supplied by a user or JSON in it.
+export function readerFolder(top, digest) {
+  if (!Number.isSafeInteger(top) || top < 1 || !/^[a-f0-9]{64}$/.test(digest)) throw Error();
+  return 'sheet-reader-' + top + '-' + digest.slice(0, 10);
+}
+
 export function lessonStatus(active, pending = false) {
   id('intro').hidden = active;
   id('lesson').hidden = !active;
@@ -80,6 +87,7 @@ export function lessonStatus(active, pending = false) {
     id('takeaway').open = false;
     id('save-view').disabled = true;
     put('lesson-digest', '');
+    put('lesson-command', '');
     put('simulated', '');
     if (pending) {
       put('instruction', say('Searching both packs…', '正在检索两份资料…'));
@@ -139,6 +147,8 @@ export function lesson(data, mode, limit, marks) {
     if (document.activeElement === button) button.scrollIntoView({ block: 'nearest' });
   };
   if (!view) {
+    put('lesson-digest', '');
+    put('lesson-command', '');
     put('lesson-proof', say('No paired text in this view', '当前展示没有配对的原文'));
     put('instruction', say('The host sent IDs only', '宿主只发了编号'));
     put('meaning', say('Give the reader text with its own receipt for each source.',
@@ -150,7 +160,8 @@ export function lesson(data, mode, limit, marks) {
   put('lesson-proof', say((count === 1 ? '1 receipt verified' : count + ' receipts verified') + ' · ' + n + '/' + n + ' rows matched',
     count + ' 张回执验证通过 · ' + n + '/' + n + ' 条交付匹配'));
   put('lesson-digest', run.digest);
-  put('lesson-command', 'node receipt-map/check.mjs DIR DIGEST --top ' + top + ' --worksheet');
+  const folder = readerFolder(top, run.digest);
+  put('lesson-command', 'node review.mjs ' + folder + ' ' + run.digest + ' --top ' + top + ' --worksheet');
   const complete = state === 'ask';
   put('met', bytes === undefined ? say('Invalid rule', '规则无效') :
     say(bytes + '/' + required + ' rule bytes', '规则 ' + bytes + '/' + required + ' 字节'));
