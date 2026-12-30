@@ -34,6 +34,7 @@ try {
   rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
 }
 assert.equal(n, receipts);
+console.log('Recorded OpenAI Agents JS example');
 console.log('%d distinct query exports verified and cited. No model or network.', n);
 const matched = key => runs[key].original.matched;
 const report = key => runs[key].original.issue || runs[key].original.bytes + ' bytes match';

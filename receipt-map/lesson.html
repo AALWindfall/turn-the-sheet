@@ -1,0 +1,68 @@
+  <section id="lesson" aria-labelledby="lesson-title" hidden>
+    <p class="eyebrow" data-zh="盲文练习　/　本机检索">Knolo &nbsp;/&nbsp; Braille worksheet</p>
+    <h1 id="lesson-title" tabindex="-1"><span data-zh="该核对纸上的哪两处">Which two spots should I check</span><em data-zh="？">?</em></h1>
+    <p class="lesson-lead" data-zh="老师只抄下了盲文纸背的一行，忘了注明方向。助手同时检索练习规则和 Windows 指南，默认只读前两条。">A teacher copied a Braille row without noting the direction. The assistant searches a worksheet and a Windows guide. By default it reads just the first two hits.</p>
+    <div class="bench">
+      <div class="settings">
+        <div class="setting">
+          <b id="order-label" data-zh="检索顺序">Search order</b>
+          <div class="segments" role="group" aria-labelledby="order-label">
+            <button type="button" data-first="windows" data-zh="Windows 在前">Windows first</button>
+            <button type="button" data-first="slate" data-zh="练习在前">Worksheet first</button>
+          </div>
+        </div>
+        <div class="setting">
+          <b id="cap-label" data-zh="每条摘录上限">Bytes per hit</b>
+          <div class="segments" role="group" aria-labelledby="cap-label">
+            <button type="button" data-limit="1199">1,199</button>
+            <button type="button" data-limit="1200">1,200</button>
+          </div>
+        </div>
+        <div id="lesson-budget"></div>
+        <div class="route">
+          <ol id="lineup" aria-label="Knolo"></ol>
+          <p class="lesson-proof" id="lesson-proof"></p>
+        </div>
+      </div>
+      <div class="paper-check">
+        <div class="record">
+          <span data-zh="老师的记录 · 六点制">Teacher’s record · 6-dot</span>
+          <b id="teacher"></b>
+        </div>
+        <div class="paper" aria-hidden="true">
+          <div class="edge">
+            <span data-zh="纸背">BACK OF SHEET</span>
+            <span data-zh="↑ 顶边朝上">↑ TOP EDGE</span>
+          </div>
+          <div id="cells"></div>
+        </div>
+        <div class="outcome" role="status" aria-atomic="true">
+          <h2 id="instruction"></h2>
+          <p id="meaning"></p>
+        </div>
+        <div id="exercise" hidden>
+          <p data-zh="模拟观察 · 从左到右，1 有凹痕，0 没有，? 看不清">Simulate a reply, left to right · 1 dent, 0 none, ? unclear</p>
+          <div id="marks" role="group">
+            <button type="button" data-marks="01">01</button>
+            <button type="button" data-marks="10">10</button>
+            <button type="button" data-marks="00">00</button>
+            <button type="button" data-marks="?0">?0</button>
+          </div>
+          <p id="simulated" role="status"></p>
+        </div>
+      </div>
+    </div>
+    <div class="lesson-actions">
+      <button class="primary" id="next-test"></button>
+      <a href="#hits" id="evidence" data-zh="查看原始命中 ↓">See the original hits ↓</a>
+      <details id="takeaway">
+        <summary data-zh="导出并复验">Save and replay</summary>
+        <p data-zh="请单独记录读取条数和本次 capture.json 的摘要，再解压。display.json 只含按读取上限交给助手的内容。复查包还包含完整检索原文、问题和回执。请在本机妥善保管。">Keep the row limit and capture.json digest separately before unzipping. The assistant receives only the rows in display.json. The ZIP also includes the full search, question and receipts. Keep it private.</p>
+        <code id="lesson-digest" tabindex="0"></code>
+        <button id="save-view" data-zh="保存读取结果及证据">Save reader view + evidence</button>
+        <p data-zh="在装好依赖的项目根目录运行下面的命令。把 DIR 换成解压目录，把 DIGEST 换成另存的摘要。">From the installed project, replace DIR with the extracted folder and DIGEST with the value you kept.</p>
+        <code id="lesson-command" tabindex="0"></code>
+        <a id="lesson-doc" href="https://github.com/AALWindfall/turn-the-sheet/tree/main/receipt-map#read-the-worksheet" data-zh="复验说明 ↗">Replay guide ↗</a>
+      </details>
+    </div>
+  </section>

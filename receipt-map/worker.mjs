@@ -7,8 +7,8 @@ import { mounts, search } from './search.mjs';
 import { auditFiles } from './memory.mjs';
 import { parse } from './files.mjs';
 
-async function live({ data, query, companion, windowsFirst, scope }) {
-  const sources = mounts(data, companion, windowsFirst, hash);
+async function live({ data, query, companion, windowsFirst, scope, byteLimit }) {
+  const sources = mounts(data, companion, windowsFirst, hash, byteLimit);
   const run = (limit, q, ids) => searchMemory(sources, '0.2.5', limit, q, ids);
   const result = await search(sources, query, run, hash, scope);
   return { ...result, companion, windowsFirst, query };

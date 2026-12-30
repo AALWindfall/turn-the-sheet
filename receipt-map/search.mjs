@@ -5,16 +5,17 @@ import { eligible } from '../passage-plan.mjs';
 import { check, record } from '../window-logic.mjs';
 import { compare, firstOnly, present, question } from './map.mjs';
 import { capture, encode } from './files.mjs';
-import { targetFor, gitQuestion } from './targets.mjs';
+import { targetFor, gitQuestion, worksheetImage } from './targets.mjs';
 
 const pins = {
   skills: '1be1d3583d0fc9fbb7d34923d611a2a752edf2600672b55b3746b991a5edf501',
   trialatlas: '4c32c6ec7ee4f04214d767f7936ce7eef90315e1c7b76eac8e44eac3a6e1c6f3',
-  slate: '9bd0f6c0649229f1d5f5b2b4e94ab12b4403ac86dfca3c0ae084fafc3a9e80c8',
+  slate: worksheetImage,
 };
 export const queries = ['CRLF fixtures', gitQuestion, 'quokka', 'PATHEXT shim'];
 
-export function mounts({ images, policy }, companion, windowsFirst, sha) {
+export function mounts({ images, policy }, companion, windowsFirst, sha, byteLimit = 1200) {
+  check(byteLimit === 1200 || (companion === 'slate' && byteLimit === 1199));
   check(['trialatlas', 'slate', 'mirror'].includes(companion) && typeof windowsFirst === 'boolean');
   check(sha(policy) === '5193117425ca38a311831e83f98671c260bea6b1746d52b5fc6aa2d8b658ffd9');
   const order = windowsFirst ? ['skills', companion] : [companion, 'skills'];
@@ -25,7 +26,7 @@ export function mounts({ images, policy }, companion, windowsFirst, sha) {
     const loaded = core.mountKnowledgeImageV5(image);
     const objects = eligible(core, loaded, policy, principal);
     const plan = { imageId, principal, sha256, stateRoot: loaded.stateRoot,
-      maxExcerptBytes: companion === 'slate' ? 1200 : 1024 };
+      maxExcerptBytes: companion === 'slate' ? byteLimit : 1024 };
     return { image, objects, policy, plan };
   });
 }

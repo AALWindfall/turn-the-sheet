@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { lesson, lessonStatus, lessonView } from './lesson-view.mjs';
 import { archive } from '../lab-archive.mjs';
 import { compare, question } from './map.mjs';
 import { parse, encode, evidenceFiles } from './files.mjs';
@@ -21,7 +22,7 @@ const samples = {
 const translations = Array.from(document.querySelectorAll('[data-zh]')).map(e => [e, e.textContent]);
 let current, mode, example = 'crlf', companion, windowsFirst, scope;
 let message, exerciseReport, auditReport, auditError;
-let draft = false;
+let draft = false, byteLimit = 1200, marks, focusLesson = false;
 
 function job(timeout) {
   let worker, timer;
@@ -71,10 +72,13 @@ function fill() {
 function choose(next) {
   if (!current) return;
   mode = next;
+  marks = undefined;
   show(current, mode);
+  lesson(current, mode, byteLimit);
   fill();
 }
-function setSample(key, start = 'first') {
+function setSample(key, start = key === 'slate' ? 'paired' : 'first') {
+  byteLimit = 1200;
   example = key;
   scope = key === 'slate' ? 'slate' : 'skills';
   id('cut').value = '2';
@@ -85,7 +89,9 @@ function mark() {
   for (const button of id('examples').children)
     button.setAttribute('aria-pressed', example === button.dataset.case);
 }
-function invalidate() {
+function invalidate(keepLesson = false) {
+  lessonStatus(keepLesson, keepLesson);
+  marks = undefined;
   searches.cancel();
   current = undefined;
   id('results').hidden = true;
@@ -94,7 +100,7 @@ function invalidate() {
   warning('');
 }
 function execute(start = 'first') {
-  invalidate();
+  invalidate(companion === 'slate' && question(id('query').value) === worksheet);
   mark();
   draft = false;
   showOrder(companion, windowsFirst);
@@ -106,9 +112,11 @@ function execute(start = 'first') {
   id('query').value = query;
   id('proof').textContent = say('Searching and verifying…', '正在检索并验证…');
   if (companion === 'slate' && [worksheet, fixtures].includes(query)) scope = query === worksheet ? 'slate' : 'skills';
-  searches.start({ kind: 'live', data, query, companion, windowsFirst, scope }, answer => {
+  searches.start({ kind: 'live', data, query, companion, windowsFirst, scope, byteLimit: query === worksheet && companion === 'slate' ? byteLimit : 1200 }, answer => {
     id('proof').textContent = '';
     if (!answer) {
+      lessonStatus(false);
+      focusLesson = false;
       warning(['Search stopped. Use a current browser and include a searchable word, such as fixtures.',
         '检索未完成。请使用新版浏览器，并输入有效检索词，例如 fixtures。']);
       return;
@@ -116,24 +124,64 @@ function execute(start = 'first') {
     current = answer;
     choose(start);
     id('results').hidden = false;
+    if (focusLesson && !id('lesson').hidden) {
+      id('lesson-title').focus({ preventScroll: true });
+      id('lesson').scrollIntoView({ block: 'start' });
+    }
+    focusLesson = false;
   });
 }
 
-id('examples').onclick = e => { if (e.target.dataset.case) setSample(e.target.dataset.case); };
-id('search').onsubmit = e => { e.preventDefault(); execute(); };
+id('examples').onclick = e => {
+  if (!e.target.dataset.case) return;
+  focusLesson = e.target.dataset.case === 'slate';
+  setSample(e.target.dataset.case);
+};
+const initialMode = () => companion === 'slate' && question(id('query').value) === worksheet ? 'paired' : 'first';
+id('search').onsubmit = e => { e.preventDefault(); execute(initialMode()); };
 id('query').oninput = () => {
   invalidate();
   example = '';
   draft = true;
   mark();
   id('proof').textContent = say('Run the edited question', '请重新检索');
+  focusLesson = false;
 };
-id('swap').onclick = () => { windowsFirst = !windowsFirst; execute(); };
-id('cut').onchange = () => reader(current, mode);
+id('swap').onclick = () => { windowsFirst = !windowsFirst; execute(initialMode()); };
+id('cut').onchange = () => {
+  if (!current) return;
+  marks = undefined;
+  reader(current, mode);
+  lesson(current, mode, byteLimit);
+};
+id('lesson').onclick = event => {
+  if (!current || id('lesson').hidden) return;
+  const button = event.target.closest('button');
+  if (!button) return;
+  const { first, limit, action } = button.dataset;
+  if (button.dataset.marks) {
+    marks = marks === button.dataset.marks ? undefined : button.dataset.marks;
+    lesson(current, mode, byteLimit, marks);
+  } else if (action === 'more') {
+    id('cut').value = button.dataset.rank;
+    id('cut').onchange();
+  } else if (action === 'pair') {
+    choose('paired');
+  } else if (first || action === 'order') {
+    if (first && mode === 'paired' && windowsFirst === (first === 'windows')) return;
+    windowsFirst = first === 'windows';
+    execute('paired');
+  } else if (limit || action === 'short' || action === 'full') {
+    if (limit && Number(limit) === byteLimit && mode !== 'first') return;
+    byteLimit = limit ? Number(limit) : action === 'short' ? 1199 : 1200;
+    execute(mode === 'only' ? 'only' : 'paired');
+  }
+};
 id('other').onclick = () => {
   id('query').value = current.query === worksheet ? fixtures : worksheet;
-  execute();
-  id('query').focus({ preventScroll: true });
+  focusLesson = id('query').value === worksheet;
+  execute(initialMode());
+  if (!focusLesson) id('query').focus();
 };
 id('modes').onclick = e => {
   const button = e.target.closest('button');
@@ -145,6 +193,15 @@ id('switch').onclick = () => {
     setSample('git', 'paired');
     id('examples').querySelector('[data-case="git"]').focus({ preventScroll: true });
   } else choose(next);
+};
+// Move keyboard focus without replacing a shareable worksheet URL with #hits.
+id('evidence').onclick = event => {
+  if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.button) return;
+  const first = id('hits').querySelector('.hit summary');
+  if (!first) return;
+  event.preventDefault();
+  first.focus({ preventScroll: true });
+  first.scrollIntoView({ block: 'center' });
 };
 id('locate').onclick = () => {
   const target = id('hits').querySelector('mark');
@@ -203,20 +260,29 @@ id('hits').onclick = event => {
   download(archive(files, 'hit'), 'sheet-hit-' + rank + '-' + run.digest.slice(0, 10) + '.zip');
 };
 
-id('download').onclick = () => {
+id('download').onclick = () => saveSearch();
+id('save-view').onclick = () => saveSearch(Number(id('cut').value));
+function saveSearch(top) {
   if (!current) return;
   const run = selected();
+  const display = top ? lessonView(current, mode, top)?.display : mode === 'first' ? run.initial : run.paired;
+  if (!display) return;
   const files = evidenceFiles(run.reference, run.pairs);
-  for (const [name, view] of [['display', mode === 'first' ? run.initial : run.paired],
+  for (const [name, view] of [['display', display],
     ['first', run.initial], ['paired', run.paired]]) files.push({ name: name + '.json', data: encode(view) });
   for (const name of ['LICENSE', 'NOTICE']) files.push({ name, data: bytes(kit[name]) });
   files.push({ name: 'README.txt', data: utf8.encode(
     'Turn the Sheet / Receipt map\nPrivate search data. Retain the original capture digest separately.\n' +
-    'Use Check my files on Receipt-map.html or run node receipt-map/check.mjs DIRECTORY CAPTURE_SHA256\n' +
-    'from the installed project. First-only ID lists are incomplete. Try paired.json as display.json.\n' +
+    (top ? 'Worksheet exercise. The reader got only the prefix in display.json.\n' +
+      'Recheck the independently chosen row budget and the separately saved digest.\n' +
+      'node receipt-map/check.mjs DIRECTORY CAPTURE_SHA256 --top ' + top + ' --worksheet\n' +
+      'Remove --worksheet to check delivery alone. No simulated observations are included.\n' :
+      'Use Check my files on Receipt-map.html or run node receipt-map/check.mjs DIRECTORY CAPTURE_SHA256\n' +
+      'from the installed project. First-only ID lists are incomplete. Try paired.json as display.json.\n') +
     'The capture and the exported files cannot establish their own origin.\n') });
-  download(archive(files, 'map'), 'sheet-' + mode + '-' + run.digest.slice(0, 10) + '.zip');
-};
+  const kind = top ? 'reader-' + top : mode;
+  download(archive(files, 'map'), 'sheet-' + kind + '-' + run.digest.slice(0, 10) + '.zip');
+}
 function download(blob, name) {
   const a = document.createElement('a');
   a.download = name;
@@ -282,12 +348,24 @@ function language(zh) {
     if (exerciseReport === 'invalid') judge();
     else status('verdict', exerciseReport);
     show(current, mode);
+    lesson(current, mode, byteLimit, marks);
   } else if (companion) {
     showOrder(companion, windowsFirst);
     if (draft) id('proof').textContent = say('Run the edited question', '请重新检索');
   }
 }
 id('lang').onclick = () => language(document.documentElement.lang === 'en');
-language(location.hash === '#zh' || (location.hash !== '#en' && /^zh/i.test(navigator.language)));
-setSample('crlf');
+const worksheetHash = () => /^#worksheet(?:-(?:zh|en))?$/.test(location.hash);
+language(/^#(?:worksheet-)?zh$/.test(location.hash) ||
+  (!/^#(?:worksheet-)?en$/.test(location.hash) && /^zh/i.test(navigator.language)));
+setSample(worksheetHash() ? 'slate' : 'crlf');
 if (location.hash === '#audit') id('audit').open = true;
+window.addEventListener('hashchange', () => {
+  if (location.hash === '#audit') id('audit').open = true;
+  if (!worksheetHash()) return;
+  if (location.hash.endsWith('-zh') || location.hash.endsWith('-en')) language(location.hash.endsWith('-zh'));
+  if (id('lesson').hidden) {
+    focusLesson = true;
+    setSample('slate');
+  }
+});

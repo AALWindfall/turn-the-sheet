@@ -18,7 +18,7 @@ const pins = {
   "questions.json": "c211deb08cdbaddd14252182a1a3fed36e54434fcd2848d46be754c15da07cec",
   "windows-questions.json": "01ca236712baad77d2debcf00922daefed4663da3625903f25809ead4b359db6",
   "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
-  "package-lock.json": "e898f8df9cfa42f6f1e8b1fa73eb7eaa306f74e49e4294c4f83d9cd18db80884",
+  "package-lock.json": "98ff75d59e756742acb2a1e2e0cc1922d3ffd2b16cc7f74b7a78303076f7e4fa",
   "receiver/package-lock.json": "3678bf0600d5ea2e588913c138ae77ccdfb3f2d5fcb4ab3736f9e20757882ccf",
   "study/package-lock.json": "1ec96837a6091b72469222b6a4e78e5265889996524f433d82b8b68497a430a3"
 };

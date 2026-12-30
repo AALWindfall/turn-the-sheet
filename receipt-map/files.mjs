@@ -38,13 +38,27 @@ export function parse(data) {
   return value;
 }
 
+// An adapter can cap a per-image search before it calls the service. The
+// original request and the operator's cap must be independent of the hits.
+export function perSource(limits) {
+  ensure(limits && Object.keys(limits).length === 2);
+  const { requested, maxHits } = limits;
+  for (const n of [requested, maxHits]) ensure(Number.isSafeInteger(n) && n >= 1 && n <= 1000);
+  return Math.min(requested, maxHits);
+}
+
 // A digest retained separately binds mappings to a particular search, including
 // its global order and each exact export. A digest obtained with a file is not trust.
-export function capture(query, response, pairs, sha) {
+export function capture(query, response, pairs, sha, limits) {
   const normalized = question(query);
   ensure(normalized && Array.isArray(response.receipts) && response.receipts.length === pairs.length);
+  if (limits !== undefined) {
+    const expected = perSource(limits);
+    ensure(pairs.every(p => parse(p.bundle).receipt.queryResult.plan.limit === expected));
+  }
   return {
-    version: 1, query: normalized, response: structuredClone(response),
+    ...(limits === undefined ? { version: 1 } : { version: 2, limits: { ...limits } }),
+    query: normalized, response: structuredClone(response),
     pins: pairs.map(({ image, bundle }) => ({ image: sha(image), bundle: sha(bundle) })),
   };
 }

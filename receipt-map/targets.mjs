@@ -3,6 +3,7 @@
 // passage IDs are checked against the original plans in targets.test.mjs.
 import { assess } from '../window-logic.mjs';
 
+export const worksheetImage = '9bd0f6c0649229f1d5f5b2b4e94ab12b4403ac86dfca3c0ae084fafc3a9e80c8';
 export const worksheet = 'Which paired observation can test both ends?';
 export const fixtures = 'Why did my CRLF fixtures test fail?';
 export const gitQuestion = 'Does Git change fixtures?';

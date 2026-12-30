@@ -107,6 +107,7 @@ try {
 const sum = field => rows.reduce((n, row) => n + Number(row[field]), 0);
 const runs = field => sum(field) + '/' + rows.length;
 const hits = field => sum(field) + '/' + sum('originalHits');
+console.log('Recorded Windows example');
 console.log('Verified and cited %d distinct receipts. Counts include repeated hits across cases.', seen.size);
 console.log('Original: %s cases matched Windows and all hits. %s hits covered.', runs('originalOK'), hits('covered'));
 console.log('PR #4166: %s cases matched. Retained %d/%d Windows hits. Excluded %d TrialAtlas hits.',

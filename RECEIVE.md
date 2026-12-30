@@ -19,7 +19,7 @@ Try the **quokka** control. Both sources stay silent on that question, yet the r
 
 ## Try the published MCP server
 
-Use Turn the Sheet 1.10.0, Node.js 22.13+ and npm. From the project root, install the two locked readers. No browser download or other repository is needed for this experiment.
+Use Turn the Sheet 1.11.0, Node.js 22.13+ and npm. From the project root, install the two locked readers. No browser download or other repository is needed for this experiment.
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund

@@ -1075,6 +1075,9 @@ try {
     const result = coverageFiles(args);
     console.log(JSON.stringify(result, null, 2));
     if (!result.covered) process.exitCode = 1;
+  } else if (command === 'classroom' && (!args.length || (args.length === 1 && arg === 'study'))) {
+    const { classroom } = await import('./receipt-map/classroom.mjs');
+    await classroom({ root, scratch, session, digest }, arg === 'study');
   } else if (command === 'map' && args.length <= 1) {
     try {
       const { demo } = await import('./receipt-map/demo.mjs');
@@ -1134,7 +1137,7 @@ try {
   } else if (command === 'decide' && args.length === 0) await decide();
   else
     throw new RowError(
-      'Use demo, review [private.json], issue <new-directory>, accept <private.json> <reply.json>, batch, trial, audit <receipt-directory>, compare [image before after], baseline <image before after>, coverage <image reviewed candidate> [entry start end], deliver [both] [image reviewed [entry start end]], map [question] [--receipts new-directory], scopes [check digest], order [check runDigest companion companionDigest ID] [--receipts new-directory], recover, readers, wording [codex absolute-path], verify, replay, inspect, decide, mount <new-directory> or record <new-directory>',
+      'Use demo, review [private.json], issue <new-directory>, accept <private.json> <reply.json>, batch, trial, audit <receipt-directory>, compare [image before after], baseline <image before after>, coverage <image reviewed candidate> [entry start end], classroom [study], deliver [both] [image reviewed [entry start end]], map [question] [--receipts new-directory], scopes [check digest], order [check runDigest companion companionDigest ID] [--receipts new-directory], recover, readers, wording [codex absolute-path], verify, replay, inspect, decide, mount <new-directory> or record <new-directory>',
       'usage'
     );
 } catch (error) {

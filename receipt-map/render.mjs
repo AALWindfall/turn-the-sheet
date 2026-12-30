@@ -82,8 +82,8 @@ function renderHits(run, report, task) {
     const actions = el('div', undefined, 'one-hit');
     actions.append(save, link);
     proof.append(quote, actions, el('p', say(
-      'The ZIP contains your query, the search hit, its own receipt and the source pack.',
-      '压缩包包含你的问题、这条搜索结果、它所属的回执和原知识包。'), 'fine'));
+      'This ZIP contains the original hit, its receipt, the query and the pack. Save the full search to check what the host sent.',
+      '此包保存问题、原始命中、对应回执和知识包。要核对宿主实际交付的内容，请保存整次检索。'), 'fine'));
     row.append(summary, proof);
     list.append(row);
   }
@@ -160,7 +160,9 @@ export function reader(data, mode) {
   const { ok, rank, missing } = reading(task, run.reference.response.hits, Number(id('cut').value));
   const title = task.imageId === 'slate' ? say('worksheet rule', '盲文规则') : say('Windows passage', 'Windows 原文');
   const bytes = task.end - task.start;
-  id('arrival').textContent = !rank || missing ? say('Required text incomplete.', '所需原文不完整。') :
+  id('arrival').textContent = !rank ? say('Required text missing.', '缺少所需原文。') :
+    missing ? say('Hit #' + rank + ' is missing ' + missing + ' byte(s) of the required passage.',
+      '第 ' + rank + ' 条还差 ' + missing + ' 字节。') :
     say('The ' + bytes + '-byte ' + title + ' is hit #' + rank + '.', title + '共 ' + bytes + ' 字节，排在第 ' + rank + ' 条。');
   id('met').textContent = ok ? say('Within reach', '读得到') : say('Missed', '读不到');
   id('met').className = ok ? 'pass' : 'fail';
@@ -222,7 +224,15 @@ export function describe(r) {
     query: ['question changed', '问题变了'], length: ['different row count', '行数不同'],
     ledger: ['check the list of sources', '检查来源清单'], 'paths-only': ['IDs alone are insufficient', '只有编号，证据不足'],
   };
-  if (r.ok) return say('Matched ' + r.matched + ' rows and ' + r.sources.length + ' sources.', '全部匹配，共 ' + r.matched + ' 行、' + r.sources.length + ' 个来源。');
+  if (r.ok) {
+    const result = say('Matched ' + r.matched + ' rows and ' + r.sources.length + ' sources.',
+      '全部匹配，共 ' + r.matched + ' 行、' + r.sources.length + ' 个来源。');
+    if (!r.limits) return result;
+    const { requested, maxHits, perSource } = r.limits;
+    return result + say(' Requested ' + requested + ' per source. Supplied cap ' + maxHits +
+      '. Search limit ' + perSource + '.', '每份资料请求 ' + requested + ' 条，提供的配置上限是 ' +
+      maxHits + ' 条，回执记录的检索上限是 ' + perSource + ' 条。');
+  }
   const row = r.rows.find(x => x.issue);
   const issue = row?.issue ?? r.issues[0];
   return (row ? say('Row ' + row.rank + ' · ', '第 ' + row.rank + ' 行 · ') : '') + say(...errors[issue]);

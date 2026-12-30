@@ -25,7 +25,7 @@
   <button id="lang" lang="zh-Hans">中文</button>
 </header>
 <main id="main">
-  <div class="intro">
+  <div class="intro" id="intro">
     <div>
       <p class="eyebrow" data-zh="Knolo　/　多来源回执核对">Knolo &nbsp;/&nbsp; Receipt map</p>
       <h1><span data-zh="每条结果都能溯源吗">Can you trace every hit</span><em data-zh="？">?</em></h1>
@@ -71,6 +71,7 @@
       <path d="M260 39q0 9 9 9-9 0-9 9 0-9-9-9 9 0 9-9Z" fill="#3049d3" stroke="#3049d3" stroke-width="1.4"/>
     </svg>
   </div>
+@@LESSON@@
   <noscript>Turn on JavaScript to run the local checks. 需要 JavaScript 才能运行本地核验。</noscript>
   <section class="controls" aria-labelledby="example-label">
     <h2 class="sr" id="example-label" data-zh="检索示例">Search examples</h2>
@@ -114,7 +115,7 @@
     </div>
     <div id="reader" hidden>
       <div class="budget">
-        <label for="cut" data-zh="读取原始结果前几条">Read first N raw hits</label>
+        <label id="read-label" for="cut" data-zh="读取原始结果前几条">Read first N raw hits</label>
         <select id="cut"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
         <b id="met"></b>
       </div>
@@ -165,7 +166,7 @@
     <summary data-zh="核验我的文件">Check my files</summary>
     <div class="panel">
       <p><span data-zh="只有一条引文和回执编号？">Have one excerpt and a receipt ID?</span> <a id="quote" href="https://turn-the-sheet.frankpistachio8.chatgpt.site/quote/#files" data-zh="直接核对宿主原始输出">Check the original host output</a></p>
-      <p data-zh="选择已解压的 capture.json、display.json，以及每份资料的 pack-N.v5 和 receipt-N.json。最多 8 份资料、共 32 MiB。输出只含统计、行号和错误类型。">Select the extracted capture.json, display.json and numbered pack-N.v5 and receipt-N.json files together. Up to eight sources and 32 MiB total. Reports show counts, positions and issue types only.</p>
+      <p data-zh="选择已解压的 capture.json、display.json，以及每份资料的 pack-N.v5 和 receipt-N.json。最多 8 份资料、共 32 MiB。输出只含统计、上限、行号和错误类型。">Select the extracted capture.json, display.json and numbered pack-N.v5 and receipt-N.json files together. Up to eight sources and 32 MiB total. Reports show counts, limits, positions and issue types only.</p>
       <label for="pin" data-zh="之前独立保存的 capture.json 摘要">Independently saved capture.json SHA-256</label>
       <input id="pin" autocomplete="off" spellcheck="false" maxlength="66">
       <label for="files" data-zh="选择文件">Choose files</label>

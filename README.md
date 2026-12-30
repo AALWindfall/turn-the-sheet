@@ -1,32 +1,31 @@
 # Turn the Sheet · 翻面核点
 
-**A second MCP session confirmed the refund quote. The app printed a Windows guide’s receipt ID.**
+**The receipt verifies. Did the reader get what they need?**
 
-**[Try the two sessions](https://turn-the-sheet.frankpistachio8.chatgpt.site/quote/)** · [Offline HTML](https://github.com/AALWindfall/turn-the-sheet/raw/refs/heads/main/Quote-check.html) · [Check your own output](quote/README.md#check-your-own-output) · [Braille worksheet and pin](#verify-the-evidence) · [中文演示](https://turn-the-sheet.frankpistachio8.chatgpt.site/quote/#zh)
+[**Check a quote**](https://turn-the-sheet.frankpistachio8.chatgpt.site/quote/) · [**Search the worksheet**](https://turn-the-sheet.frankpistachio8.chatgpt.site/receipts/#worksheet-en) · [Pack, pin and CLI output](#verify-the-evidence) · [中文演示](https://turn-the-sheet.frankpistachio8.chatgpt.site/receipts/#worksheet-zh)
 
-Turn the Sheet checks what a Knolo host passes to its next reader. This [OpenAI Agents JS example](https://github.com/HiveForensics-AI/knolo-core/blob/978831c6cb32f3da5c7cd81d7ba4c0d2cb44da7b/examples/openai_agents_js/smoke.ts#L124-L167) uses a synthetic refund policy and makes no model call. Both receipts verify. One lists zero hits. Only the other points to the 55 bytes we check here.
+1. **Follow one quote.** In the [OpenAI Agents JS example](https://github.com/HiveForensics-AI/knolo-core/blob/978831c6cb32f3da5c7cd81d7ba4c0d2cb44da7b/examples/openai_agents_js/smoke.ts#L124-L167), two MCP sessions agree on a refund quote. With **Windows first**, the app prints a Windows receipt for zero hits. [Replay the runs](https://turn-the-sheet.frankpistachio8.chatgpt.site/quote/) and switch to **Policy first**. This time the printed ID matches. [Proposal #4512](https://github.com/HiveForensics-AI/knolo-core/pull/4512) follows the hit’s own receipt in either order.
+2. **Give a reader two results.** [Run a local search](https://turn-the-sheet.frankpistachio8.chatgpt.site/receipts/#worksheet-en) in a Windows guide and our Braille pack. Both rows match. A teacher still needs a rule at #4. Choose **Worksheet first** to put it at #2, then **Try one byte less**. When can you ask a second reader to check two spots?
 
-[![The original example pairs the refund quote with an empty Windows receipt. The proposed fix follows the quoted hit to its own receipt.](quote-check.png)](https://turn-the-sheet.frankpistachio8.chatgpt.site/quote/)
+[![The complete rule reaches the reader at hit 2. Check the upper-left site in cells 1 and 4 on the back of the simulated sheet.](worksheet-check.png)](https://turn-the-sheet.frankpistachio8.chatgpt.site/receipts/#worksheet-en)
 
-Choose **Policy first** to make the original example pass. Switch back to **Windows first** to see why [#4512](https://github.com/HiveForensics-AI/knolo-core/pull/4512) uses the hit’s own receipt ID. Try **14 days**. The length stays the same, but the quote changes.
-
-[Download the project](https://github.com/AALWindfall/turn-the-sheet/archive/refs/heads/main.zip) and replay both examples with Node.js 22.13+ and npm.
+[Download the project](https://github.com/AALWindfall/turn-the-sheet/archive/refs/heads/main.zip) and extract it. Open [Quote-check.html](Quote-check.html) or [Receipt-map.html](Receipt-map.html) → **Worksheet** offline. To reproduce both examples from the project root, use Node.js 22.13+ and npm.
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund
-npm run quotes
-node receipt-map/replay.mjs
+npm run walkthrough
 ```
+
+The command runs **four fresh MCP searches** and verifies and cites eight receipts. The root install uses Tools 0.2.2, where the rule moves from #3 to #1. [Repeat with Tools 0.2.5](receipt-map/README.md#read-the-worksheet) to match the browser’s #4 to #2. The command then checks two **recordings** against their original exports. The refund policy and classroom are synthetic. No model or account is required.
 
 | What do you have? | What can you check? |
 | --- | --- |
-| [One quote and its printed receipt ID](quote/README.md) | Check the bytes in the image at the range listed on that receipt. All ten recorded receipts verify. The printed pairs match in **2/3** original runs and **3/3** with #4512. |
-| [A full outgoing list](receipt-map/README.md#check-your-own-host) | Check for omissions, changed order or changed text against an independent capture and digest. |
-| [A second reader with a limit](#why-one-byte-matters) | See whether a complete, parseable rule reaches the reader, then check the decision separately. |
+| [One quote and its printed receipt ID](quote/README.md#check-your-own-output) | Compare the exact bytes with the cited range. All ten recorded receipts verify. The printed pairs match in **2/3** original runs and **3/3** with #4512. |
+| [A host’s outgoing list](receipt-map/README.md#check-your-own-host) | Find omitted, reordered or edited rows using an independent capture and digest. |
+| [A reader with a limit](receipt-map/README.md#read-the-worksheet) | Replay just the delivered rows, then check whether they contain a usable rule. |
+| [A research pack and the original files](https://github.com/HiveForensics-AI/knolo-core/pull/4814) | The proposed CLI build compares the names and exact bytes of all supplied sources. |
 
-Have a research pack and separate copies of the original files? [CLI proposal #4814](https://github.com/HiveForensics-AI/knolo-core/pull/4814) compares every source by name and exact bytes. That optional feature requires the proposed build of knolo-core.
-
-中文体验可以从「Windows 在前」开始。两张回执都能通过验证，只有一张指向知识包里的这段原文。改成 14 天，字节数相同，原文核对却会失败。[用你自己的文件核验](https://turn-the-sheet.frankpistachio8.chatgpt.site/quote/#files-zh)时，私有资料请留在可信的离线副本里。
+[核对一句引文](https://turn-the-sheet.frankpistachio8.chatgpt.site/quote/#zh)时，先看「Windows 在前」为什么会附上一张零命中的回执。[再试盲文练习](https://turn-the-sheet.frankpistachio8.chatgpt.site/receipts/#worksheet-zh)，把练习放在前面，然后少给一个字节。两条结果都能对上，助手还知道该问哪两处吗？私有资料请使用可信的离线副本。
 
 ## Which receipt covers each hit?
 

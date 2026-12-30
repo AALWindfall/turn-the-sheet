@@ -131,9 +131,9 @@ test('the file audit and CLI agree on a prefix, a changed line and a broken pin'
   const save = (name, data) => writeFileSync(join(dir, name), data, { flag: 'wx', mode: 0o600 });
   for (const { name, data } of evidenceFiles(ref, pairs)) save(name, data);
   const view = present(ref, 2);
-  const run = (name, status) => {
+  const run = (name, status, ...extra) => {
     const args = [join(import.meta.dirname, 'check.mjs'), dir, digest, '--top', '2', '--display', join(dir, name)];
-    const cli = spawnSync(process.execPath, args, { encoding: 'utf8' });
+    const cli = spawnSync(process.execPath, [...args, ...extra], { encoding: 'utf8' });
     assert.equal(cli.status, status, cli.stderr);
     assert.doesNotMatch(cli.stdout + cli.stderr, /fieldwork|alias|qr_|sha256-|private|交接记录/);
     return cli.stdout;
@@ -149,6 +149,9 @@ test('the file audit and CLI agree on a prefix, a changed line and a broken pin'
     assert.deepEqual(report, JSON.parse(run(name, status)));
     assert.deepEqual([report.verified, report.hidden, report.rows[1].issue], [3, 2, status ? 'text' : null]);
   }
+  // Other verified searches cannot be used to issue this exercise's request.
+  assert.equal(run('0.json', 2, '--worksheet'), '');
+  assert.equal(run('0.json', 2, '--worksheet', '--worksheet'), '');
   for (const bad of [{ ...ref, extra: 'ignored' }, { ...ref, version: 2 }, { ...ref, pins: [] }])
     await assert.rejects(check(encode(bad), encode(view)));
   ref.pins[0].bundle = ref.pins[1].bundle;

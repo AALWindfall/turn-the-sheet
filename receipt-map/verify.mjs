@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import * as core from '@knolo/core';
 import { runReceiptCli } from '../node_modules/@knolo/cli/bin/receipt.mjs';
 import { check, record } from '../window-logic.mjs';
-import { capture, parse } from './files.mjs';
+import { capture, parse, perSource } from './files.mjs';
 import { compare, question } from './map.mjs';
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -105,8 +105,9 @@ export async function audit(original, digest, top, { readPairs, readDisplay, ver
   const pairs = readPairs(pins.length);
   hint('The file pins or capture format changed.');
   check(Array.isArray(pairs) && pairs.length === pins.length);
-  const expected = capture(query, response, pairs, sha);
-  check(Object.keys(reference).length === 4 && reference.version === expected.version &&
+  const { limits } = reference;
+  const expected = capture(query, response, pairs, sha, limits);
+  check(Object.keys(reference).length === Object.keys(expected).length && reference.version === expected.version &&
     pins.every((p, i) => Object.keys(p).length === 2 && p.image === expected.pins[i].image &&
       p.bundle === expected.pins[i].bundle));
   hint('Check the receipts, images and original hits. Include empty sources in response order.');
@@ -114,5 +115,7 @@ export async function audit(original, digest, top, { readPairs, readDisplay, ver
   hint('Check the display file. Use UTF-8 JSON with unique keys and integer offsets.');
   const display = readDisplay();
   check(display instanceof Uint8Array);
-  return { verified: pairs.length, ...compare(reference, parse(display), top) };
+  const report = { verified: pairs.length, ...compare(reference, parse(display), top) };
+  if (limits) report.limits = { ...limits, perSource: perSource(limits) };
+  return report;
 }

@@ -12,11 +12,19 @@ import { verifyEvidence } from './evidence.mjs';
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const MiB = 1024 * 1024;
-let hint = 'Use node receipt-map/save.mjs REQUEST.json RESPONSE.json NEW_DIR IMAGE.v5 BUNDLE.json [IMAGE.v5 BUNDLE.json ...]';
+let hint = 'Use node receipt-map/save.mjs [--max-hits N] REQUEST.json RESPONSE.json NEW_DIR IMAGE.v5 BUNDLE.json [IMAGE.v5 BUNDLE.json ...]';
 try {
-  const [req, res, dir, ...paths] = process.argv.slice(2);
-  assert.ok(dir && paths.length >= 2 && paths.length <= 16 && paths.length % 2 === 0);
-  hint = 'Use explicit knolo_search arguments with query, imageIds in request order and the effective per-pack limit.';
+  const args = process.argv.slice(2);
+  let maxHits;
+  if (args[0] === '--max-hits') {
+    const value = args[1];
+    assert.ok(/^[1-9][0-9]{0,3}$/.test(value) && Number(value) <= 1000);
+    maxHits = Number(value);
+    args.splice(0, 2);
+  }
+  const [req, res, dir, ...paths] = args;
+  assert.ok(dir && !args.includes('--max-hits') && paths.length >= 2 && paths.length <= 16 && paths.length % 2 === 0);
+  hint = 'Use explicit knolo_search arguments with query, imageIds in request order and the original per-pack limit.';
   const request = parse(file(req, 64 * 1024));
   assert.deepEqual(Object.keys(request).sort(), ['imageIds', 'limit', 'query']);
   const { query, imageIds, limit } = request;
@@ -37,15 +45,22 @@ try {
   assert.deepEqual(Object.keys(response).sort(), ['hits', 'receipts', 'version']);
   assert.deepEqual(response.receipts.map(r => r.imageId), imageIds);
   assert.ok(response.hits.length <= 1000);
+  const limits = maxHits === undefined ? undefined : { requested: limit, maxHits };
   const pairs = imageIds.map((_, i) => {
-    hint = 'Check the image, redacted query bundle and search limit for source ' + (i + 1) + '.';
+    hint = 'Check the image and redacted query bundle for source ' + (i + 1) + '.';
     const image = file(paths[i * 2], 16 * MiB);
     const bundle = file(paths[i * 2 + 1], 4 * MiB);
-    assert.equal(parse(bundle).receipt.queryResult.plan.limit, limit);
+    if (!limits) {
+      const actual = parse(bundle).receipt.queryResult.plan.limit;
+      hint = 'Search limit differs for source ' + (i + 1) +
+        '. Keep the original request. If the adapter capped it, supply --max-hits from its trusted config.';
+      assert.equal(actual, limit);
+    }
     return { image, bundle };
   });
+  hint = 'Check the original request, supplied cap and each source’s exported search plan.';
+  const ref = capture(query, response, pairs, hash, limits);
   hint = 'The local check could not bind every source, hit and exact excerpt to its export.';
-  const ref = capture(query, response, pairs, hash);
   await verifyEvidence(response, pairs, ref.query);
   const files = evidenceFiles(ref, pairs);
   files.push({ name: 'paired.json', data: encode(present(ref)) });

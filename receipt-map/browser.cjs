@@ -74,6 +74,49 @@ async function exercise(browser) {
     assert.deepEqual(files.get('display.json'), files.get(mode === 'first' ? 'first.json' : 'paired.json'));
     return { files, digest, response: JSON.parse(files.get('capture.json')).response };
   }
+  async function lessonZip(top, state, ids, sources = 2) {
+    if (!(await p.locator('#takeaway').evaluate(n => n.open))) await p.click('#takeaway summary');
+    const digest = await text('#lesson-digest');
+    assert.equal(digest, await text('#digest'));
+    assert.equal(await text('#lesson-command'), 'node receipt-map/check.mjs DIR DIGEST --top ' + top + ' --worksheet');
+    assert.equal(await p.getAttribute('#lesson', 'data-state'), state);
+    const [item] = await Promise.all([p.waitForEvent('download'), p.click('#save-view')]);
+    assert.equal(item.suggestedFilename(), 'sheet-reader-' + top + '-' + digest.slice(0, 10) + '.zip');
+    const files = unpack(readFileSync(await item.path()), sources);
+    await item.delete();
+    assert.equal(sha(files.get('capture.json')), digest);
+    const display = JSON.parse(files.get('display.json'));
+    const paired = JSON.parse(files.get('paired.json'));
+    assert.deepEqual(display.rows, paired.rows.slice(0, top));
+    assert.deepEqual(display.sources, paired.sources);
+    assert.deepEqual(display.rows.map(h => h.imageId), ids);
+    const dir = mkdtempSync(join(tmpdir(), 'sheet-lesson-'));
+    try {
+      for (const [name, data] of files) writeFileSync(join(dir, name), data, { flag: 'wx', mode: 0o600 });
+      const check = (expected, ...args) => {
+        const cli = spawnSync(process.execPath, [join(root, 'receipt-map/check.mjs'), dir, digest, ...args],
+          { windowsHide: true, encoding: 'utf8', timeout: 30000 });
+        assert.equal(cli.status, expected, cli.stderr || cli.stdout);
+        assert.doesNotMatch(cli.stdout + cli.stderr, /paired observation|qr_|sha256-|skills|private/);
+        return JSON.parse(cli.stdout);
+      };
+      const result = check(state === 'ask' ? 0 : 1, '--worksheet', '--top', String(top));
+      assert.equal(result.request.state, state);
+      assert.equal(result.delivery.ok, true);
+      assert.deepEqual(result.delivery, check(0, '--top', String(top)));
+      if (state === 'ask') assert.deepEqual(result.request.pair, { left: 1, right: 4, site: 1 });
+      if (state === 'short') assert.equal(result.request.bytes, 162);
+      if (display.rows.length < paired.rows.length) assert.equal(check(1, '--worksheet').request, null);
+      const edited = structuredClone(display);
+      edited.rows[0].excerpt += 'private';
+      writeFileSync(join(dir, 'changed.json'), JSON.stringify(edited), { flag: 'wx', mode: 0o600 });
+      assert.equal(check(1, '--top', String(top), '--display', join(dir, 'changed.json'), '--worksheet').request, null);
+    } finally {
+      rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
+    }
+    return { display, digest };
+  }
+
   async function oneHit(rank, source, capture) {
     const row = p.locator('.hit').nth(rank - 1);
     if (!(await row.evaluate(el => el.open))) await row.locator('summary').click();
@@ -173,23 +216,82 @@ async function exercise(browser) {
   assert.equal(mirror.excerpt, original.excerpt);
   assert.notEqual(mirror.receiptId, original.receiptId);
   await go('[data-case="slate"]');
-  await p.click('#switch');
   assert.match(await text('#arrival'), /163-byte.*#4/);
   await p.click('#locate');
   const rule = await text('.hit[open] mark');
   assert.equal(Buffer.byteLength(rule), 163);
   assert.equal(JSON.parse(rule).id, 'paired-sites/1');
   assert.ok((await oneHit(4, 'slate')).excerpt.endsWith(rule));
-  assert.equal(await text('#met'), 'Missed');
+  const missed = await lessonZip(2, 'missed', ['skills', 'skills']);
   await p.selectOption('#cut', '4');
-  assert.equal(await text('#met'), 'Within reach');
+  assert.equal(await p.getAttribute('#lesson', 'data-state'), 'ask');
+  assert.equal(await text('#lesson-digest'), missed.digest);
   await p.selectOption('#cut', '2');
   await go('#swap');
   assert.match(await text('#arrival'), /163-byte.*#2/);
-  assert.equal(await text('#met'), 'Within reach');
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.click('#lang');
+  await p.selectOption('#cut', '1');
+  assert.equal(await p.getAttribute('#lesson', 'data-state'), 'missed');
+  assert.equal(await text('#next-test'), '读到第 2 条');
+  await p.locator('#next-test').press('Enter');
+  assert.equal(await p.inputValue('#cut'), '2');
+  const focusInView = () => p.evaluate(() => {
+    const rect = document.activeElement.getBoundingClientRect();
+    return rect.top >= 0 && rect.bottom <= innerHeight;
+  });
+  assert.ok(await focusInView());
+  const onTime = await lessonZip(2, 'ask', ['slate', 'slate']);
+  assert.notEqual(missed.digest, onTime.digest);
+  assert.equal(await p.locator('#cells .ask').count(), 2);
+  await p.click('[data-marks="10"]');
+  assert.match(await text('#simulated'), /右到左/);
+  assert.equal(await text('#lesson-digest'), onTime.digest);
+  await p.evaluate(() => { location.hash = 'worksheet-en'; });
+  await p.waitForFunction(() => document.documentElement.lang === 'en');
+  assert.match(await text('#simulated'), /right-to-left/);
+  await p.evaluate(() => { location.hash = 'worksheet-zh'; });
+  await p.waitForFunction(() => document.documentElement.lang === 'zh-Hans');
+  assert.match(await text('#simulated'), /右到左/);
+  assert.equal(await text('#lesson-digest'), onTime.digest);
+  await p.locator('#evidence').press('Enter');
+  assert.equal(await p.evaluate(() => location.hash), '#worksheet-zh');
+  assert.ok(await p.locator('#hits .hit:first-child summary').evaluate(e => e === document.activeElement));
+  assert.ok(await focusInView());
+  assert.equal(await text('#lesson-digest'), onTime.digest);
+  await p.click('#lang');
+  await go('#next-test');
+  assert.equal(await p.locator('#cells .ask').count(), 0);
+  assert.equal(await text('#simulated'), '');
+  const short = await lessonZip(2, 'short', ['slate', 'slate']);
+  assert.notEqual(short.digest, onTime.digest);
+  assert.equal(short.display.rows[1].end, 1199);
+  assert.equal(short.display.rows[1].excerpt + '}', onTime.display.rows[1].excerpt);
+  assert.notEqual(short.display.rows[1].receiptId, onTime.display.rows[1].receiptId);
+  await go('#next-test');
+  await p.click('[data-mode="first"]');
+  assert.equal(await p.getAttribute('#lesson', 'data-state'), 'ids');
+  assert.equal(await p.isVisible('#save-view'), false);
+  await p.locator('#next-test').press('Enter');
+  assert.equal(await p.getAttribute('#lesson', 'data-state'), 'ask');
+  assert.ok(await focusInView());
+  await p.click('[data-mode="only"]');
+  await lessonZip(2, 'ask', ['slate', 'slate'], 1);
+  await go('#other');
+  assert.ok(await p.isHidden('#lesson'));
+  assert.ok(await focusInView());
+  await go('#other');
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'lesson-title');
+  assert.ok(await focusInView());
   await p.fill('#query', 'paired observation');
+  assert.ok(await p.isHidden('#lesson'));
   await go('#run');
   assert.equal(await text('#target'), 'Worksheet only');
+  assert.ok(await p.isHidden('#lesson'));
+  await p.reload();
+  await go();
+  assert.equal(await p.getAttribute('html', 'lang'), 'zh-Hans');
+  assert.equal(await p.getAttribute('#lesson', 'data-state'), 'missed');
   assert.deepEqual(errors, []);
   await ctx.close();
 }
