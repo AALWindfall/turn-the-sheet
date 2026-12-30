@@ -46,7 +46,7 @@ If every new result passes, [check both request orders over MCP](ORDER.md#check-
 
 Before downloading, record the **run/report.json SHA-256** separately. If **scope/report.json** appears, keep its SHA-256 as well. Use that second digest for [replay with Tools or MCP](RECEIVE.md#replay-the-browser-evidence). A paused comparison has just the single-pack report. For example, try **Two packs → Switch to the Windows task** and set the byte ceiling to 312. The digest binds your decision to an exact report when received over a trusted channel. A self-supplied digest cannot establish who approved a run. Keep the original input files and matching project revision. The documented `check/` folder is ignored by Git. Keep other private exports outside the repository. The ZIP lists the native source and lockfile hashes in `README.txt`.
 
-Use Turn the Sheet **1.9.1** with Node.js 22.13+ and npm. From the project root, install both locked readers once.
+Use Turn the Sheet **1.10.0** with Node.js 22.13+ and npm. From the project root, install both locked readers once.
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund

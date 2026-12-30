@@ -4,6 +4,8 @@
 const utf8 = new TextEncoder();
 const names = /^(?:(?:plan|questions|policy)\.json|image\.v5|README\.txt|NOTICE|LICENSE|scope\/(?:report|visible-[1-6]-[12]|only-[1-6]-1)\.json|run\/(?:report|(?:before|after)-[1-8]-[1-6])\.json)$/;
 const mapFiles = /^(?:(?:capture|display|first|paired|receipt-[12])\.json|pack-[12]\.v5|README\.txt|NOTICE|LICENSE)$/;
+const hitFiles = /^(?:stdout\.json|image\.v5|receipt\.json|README\.txt|NOTICE|LICENSE)$/;
+const quoteFiles = /^(?:evidence\.json|(?:skills|support-policy)\.v5|LICENSE|NOTICE|README\.txt|(?:policy-only|policy-first|windows-first)\/(?:main|pr4512)\/(?:stdout|(?:skills|support-policy)\.(?:verify|cite|receipt))\.json)$/;
 const table = Uint32Array.from({ length: 256 }, (_, n) => {
   for (let i = 0; i < 8; i++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1;
   return n;
@@ -22,7 +24,7 @@ function header(size) {
 }
 
 export function archive(entries, kind = 'lab') {
-  const allowed = kind === 'map' ? mapFiles : names;
+  const allowed = kind === 'hit' ? hitFiles : kind === 'map' ? mapFiles : kind === 'quote' ? quoteFiles : names;
   const parts = [], index = [], seen = new Set();
   let offset = 0;
   if (!entries.length || entries.length > 64) throw new Error('Wrong file count');

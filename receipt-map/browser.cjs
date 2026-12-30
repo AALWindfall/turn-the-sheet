@@ -17,8 +17,9 @@ const sha = data => createHash('sha256').update(data).digest('hex');
 
 // Only the fixed names and STORE format emitted by our own page.
 function unpack(zip, count) {
-  const names = new Set(['capture.json', 'display.json', 'first.json', 'paired.json', 'README.txt', 'LICENSE', 'NOTICE']);
-  for (let i = 1; i <= count; i++) names.add('pack-' + i + '.v5').add('receipt-' + i + '.json');
+  const names = count === 'hit' ? new Set(['stdout.json', 'image.v5', 'receipt.json', 'README.txt', 'LICENSE', 'NOTICE']) :
+    new Set(['capture.json', 'display.json', 'first.json', 'paired.json', 'README.txt', 'LICENSE', 'NOTICE']);
+  for (let i = 1; i <= (count === 'hit' ? 0 : count); i++) names.add('pack-' + i + '.v5').add('receipt-' + i + '.json');
   const files = new Map();
   let pos = 0;
   while (names.size) {
@@ -73,6 +74,30 @@ async function exercise(browser) {
     assert.deepEqual(files.get('display.json'), files.get(mode === 'first' ? 'first.json' : 'paired.json'));
     return { files, digest, response: JSON.parse(files.get('capture.json')).response };
   }
+  async function oneHit(rank, source, capture) {
+    const row = p.locator('.hit').nth(rank - 1);
+    if (!(await row.evaluate(el => el.open))) await row.locator('summary').click();
+    const [item] = await Promise.all([p.waitForEvent('download'), row.locator('button[data-hit]').click()]);
+    assert.match(item.suggestedFilename(), new RegExp('^sheet-hit-' + rank + '-[0-9a-f]{10}[.]zip$'));
+    const files = unpack(readFileSync(await item.path()), 'hit');
+    await item.delete();
+    const hit = JSON.parse(files.get('stdout.json'));
+    assert.equal(hit.imageId, source);
+    if (capture) {
+      assert.deepEqual(hit, capture.response.hits[rank - 1]);
+      const i = capture.response.receipts.findIndex(r => r.receiptId === hit.receiptId) + 1;
+      assert.deepEqual(files.get('image.v5'), capture.files.get('pack-' + i + '.v5'));
+      assert.deepEqual(files.get('receipt.json'), capture.files.get('receipt-' + i + '.json'));
+    }
+    const { checkQuote } = await import(pathToFileURL(join(root, 'quote/inspect.mjs')).href);
+    const result = checkQuote({
+      stdout: files.get('stdout.json'), image: files.get('image.v5'), bundle: files.get('receipt.json'),
+    });
+    assert.equal(result.matched, true, JSON.stringify(result));
+    assert.equal(result.bytes, Buffer.byteLength(hit.excerpt));
+    assert.equal(result.location, 'complete');
+    return hit;
+  }
   async function crossCheck({ files, digest }, code, display = files.get('display.json')) {
     const dir = mkdtempSync(join(tmpdir(), 'sheet-browser-'));
     try {
@@ -107,6 +132,7 @@ async function exercise(browser) {
   await p.click('#export summary');
   await p.click('#jump');
   const first = await download('first', 2);
+  const raw = await oneHit(1, 'skills', first);
   assert.equal((await crossCheck(first, 1)).matched, 0);
   await p.click('#switch');
   await p.click('#edit summary');
@@ -114,11 +140,13 @@ async function exercise(browser) {
   assert.match(await text('#verdict'), /excerpt changed/);
   const edited = Buffer.from(await p.inputValue('#view'));
   const paired = await download('paired', 2);
+  assert.deepEqual(await oneHit(1, 'skills', paired), raw);
   assert.equal(paired.digest, first.digest);
   assert.equal((await crossCheck(paired, 0)).matched, 3);
   assert.equal((await crossCheck(paired, 1, edited)).rows[0].issue, 'text');
   await p.click('[data-mode="only"]');
   const only = await download('only', 1);
+  assert.notEqual((await oneHit(1, 'skills', only)).receiptId, raw.receiptId);
   assert.notEqual(only.digest, first.digest);
   assert.equal((await crossCheck(only, 0)).verified, 1);
   const windows = run => run.response.hits.filter(h => h.imageId === 'skills')
@@ -140,6 +168,10 @@ async function exercise(browser) {
   assert.deepEqual(await scores(), ['1/2', '2/2', '1/1']);
   await go('[data-case="alias"]');
   assert.deepEqual(await scores(), ['0/6', '6/6', '3/3']);
+  const mirror = await oneHit(1, 'mirror');
+  const original = await oneHit(4, 'skills');
+  assert.equal(mirror.excerpt, original.excerpt);
+  assert.notEqual(mirror.receiptId, original.receiptId);
   await go('[data-case="slate"]');
   await p.click('#switch');
   assert.match(await text('#arrival'), /163-byte.*#4/);
@@ -147,6 +179,7 @@ async function exercise(browser) {
   const rule = await text('.hit[open] mark');
   assert.equal(Buffer.byteLength(rule), 163);
   assert.equal(JSON.parse(rule).id, 'paired-sites/1');
+  assert.ok((await oneHit(4, 'slate')).excerpt.endsWith(rule));
   assert.equal(await text('#met'), 'Missed');
   await p.selectOption('#cut', '4');
   assert.equal(await text('#met'), 'Within reach');

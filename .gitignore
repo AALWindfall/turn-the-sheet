@@ -51,3 +51,12 @@ npm-debug.log*
 /windows.json
 /pack-*.v5
 /receipt-[0-9]*.json
+
+# Local inputs for the one-quote checker
+/fresh/
+/quotes-private/
+/stdout.json
+/support.v5
+/image.v5
+/receipt.json
+qr_*.json

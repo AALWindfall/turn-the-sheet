@@ -4,6 +4,10 @@
 
 A local Knolo search returns one receipt per image. A host can show a correct excerpt and attach another image's perfectly valid receipt. Receipt map compares the **last JSON sent by a host** with the original search and its exports. A second check shows whether a reader with a fixed limit would reach a required passage.
 
+[![Three Windows results paired with a zero-hit TrialAtlas receipt. Attach both receipts to cover all three.](../receipt-map.png)](https://turn-the-sheet.frankpistachio8.chatgpt.site/receipts/)
+
+**Want to check just one quote?** Expand a hit and choose **Save this hit + receipt**. The ZIP includes your query, the original search hit, the matching source and its own export. Open [Quote check](../quote/README.md#check-your-own-output) to compare those three files. The saved hit comes from the search, before any edits to the simulated display.
+
 | Try this in the page | What to look for |
 | --- | --- |
 | CRLF → Attach both receipts | All three Windows hits are absent from TrialAtlas's zero-hit receipt. Open any row and compare the receipt IDs. |
@@ -57,7 +61,7 @@ In the page, **Save this search** exports the selected view as `display.json`. T
 
 ## Check your own host
 
-Use only material you have permission to keep. Keep the input and output paths outside version control. These example names are relative to the working directory. Use a trusted local copy of the checker. Caller redaction leaves the question, policy, principal, image contents and excerpts visible.
+Use only material you have permission to keep. Keep the input and output paths outside version control. These example names are relative to the working directory. Use a trusted local copy of the checker. Caller-redacted receipts still include the question, policy and principal. The evidence folder also contains the images and excerpts.
 
 1. At the trusted search boundary, save the exact `knolo_search` arguments and tool result. Use explicit image IDs in request order and the effective per-image limit. For example, `{"query":"CRLF fixtures","imageIds":["trialatlas","skills"],"limit":3}`. Supply either the MCP result containing `structuredContent` or that v1 body directly. When both content forms are present they must agree.
 2. Before audit rotation, [export each receipt](https://github.com/HiveForensics-AI/knolo-core/blob/978831c6cb32f3da5c7cd81d7ba4c0d2cb44da7b/docs/guides/receipt-bundle.md) with `--redact`. Keep the matching V5 files, including every zero-hit source. List the image and export pairs in response order. For two sources, run
@@ -75,7 +79,7 @@ node receipt-map/check.mjs review DIGEST --display display.json
 
 ### Display format
 
-Include exactly the fields below. Preserve source order, global hit order and the original exclusive byte offsets. Project these fields from **the rows about to be sent**, including any changes made by the renderer.
+Include exactly the fields below. Preserve source order, global hit order and the original exclusive byte offsets. Project these fields from **the rows about to be sent**, including any changes made by the renderer. Query comparison uses NFKC normalization and folds whitespace. Excerpts must match exactly.
 
 ```js
 const display = {

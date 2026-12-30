@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; style-src 'unsafe-inline'; worker-src blob:; script-src 'sha256-@@HASH@@'">
+<link rel="icon" href="data:image/svg+xml;base64,@@ICON@@">
+<title>Turn the Sheet · Right quote. Right receipt?</title>
+<style>@@CSS@@</style>
+</head>
+<body>
+<a class="skip" href="#comparison" data-zh="跳到对照结果">Skip to comparison</a>
+<header class="bar">
+  <a class="logo" href="https://turn-the-sheet.frankpistachio8.chatgpt.site/">@@MARK@@<span>Turn the Sheet</span></a>
+  <nav aria-label="Turn the Sheet">
+    <a class="map" href="https://turn-the-sheet.frankpistachio8.chatgpt.site/receipts/" data-zh="回执核对">Receipt map</a>
+    <a class="pr" href="https://github.com/HiveForensics-AI/knolo-core/pull/4512"><span data-zh="提案 ">Proposal </span>#4512</a>
+    <button id="lang" type="button" lang="zh-Hans">中文</button>
+  </nav>
+</header>
+<main>
+  <div class="hero">
+    <div class="intro">
+      <p class="overline" data-zh="OPENAI AGENTS JS　/　双会话复验">OPENAI AGENTS JS　/　TWO SESSIONS</p>
+      <h1><span data-zh="引文对了，回执呢">Right quote. Right receipt</span><i data-zh="？">?</i></h1>
+      <p class="introductory" data-zh="第一个会话查到退款政策，第二个会话核对了原文。程序附上的回执，能指回这句话吗？">One session finds a refund policy. A second confirms the exact quote. Which receipt does the app attach?</p>
+    </div>
+    <svg class="art" aria-hidden="true" viewBox="0 0 287 137" fill="none">
+   <defs>
+    <pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="1.3" cy="1.3" r="1.2" fill="#b1bfea"/></pattern>
+    <pattern id="bars" width="12" height="14" patternUnits="userSpaceOnUse"><path d="M0 0v14m4 0V0m2 0v14m4-14v14" stroke="#172349" stroke-width="1.6"/></pattern>
+   </defs>
+   <rect y="37" width="287" height="75" fill="url(#dots)"/>
+   <ellipse cx="146" cy="121" rx="100" ry="7" fill="#dce3f6"/>
+   <path d="M251 49c42 5 27 50-3 49H33c-34 0-34-40-3-40h16" stroke="#3652dc" stroke-dasharray="4 5" stroke-width="1.5"/>
+   <g transform="rotate(-9 123 76)">
+    <path d="M48 37h114q8 0 8 8v58q0 8-8 8h-69l-21 13v-13H48q-8 0-8-8V45q0-8 8-8" fill="#1834a4"/>
+    <path d="M46 32h114q8 0 8 8v58q0 8-8 8h-69l-21 13v-13H46q-8 0-8-8V40q0-8 8-8" fill="#3049d3"/>
+    <path d="M57 48v15h8l-5 11h7l7-13V48zm23 0v15h8l-5 11h7l7-13V48z" fill="#fff"/>
+    <path d="M58 86h61m-61 9h43" stroke="#aebdff" stroke-width="4" stroke-linecap="round"/>
+   </g>
+   <g transform="rotate(9 178 55)">
+    <path fill="#1b2b5133" d="M137 14h88v112l-9-4-9 5-9-5-9 5-9-5-9 5-9-5-9 5-9-5-7 4z"/>
+    <path fill="#fff" stroke="#182752" stroke-width="2.1" stroke-linejoin="round" d="M133 10h88v111l-9-5-9 5-9-5-9 5-9-5-9 5-9-5-9 5-9-5-7 5z"/>
+    <rect x="144" y="21" width="12" height="12" rx="2" fill="#3049d3"/>
+    <path d="M163 23h39m-39 7h25M146 69h52m-52 8h36" stroke="#203264" stroke-width="2.7" stroke-linecap="round"/>
+    <path d="M144 41h66m-66 43h66" stroke="#7f95df" stroke-dasharray="3 3"/>
+    <path d="M143 54h67" stroke="#ffdd88" stroke-width="11"/><path d="M146 54h40" stroke="#273b75" stroke-width="3"/>
+    <rect x="144" y="91" width="65" height="14" fill="url(#bars)"/>
+   </g>
+   <circle cx="226" cy="84" r="22" fill="#142143"/><circle cx="225" cy="81" r="22" fill="#ffc451" stroke="#15244b" stroke-width="2"/>
+   <path d="m214 81 7 7 14-15" stroke="#142143" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+   <path d="M33 20q2 11 13 13-11 1-13 13-2-12-13-13 11-2 13-13" fill="#ffb739"/>
+   <path d="M253 15q1 8 10 10-9 1-10 10-2-9-10-10 8-2 10-10" fill="#3049d3"/>
+  </svg>
+  </div>
+  <noscript>Enable JavaScript to replay the local records. 请启用 JavaScript 复验本地记录。</noscript>
+  <p id="check" role="status">Checking ten receipts on this device…</p>
+  <div id="demo" hidden>
+    <div id="summary" class="summary" aria-live="polite" aria-atomic="true">
+      <div id="original-short"><span data-zh="原示例">Original</span><b></b></div>
+      <div id="proposed-short"><span data-zh="应用 #4512">With #4512</span><b></b></div>
+    </div>
+    <div class="bar controls">
+      <div class="segments" role="group" aria-labelledby="order-label">
+        <span class="label" id="order-label" data-zh="资料顺序">Source order</span>
+        <div class="options">
+          <button type="button" data-case="windows-first" data-zh="Windows 在前" aria-pressed="true">Windows first</button>
+          <button type="button" data-case="policy-first" data-zh="政策在前" aria-pressed="false">Policy first</button>
+          <button type="button" data-case="policy-only" data-zh="仅查政策" aria-pressed="false">Policy only</button>
+        </div>
+      </div>
+      <div class="secondary">
+        <span class="verified"><span aria-hidden="true">✓</span><span data-zh="10 张回执本地核验通过">10 receipts verified locally</span></span>
+        <button id="jump" type="button" data-zh="核验我的文件">Check my files</button>
+      </div>
+    </div>
+    <section class="quotation" aria-label="Quote">
+      <div>
+        <div class="prompt"><span data-zh="检索词">Query</span><code lang="en">enterprise refunds</code><span class="divider"></span><span id="origin"></span></div>
+        <blockquote lang="en" id="sentence"></blockquote>
+        <p id="translation"></p>
+      </div>
+      <div class="negative"><button id="edit" type="button"></button></div>
+    </section>
+    <div id="comparison" class="panels" tabindex="-1">
+    <article id="maincard" aria-labelledby="maincard-label">
+      <div class="bar">
+        <h2 id="maincard-label" data-zh="主仓原示例">Original example</h2>
+        <strong class="badge"></strong>
+      </div>
+      <div class="source">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3h14v18l-3.5-2-3.5 2-3.5-2L5 21V3ZM9 8h6m-6 4h4"/></svg>
+        <span></span>
+      </div>
+      <dl>
+        <div><dt data-zh="回执校验">Receipt verification</dt><dd class="valid"></dd></div>
+        <div><dt data-zh="命中结果">Recorded hits</dt><dd class="hits"></dd></div>
+        <div><dt data-zh="对照原文">Quote comparison</dt><dd class="overlap"></dd></div>
+      </dl>
+      <details>
+        <summary data-zh="查看原始记录">Inspect this run</summary>
+        <div class="evidence"></div>
+      </details>
+    </article>
+    <article id="prcard" aria-labelledby="prcard-label">
+      <div class="bar">
+        <h2 id="prcard-label" data-zh="应用 #4512 后">With #4512</h2>
+        <strong class="badge"></strong>
+      </div>
+      <div class="source">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3h14v18l-3.5-2-3.5 2-3.5-2L5 21V3ZM9 8h6m-6 4h4"/></svg>
+        <span></span>
+      </div>
+      <dl>
+        <div><dt data-zh="回执校验">Receipt verification</dt><dd class="valid"></dd></div>
+        <div><dt data-zh="命中结果">Recorded hits</dt><dd class="hits"></dd></div>
+        <div><dt data-zh="对照原文">Quote comparison</dt><dd class="overlap"></dd></div>
+      </dl>
+      <details>
+        <summary data-zh="查看原始记录">Inspect this run</summary>
+        <div class="evidence"></div>
+      </details>
+    </article>
+    </div>
+    <p id="lesson" role="status" aria-live="polite" aria-atomic="true"></p>
+    <section class="second" aria-labelledby="pair-title">
+      <p class="overline" data-zh="再试一次　/　30 天原文">ONE MORE TEST　/　ORIGINAL QUOTE</p>
+      <h2 id="pair-title" data-zh="换张内容相同的回执呢？">What if both searches found the same quote?</h2>
+      <p class="introductory" data-zh="固定使用 #4512 在 Windows 排首位时打印的 30 天原句。两次检索都命中退款政策里的同一段 55 字节原文。只有一次的回执编号与程序输出相同。">Start with the 30-day quote printed by #4512 with Windows first. Another run found the same 55 bytes in the same policy. Only one receipt ID matches the output.</p>
+      <div class="identity">
+        <div>
+          <dl>
+            <div><dt data-zh="程序打印">Printed ID</dt><dd><code id="printed"></code></dd></div>
+            <div><dt data-zh="实际交付">Attached ID</dt><dd><code id="attached"></code></dd></div>
+          </dl>
+          <p id="pair-result" role="status"></p>
+        </div>
+        <button type="button" id="swap"></button>
+      </div>
+    </section>
+  </div>
+  <details id="files">
+    <summary id="open-files" data-zh="核验我的文件">Check my files</summary>
+    <section aria-labelledby="file-title">
+      <h2 id="file-title" data-zh="核对一条引文">Check one printed excerpt</h2>
+      <p data-zh="本机处理。只用你有权保留的文件。私有资料请在可信的离线副本中核对。回执即使移除了调用者，仍可能含有问题、主体和策略。">Files stay on this device. Use only files you can retain. For private material use a trusted offline copy. Caller redaction can leave the question, principal and policy visible.</p>
+      <div class="inputs">
+        <label><b data-zh="1　宿主原始输出">1　Host output</b><span data-zh="JSON · excerpt 与 receiptId">JSON · excerpt and receiptId</span><input type="file" id="stdout" accept=".json,.txt,application/json"></label>
+        <label><b data-zh="2　知识包">2　Knowledge image</b><span data-zh="V5 文件 · 最大 16 MiB">V5 file · up to 16 MiB</span><input type="file" id="image"></label>
+        <label><b data-zh="3　回执导出">3　Receipt export</b><span data-zh="JSON · 导出时用 --redact">JSON · export with --redact</span><input type="file" id="bundle" accept=".json,application/json"></label>
+      </div>
+      <div class="actions">
+        <button id="inspect" class="primary" type="button" data-zh="在本机核验">Verify locally</button>
+        <button id="clear" type="button" data-zh="清空">Clear files</button>
+        <a href="https://github.com/AALWindfall/turn-the-sheet/tree/main/quote#check-your-own-output" data-zh="如何取得文件">How to get the files</a>
+      </div>
+      <div id="answer" role="status" aria-atomic="true"></div>
+      <p class="fine" data-zh="每份 JSON 最大 4 MiB。核对程序打印的编号和整段返回文字。若提供了图像、对象、状态根或字节区间，也逐项核对。核对完整结果与顺序请用下方的回执核对页。">Up to 4 MiB per JSON file. Check the printed ID and a whole returned excerpt. Supplied image, object, state root and byte range must also match. For a complete handoff and order, use Receipt map below.</p>
+      <details class="help">
+        <summary data-zh="使用下载的复查包练习">Practice with the evidence ZIP</summary>
+        <p data-zh="先解压。固定前两个文件。把第三项从 A 换成 B，两张回执都能验证，只有 A 对应这次输出。">Extract the ZIP. Keep the first two files. Switch the third from A to B. Both receipts verify. Only A matches this output.</p>
+        <pre tabindex="0">1   windows-first/pr4512/stdout.json
+2   support-policy.v5
+3A  windows-first/pr4512/support-policy.receipt.json
+3B  policy-only/main/support-policy.receipt.json</pre>
+      </details>
+    </section>
+  </details>
+  <div id="more" hidden>
+    <section class="notes" aria-labelledby="how">
+      <div>
+        <h2 id="how" data-zh="复查六次运行">Replay the six runs</h2>
+        <p data-zh="模拟政策、六份原始输出、两份知识包和十张回执。切换顺序会换到另一次记录。14 天只用于对照，下载的文件保持原样。">Six recorded outputs, two packs and ten receipts. The policy is synthetic. Each order replays separate runs. The 14-day edit leaves the files unchanged.</p>
+      </div>
+      <button id="save" class="primary" type="button" data-zh="保存复查包 ZIP">Save evidence ZIP</button>
+    </section>
+    <details class="about">
+      <summary data-zh="版本、核验方法与许可">Versions, checks and credits</summary>
+      <div class="fine">
+        <p data-zh="OpenAI Agents JS SDK 0.21.0 在 Node 24.22.1 上通过标准输入输出调用本地 MCP 0.2.7。原版与提案版分别运行，均未调用模型。第二个会话回读原文。每次程序输出只附一个回执编号。">The OpenAI Agents JS SDK 0.21.0 called local MCP 0.2.7 over stdio with Node 24.22.1. The original and proposed examples ran separately. Neither called a model. The second session read the quote back from the image. Each stdout has one receipt ID.</p>
+        <p data-zh="打开时，Knolo Core 6.2.4 用两份资料重新核验十张回执。页面按打印的编号选中回执，在返回区间中查找完全一致的 UTF-8 文字。压缩包包含 CLI 6.2.14 的核验及引用结果，已用 CLI 6.2.11 复核。">On opening, Knolo Core 6.2.4 replays ten caller-redacted exports against the two images. The checker follows the printed ID and looks for an exact UTF-8 match within that receipt’s returned excerpts. The ZIP includes CLI 6.2.14 verify and cite outputs, checked again with CLI 6.2.11.</p>
+        <p data-zh="程序输出和资料顺序来自本地测试记录。回执用于复核包内检索。谁采集了记录、屏幕实际显示了什么、政策是否属实，都需要单独判断。">Local recordings supply the output and mount order. A receipt checks one pack’s search. Who captured it, what a user saw and whether the policy is true require separate evidence.</p>
+        <p class="links">
+          <a href="https://github.com/HiveForensics-AI/knolo-core/blob/978831c6cb32f3da5c7cd81d7ba4c0d2cb44da7b/examples/openai_agents_js/smoke.ts#L124-L167" data-zh="原示例">Original example</a>
+          <a href="https://github.com/AALWindfall/knolo-core/blob/e6940b9f9d537750f5796b7d105ceaf576d14775/examples/openai_agents_js/smoke.ts" data-zh="提案源码">Proposed code</a>
+          <a href="https://github.com/HiveForensics-AI/knolo-core/pull/394" data-zh="Windows 资料">Windows pack</a>
+        </p>
+        <p data-zh="压缩包 SHA-256">ZIP SHA-256</p><code id="digest" tabindex="0"></code>
+        <details><summary>NOTICE · Apache-2.0</summary><pre tabindex="0">@@NOTICE@@
+
+@@LICENSE@@
+
+@@BUILDER@@</pre></details>
+      </div>
+    </details>
+  </div>
+</main>
+<footer class="bar">
+  <span>Turn the Sheet · AALWindfall</span>
+  <div class="links">
+    <a class="map" href="https://turn-the-sheet.frankpistachio8.chatgpt.site/receipts/" data-zh="核对完整交付">Check a full search</a>
+    <a href="https://github.com/AALWindfall/turn-the-sheet/tree/main/quote" data-zh="源码与复验">Source and replay</a>
+  </div>
+</footer>
+<script type="application/json" id="data">@@DATA@@</script>
+<script>@@CLIENT@@</script>
+</body>
+</html>

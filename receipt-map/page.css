@@ -53,6 +53,9 @@ summary:hover { text-decoration:underline; text-underline-offset:4px }
 .badge.bad { color:var(--red); background:var(--peach) }
 .hit section,.evidence { padding:4px 0 16px; font-size:.92rem }
 .hit p { margin-bottom:6px }
+.one-hit { display:flex; align-items:center; gap:10px 16px; flex-wrap:wrap; margin-top:10px }
+.one-hit button { color:var(--blue); border-color:#bfcae1 }
+.evidence .fine { color:#425273; font-size:.85rem; margin:8px 0 2px }
 code,pre,textarea { font:.89rem/1.5 var(--mono); white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-word; unicode-bidi:plaintext }
 code { display:block; margin:3px 0 8px; user-select:all }
 pre { max-height:380px; overflow:auto; padding:12px; background:#e8edfb; border-radius:5px; margin:10px 0 0 }

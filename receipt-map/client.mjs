@@ -176,6 +176,33 @@ id('damage').onclick = () => demonstrate(view => { view.rows[0].excerpt += '!'; 
 id('omit').onclick = () => demonstrate(view => { view.sources.pop(); });
 
 const utf8 = new TextEncoder();
+// Save the original search hit, even when the simulated view omitted a receipt.
+// Never take a row from the editable host JSON or from a private file check.
+id('hits').onclick = event => {
+  const rank = Number(event.target.dataset.hit);
+  if (!current || !Number.isSafeInteger(rank) || rank < 1) return;
+  const run = selected();
+  const { hits, receipts } = run.reference.response;
+  const hit = hits[rank - 1];
+  if (!hit) return;
+  const pair = run.pairs[receipts.findIndex(r => r.receiptId === hit.receiptId)];
+  if (!pair) return;
+  const files = [
+    { name: 'stdout.json', data: encode(hit) },
+    { name: 'image.v5', data: pair.image },
+    { name: 'receipt.json', data: pair.bundle },
+    { name: 'LICENSE', data: bytes(kit.LICENSE) },
+    { name: 'NOTICE', data: bytes(kit.NOTICE) },
+    { name: 'README.txt', data: utf8.encode(
+      'Turn the Sheet / One search hit\nKeep this local. The export includes your query.\n' +
+      'stdout.json is the unedited hit from Receipt map, serialized as JSON.\n' +
+      'Use Check my files in Quote-check.html, or from the installed project run\n' +
+      'node quote/check.mjs DIR/stdout.json DIR/image.v5 DIR/receipt.json\n' +
+      'Use the full capture and its separately kept digest to check order or omissions.\n') },
+  ];
+  download(archive(files, 'hit'), 'sheet-hit-' + rank + '-' + run.digest.slice(0, 10) + '.zip');
+};
+
 id('download').onclick = () => {
   if (!current) return;
   const run = selected();
@@ -188,15 +215,14 @@ id('download').onclick = () => {
     'Use Check my files on Receipt-map.html or run node receipt-map/check.mjs DIRECTORY CAPTURE_SHA256\n' +
     'from the installed project. First-only ID lists are incomplete. Try paired.json as display.json.\n' +
     'The capture and the exported files cannot establish their own origin.\n') });
-  const a = elDownload(archive(files, 'map'), 'sheet-' + mode + '-' + run.digest.slice(0, 10) + '.zip');
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 15000);
+  download(archive(files, 'map'), 'sheet-' + mode + '-' + run.digest.slice(0, 10) + '.zip');
 };
-function elDownload(blob, name) {
+function download(blob, name) {
   const a = document.createElement('a');
   a.download = name;
   a.href = URL.createObjectURL(blob);
-  return a;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 15000);
 }
 
 function clearAudit() {
@@ -247,6 +273,7 @@ function language(zh) {
   for (const [e, en] of translations) e.textContent = say(en, e.dataset.zh);
   id('lang').lang = zh ? 'en' : 'zh-Hans';
   id('lang').textContent = zh ? 'English' : '中文';
+  id('quote').hash = zh ? 'files-zh' : 'files-en';
   document.title = say('Turn the Sheet · Which receipt covers this hit?', '翻面核点 · 这张回执对应哪几条？');
   if (auditError) id('audit-result').textContent = say(...auditError);
   else if (auditReport) status('audit-result', auditReport);

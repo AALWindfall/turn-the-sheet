@@ -164,6 +164,7 @@
   <details id="audit">
     <summary data-zh="核验我的文件">Check my files</summary>
     <div class="panel">
+      <p><span data-zh="只有一条引文和回执编号？">Have one excerpt and a receipt ID?</span> <a id="quote" href="https://turn-the-sheet.frankpistachio8.chatgpt.site/quote/#files" data-zh="直接核对宿主原始输出">Check the original host output</a></p>
       <p data-zh="选择已解压的 capture.json、display.json，以及每份资料的 pack-N.v5 和 receipt-N.json。最多 8 份资料、共 32 MiB。输出只含统计、行号和错误类型。">Select the extracted capture.json, display.json and numbered pack-N.v5 and receipt-N.json files together. Up to eight sources and 32 MiB total. Reports show counts, positions and issue types only.</p>
       <label for="pin" data-zh="之前独立保存的 capture.json 摘要">Independently saved capture.json SHA-256</label>
       <input id="pin" autocomplete="off" spellcheck="false" maxlength="66">
@@ -188,6 +189,7 @@
       <div class="buttons">
         <a href="https://github.com/HiveForensics-AI/knolo-core/blob/978831c6cb32f3da5c7cd81d7ba4c0d2cb44da7b/examples/windows-node-ci-pack/query.mjs" data-zh="原示例 ↗">Original code ↗</a>
         <a href="https://github.com/HiveForensics-AI/knolo-core/pull/4166" data-zh="单包方案 #4166 ↗">Proposal #4166 ↗</a>
+        <a href="https://turn-the-sheet.frankpistachio8.chatgpt.site/quote/" data-zh="双会话实测 #4512">Two-session example #4512</a>
         <a href="https://github.com/AALWindfall/turn-the-sheet/tree/main/receipt-map#replay-the-recorded-example" data-zh="复验 24 份导出 ↗">Replay 24 exports ↗</a>
       </div>
       <p data-zh="回执可核验包内检索。跨包顺序和批次靠独立留存的完整响应核对。判断回答是否正确、用户看到了什么，还需要其他证据。">Receipts check the search within a pack. Cross-pack order and grouping rely on a separately retained response. Assess the answer and the rendered screen separately.</p>

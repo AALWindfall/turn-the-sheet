@@ -1,0 +1,1359 @@
+{
+  "NOTICE": "Turn the Sheet · Two sessions, one wrong receipt\nAALWindfall and OpenAI Codex, 2026. Apache-2.0.\nSynthetic refund rule generated from Knolo's public fixture. Windows example by hdf-cmd (#394).\nThe two-session host and fixtures come from HiveForensics-AI/knolo-core, Apache-2.0.\nhttps://github.com/HiveForensics-AI/knolo-core/tree/978831c6cb32f3da5c7cd81d7ba4c0d2cb44da7b\nhttps://github.com/HiveForensics-AI/knolo-core/pull/4512\nThe local HTML viewer bundles minified @knolo/core 6.2.4.\nKnoLo Core\nCopyright (c) 2025 Sam Paniagua\nLicensed under the Apache License, Version 2.0. See LICENSE.\n",
+  "README.txt": "# Quote and receipt replay · OpenAI Agents JS #4512\n\nThe sample policy and the question are synthetic. No API key or model was used.\nThe captured SDK stdout for each run is unchanged. The viewer's 14-day choice\nonly selects the earlier negative control. No part of the archive changes.\n\nEach case has two separate local runs. main is the upstream example. pr4512\nuses the proposed smoke.ts on the same base. The printed receiptId may differ\nbetween runs. Inspect stdout.json in each run and match its own receiptId to\nthe receiptId inside one of the adjacent *.receipt.json exports. Check that\nreceipt.returned names the exact support object and byte range [0,55).\nThe two quoted strings have equal UTF-8 length. Compare their content too.\n\nTo repeat from the extracted folder with the official Knolo CLI installed:\n\nknolo receipt verify windows-first/main/skills.receipt.json --pack skills.v5\nknolo receipt cite windows-first/main/skills.receipt.json --pack skills.v5\nknolo receipt verify windows-first/pr4512/support-policy.receipt.json --pack support-policy.v5\nknolo receipt cite windows-first/pr4512/support-policy.receipt.json --pack support-policy.v5\n\nEach source has its own verify and cite output from CLI 6.2.14, checked again\nwith 6.2.11. See the source revisions and file hashes in evidence.json.\nReceipts verify locally for their original source and query. They do not\nprove when the SDK ran, what someone saw, or whether a policy is true.\n",
+  "evidence.json": {
+    "base": "978831c6cb32f3da5c7cd81d7ba4c0d2cb44da7b",
+    "change": "e6940b9f9d537750f5796b7d105ceaf576d14775",
+    "runtime": "v24.22.1",
+    "scope": "OpenAI Agents JS stdio example, two independent builds. Redacted receipts. No model call. Only synthetic / published packs.",
+    "runs": [
+      {
+        "case": "windows-first",
+        "build": "main",
+        "order": [
+          "skills",
+          "support-policy"
+        ],
+        "path": "windows-first/main/",
+        "smokeSha256": "cb15dfe0cb2b5d5e5162f4a4817c9387fcbffb45bc8e5e30698f8fcbf61ad303"
+      },
+      {
+        "case": "policy-first",
+        "build": "main",
+        "order": [
+          "support-policy",
+          "skills"
+        ],
+        "path": "policy-first/main/",
+        "smokeSha256": "cb15dfe0cb2b5d5e5162f4a4817c9387fcbffb45bc8e5e30698f8fcbf61ad303"
+      },
+      {
+        "case": "policy-only",
+        "build": "main",
+        "order": [
+          "support-policy"
+        ],
+        "path": "policy-only/main/",
+        "smokeSha256": "cb15dfe0cb2b5d5e5162f4a4817c9387fcbffb45bc8e5e30698f8fcbf61ad303"
+      },
+      {
+        "case": "windows-first",
+        "build": "pr4512",
+        "order": [
+          "skills",
+          "support-policy"
+        ],
+        "path": "windows-first/pr4512/",
+        "smokeSha256": "f724d0e9884eae8eaeb5e26b38c14f475867d6161cd1d034d6123294ba63cf33"
+      },
+      {
+        "case": "policy-first",
+        "build": "pr4512",
+        "order": [
+          "support-policy",
+          "skills"
+        ],
+        "path": "policy-first/pr4512/",
+        "smokeSha256": "f724d0e9884eae8eaeb5e26b38c14f475867d6161cd1d034d6123294ba63cf33"
+      },
+      {
+        "case": "policy-only",
+        "build": "pr4512",
+        "order": [
+          "support-policy"
+        ],
+        "path": "policy-only/pr4512/",
+        "smokeSha256": "f724d0e9884eae8eaeb5e26b38c14f475867d6161cd1d034d6123294ba63cf33"
+      }
+    ],
+    "versions": {
+      "node": "v24.22.1",
+      "agents": "0.21.0",
+      "client": "2.4.0",
+      "core": "6.2.8",
+      "mcp": "0.2.7",
+      "cli": "6.2.14"
+    },
+    "files": {
+      "support-policy.v5": "37fca55c331c6aeaf7b5036a07f1a3571b7c85d1a0bf5abc1cd09915b669b1e8",
+      "skills.v5": "1be1d3583d0fc9fbb7d34923d611a2a752edf2600672b55b3746b991a5edf501",
+      "windows-first/main/stdout.json": "82ee6ee27faf739d3589f51a223bdf43adefe2d62fd359054e6ceb94a16c4ee9",
+      "windows-first/main/skills.receipt.json": "37d52e490fba5a46e15d695973605e8576ef93c5332d3d442ff7752b6a6497b0",
+      "windows-first/main/skills.verify.json": "78ddff248b2e9e999678f44ad2734fd033e08219c93a230fd6614f68231a2b0a",
+      "windows-first/main/skills.cite.json": "61f7a49b75be9511bd2459c6012b894e83213702cae617992164853e9eebb012",
+      "windows-first/main/support-policy.receipt.json": "7131806caa84b19e9831d58491b0cf665c9086ba6dbac69c21c23c1321b5f696",
+      "windows-first/main/support-policy.verify.json": "3485f3fdc62719fc4e0abb8ad406c765fd88f1f0a74fcd980cec8455dbb8bc1e",
+      "windows-first/main/support-policy.cite.json": "9629d7282b414d68b33c01b822d66f80c7b444675952569535ae035a5efadb0e",
+      "policy-first/main/stdout.json": "7e5c98226341c1f705956aecb8571fc1b49a506c248e3b5b2b2247a88c981a70",
+      "policy-first/main/support-policy.receipt.json": "b3706eff48590c82416ff4b24b2cbe29da37b2360c4f545f9f62ea312fb72e8d",
+      "policy-first/main/support-policy.verify.json": "d3a51dfccdf68ef8afe1f6a536ca72cee3bed40eed0b03adeb0304d64cf95a23",
+      "policy-first/main/support-policy.cite.json": "865f8432dce299092ae79ea0f8292e91f05a5fd8f391d153ddeeead076db209b",
+      "policy-first/main/skills.receipt.json": "c9369653a79c578f44996ecff4f74f7a7c65d4c8786b11fcdebf0c5b001bebd2",
+      "policy-first/main/skills.verify.json": "14216a68dc5c68b4d244cfea77f2bcc459f617e0ebfe750398909c564159dad9",
+      "policy-first/main/skills.cite.json": "20b3ab22c7ba66829f668d105e44bbe7a83317d6dd8ecf0d01f89a71c0985695",
+      "policy-only/main/stdout.json": "69f5f039c76fbd8b685ed458f4e53138281c4c39b7ff902b630e920c03869419",
+      "policy-only/main/support-policy.receipt.json": "6bf8c7ded9525a0de368d629b040214560de2e3a800d493e299a2e5b2b57d508",
+      "policy-only/main/support-policy.verify.json": "814a4278c91ed2e0eefd7de9002767a097f4c14087968350f6c0bf158edecd07",
+      "policy-only/main/support-policy.cite.json": "ba1aeae1c73a817371464bfa5399d54e30f1c3cb60e0ebc3b1fcf63b4afa85fb",
+      "windows-first/pr4512/stdout.json": "0994edc87928e5032448b6a58990ebd609dc182cd8a967d8cc54e67af276b3dd",
+      "windows-first/pr4512/skills.receipt.json": "9c9337a19e10d6358620ae61f320b5ce7ab24c714c9e73c330b2959ba361a916",
+      "windows-first/pr4512/skills.verify.json": "52707ed4050ebed7822cae1038974f48151e8208ac372e09c0834d4fa60d5503",
+      "windows-first/pr4512/skills.cite.json": "d1cd897eaa2024fa2763f2e12d91a2cb408a7e83d5c7792b0a45c9958a55f616",
+      "windows-first/pr4512/support-policy.receipt.json": "cbe6d2bcbb00d7902276a43fd3428b77735c60f459cacc58701a8f66c179f84c",
+      "windows-first/pr4512/support-policy.verify.json": "d5e06308be09dc5ef3a8f989c6293c639e8db3f7996dc518f2e656acb5e8ba8d",
+      "windows-first/pr4512/support-policy.cite.json": "dece91065a5345b12f27a579e017a435457df7537b5c9071006b6b211c586aa0",
+      "policy-first/pr4512/stdout.json": "5fc002c609113c0df50b99d94710f310b26b96653d636e654b6fe35f126f2de8",
+      "policy-first/pr4512/support-policy.receipt.json": "463f8c0cd23fb58d2281b1694593a1ea83b8443492d6ce792da7de176279b9fc",
+      "policy-first/pr4512/support-policy.verify.json": "2cc07782318039f022e4731517e906f7b2b0df492a858df27606bfc611ac3254",
+      "policy-first/pr4512/support-policy.cite.json": "d25d3cd354d0904187e15b1e797b9ff2dee88ad822bd2da6d8cbaf8e82ba93e4",
+      "policy-first/pr4512/skills.receipt.json": "d2d2001d8d29a39e8b11cbef2099cb56d49107a0ee04dc2cdf8e8c213eed4096",
+      "policy-first/pr4512/skills.verify.json": "2d53ea558d9cacdc45cdb7b8f4beef63111b8d20aefd6a2c91704af2df461c9b",
+      "policy-first/pr4512/skills.cite.json": "c5b0c92acd533371d2d9919c8af3075a7f6fd4762a45c17b3d613a1f92ff0881",
+      "policy-only/pr4512/stdout.json": "ebd21de068aab297762845e3c373dda47ec300be9730611de7ddd63a9bd6aa3f",
+      "policy-only/pr4512/support-policy.receipt.json": "d36b640cfa66151f76e0712044fba57fb8bd82a00055ac2c1491338395c6f090",
+      "policy-only/pr4512/support-policy.verify.json": "c32031bef2e4e310029f04427c4783e512e11b7912ebc0f41468e0ed98365340",
+      "policy-only/pr4512/support-policy.cite.json": "2ef5a45f4f18152d65973e114cd5692028f051576d90e1061535b3522327414b",
+      "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "NOTICE": "a10562c710db8ff700118d5cac1481007a081491b1c2d9f7f6214217be4bae37",
+      "README.txt": "2a766578b6bed901393f4f59f46b4229026baee9be090ea4f8212ea7647d0c01"
+    }
+  },
+  "policy-first/main/skills.cite.json": {
+    "version": "knolo-verified-answer-v1",
+    "bundleSha256": "sha256-c9369653a79c578f44996ecff4f74f7a7c65d4c8786b11fcdebf0c5b001bebd2",
+    "pack": {
+      "byteSha256": "1be1d3583d0fc9fbb7d34923d611a2a752edf2600672b55b3746b991a5edf501",
+      "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c"
+    }
+  },
+  "policy-first/main/skills.receipt.json": {
+    "version": "knolo-receipt-bundle-v1",
+    "type": "openclaw-knolo-query-v1",
+    "pack": {
+      "byteSha256": "1be1d3583d0fc9fbb7d34923d611a2a752edf2600672b55b3746b991a5edf501",
+      "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c"
+    },
+    "principal": "box:reader",
+    "policy": {
+      "version": 1,
+      "default": "deny",
+      "rules": [
+        {
+          "effect": "allow",
+          "action": "query",
+          "principal": "box:reader",
+          "kind": "chunk"
+        },
+        {
+          "effect": "allow",
+          "action": "read",
+          "principal": "box:reader",
+          "kind": "chunk"
+        }
+      ]
+    },
+    "redacted": {
+      "caller": true
+    },
+    "receipt": {
+      "version": "openclaw-knolo-query-v1",
+      "receiptId": "qr_88e97a1d291944d7ab68f055",
+      "createdAt": "2026-12-29T10:14:51.304Z",
+      "imageId": "skills",
+      "byteSha256": "1be1d3583d0fc9fbb7d34923d611a2a752edf2600672b55b3746b991a5edf501",
+      "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c",
+      "query": "enterprise refunds",
+      "match": "none",
+      "hitCount": 0,
+      "durationMs": 17,
+      "queryResult": {
+        "version": 1,
+        "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c",
+        "plan": {
+          "version": 1,
+          "source": "knowledge-image-v5",
+          "kind": "chunk",
+          "filters": [],
+          "search": null,
+          "limit": 4,
+          "textQuery": {
+            "mode": "all",
+            "terms": [
+              {
+                "text": "enterprise",
+                "phrase": false
+              },
+              {
+                "text": "refunds",
+                "phrase": false
+              }
+            ],
+            "rank": "relevance"
+          }
+        },
+        "planRoot": "sha256-6dbcafbeb35a9748584e231af5d0b07a4e139c68e0b7b45d05a69ab0412fe170",
+        "hits": [],
+        "resultRoot": "sha256-75a127c768d9bd0d644a7cd99d3356c2f2544869f27fe4ee1a79ec81fc28fb96"
+      },
+      "authorization": {
+        "version": 1,
+        "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c",
+        "policyRoot": "sha256-f8a22a5f1cc3700af15056343ba8372c80927fe5c618bd69a9ffeb46608df336",
+        "planRoot": "sha256-6dbcafbeb35a9748584e231af5d0b07a4e139c68e0b7b45d05a69ab0412fe170",
+        "principal": "box:reader",
+        "action": "query",
+        "decision": "allow",
+        "allowedHits": [],
+        "deniedHits": [],
+        "authorizationRoot": "sha256-ce8eb00a564a40e79db80cff4132f852ddf8bcaf74a6490b5e511749e7319bd3"
+      },
+      "returned": []
+    }
+  },
+  "policy-first/main/skills.verify.json": {
+    "ok": true,
+    "version": "knolo-receipt-bundle-v1",
+    "type": "openclaw-knolo-query-v1",
+    "receiptId": "qr_88e97a1d291944d7ab68f055",
+    "byteSha256": "1be1d3583d0fc9fbb7d34923d611a2a752edf2600672b55b3746b991a5edf501",
+    "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c",
+    "principal": "box:reader",
+    "redactedCaller": true,
+    "integrity": "record-and-replay",
+    "decision": "allow"
+  },
+  "policy-first/main/stdout.json": {
+    "tools": [
+      "knolo_get",
+      "knolo_search",
+      "knolo_status",
+      "knolo_verify"
+    ],
+    "excerpt": "Annual enterprise refunds are available within 30 days.",
+    "receiptId": "qr_367121b86adc4aeaaae1b94e",
+    "quoteCheck": {
+      "imageVerified": true,
+      "originalMatches": true,
+      "editedQuote": "Annual enterprise refunds are available within 14 days.",
+      "editedMatches": false
+    },
+    "modelCalled": false
+  },
+  "policy-first/main/support-policy.cite.json": {
+    "version": "knolo-verified-answer-v1",
+    "bundleSha256": "sha256-b3706eff48590c82416ff4b24b2cbe29da37b2360c4f545f9f62ea312fb72e8d",
+    "pack": {
+      "byteSha256": "37fca55c331c6aeaf7b5036a07f1a3571b7c85d1a0bf5abc1cd09915b669b1e8",
+      "stateRoot": "sha256-b3b2aecdb4d6ac2fe9287d4a6a0ce2f36545cab0f588386f9bbdc284074c1cec"
+    }
+  },
+  "policy-first/main/support-policy.receipt.json": {
+    "version": "knolo-receipt-bundle-v1",
+    "type": "openclaw-knolo-query-v1",
+    "pack": {
+      "byteSha256": "37fca55c331c6aeaf7b5036a07f1a3571b7c85d1a0bf5abc1cd09915b669b1e8",
+      "stateRoot": "sha256-b3b2aecdb4d6ac2fe9287d4a6a0ce2f36545cab0f588386f9bbdc284074c1cec"
+    },
+    "principal": "mcp:reader",
+    "policy": {
+      "version": 1,
+      "default": "deny",
+      "rules": [
+        {
+          "effect": "allow",
+          "action": "query",
+          "principal": "mcp:reader",
+          "kind": "chunk"
+        },
+        {
+          "effect": "allow",
+          "action": "read",
+          "principal": "mcp:reader",
+          "kind": "chunk"
+        }
+      ]
+    },
+    "redacted": {
+      "caller": true
+    },
+    "receipt": {
+      "version": "openclaw-knolo-query-v1",
+      "receiptId": "qr_367121b86adc4aeaaae1b94e",
+      "createdAt": "2026-12-29T10:14:51.283Z",
+      "imageId": "support-policy",
+      "byteSha256": "37fca55c331c6aeaf7b5036a07f1a3571b7c85d1a0bf5abc1cd09915b669b1e8",
+      "stateRoot": "sha256-b3b2aecdb4d6ac2fe9287d4a6a0ce2f36545cab0f588386f9bbdc284074c1cec",
+      "query": "enterprise refunds",
+      "match": "all",
+      "hitCount": 1,
+      "durationMs": 5,
+      "queryResult": {
+        "version": 1,
+        "stateRoot": "sha256-b3b2aecdb4d6ac2fe9287d4a6a0ce2f36545cab0f588386f9bbdc284074c1cec",
+        "plan": {
+          "version": 1,
+          "source": "knowledge-image-v5",
+          "kind": "chunk",
+          "filters": [],
+          "search": null,
+          "limit": 4,
+          "textQuery": {
+            "mode": "all",
+            "terms": [
+              {
+                "text": "enterprise",
+                "phrase": false
+              },
+              {
+                "text": "refunds",
+                "phrase": false
+              }
+            ],
+            "rank": "relevance"
+          }
+        },
+        "planRoot": "sha256-6dbcafbeb35a9748584e231af5d0b07a4e139c68e0b7b45d05a69ab0412fe170",
+        "hits": [
+          {
+            "objectId": "sha256-5f7292b33ab6b0649b686cc61f9e206fac57ef55377192d985564c52c46a57fb",
+            "kind": "chunk"
+          }
+        ],
+        "resultRoot": "sha256-e90d9f08230769f4dcfdf568fc4170b9381d641603c95be396579fdda556af1e"
+      },
+      "authorization": {
+        "version": 1,
+        "stateRoot": "sha256-b3b2aecdb4d6ac2fe9287d4a6a0ce2f36545cab0f588386f9bbdc284074c1cec",
+        "policyRoot": "sha256-7e30728572fff9d9c95ccf4218515bc7ed47014a180c6237a0d682e9eb1f613b",
+        "planRoot": "sha256-6dbcafbeb35a9748584e231af5d0b07a4e139c68e0b7b45d05a69ab0412fe170",
+        "principal": "mcp:reader",
+        "action": "query",
+        "decision": "allow",
+        "allowedHits": [
+          {
+            "objectId": "sha256-5f7292b33ab6b0649b686cc61f9e206fac57ef55377192d985564c52c46a57fb",
+            "kind": "chunk"
+          }
+        ],
+        "deniedHits": [],
+        "authorizationRoot": "sha256-edbebc8d4d28aa1c13ec7cbf7dae932aba4034af30c7fb958311ef3b08e42e68"
+      },
+      "returned": [
+        {
+          "objectId": "sha256-5f7292b33ab6b0649b686cc61f9e206fac57ef55377192d985564c52c46a57fb",
+          "start": 0,
+          "end": 55
+        }
+      ]
+    }
+  },
+  "policy-first/main/support-policy.verify.json": {
+    "ok": true,
+    "version": "knolo-receipt-bundle-v1",
+    "type": "openclaw-knolo-query-v1",
+    "receiptId": "qr_367121b86adc4aeaaae1b94e",
+    "byteSha256": "37fca55c331c6aeaf7b5036a07f1a3571b7c85d1a0bf5abc1cd09915b669b1e8",
+    "stateRoot": "sha256-b3b2aecdb4d6ac2fe9287d4a6a0ce2f36545cab0f588386f9bbdc284074c1cec",
+    "principal": "mcp:reader",
+    "redactedCaller": true,
+    "integrity": "record-and-replay",
+    "decision": "allow"
+  },
+  "policy-first/pr4512/skills.cite.json": {
+    "version": "knolo-verified-answer-v1",
+    "bundleSha256": "sha256-d2d2001d8d29a39e8b11cbef2099cb56d49107a0ee04dc2cdf8e8c213eed4096",
+    "pack": {
+      "byteSha256": "1be1d3583d0fc9fbb7d34923d611a2a752edf2600672b55b3746b991a5edf501",
+      "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c"
+    }
+  },
+  "policy-first/pr4512/skills.receipt.json": {
+    "version": "knolo-receipt-bundle-v1",
+    "type": "openclaw-knolo-query-v1",
+    "pack": {
+      "byteSha256": "1be1d3583d0fc9fbb7d34923d611a2a752edf2600672b55b3746b991a5edf501",
+      "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c"
+    },
+    "principal": "box:reader",
+    "policy": {
+      "version": 1,
+      "default": "deny",
+      "rules": [
+        {
+          "effect": "allow",
+          "action": "query",
+          "principal": "box:reader",
+          "kind": "chunk"
+        },
+        {
+          "effect": "allow",
+          "action": "read",
+          "principal": "box:reader",
+          "kind": "chunk"
+        }
+      ]
+    },
+    "redacted": {
+      "caller": true
+    },
+    "receipt": {
+      "version": "openclaw-knolo-query-v1",
+      "receiptId": "qr_5bafa5a3c8e14098aa4273cf",
+      "createdAt": "2026-12-29T10:23:04.289Z",
+      "imageId": "skills",
+      "byteSha256": "1be1d3583d0fc9fbb7d34923d611a2a752edf2600672b55b3746b991a5edf501",
+      "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c",
+      "query": "enterprise refunds",
+      "match": "none",
+      "hitCount": 0,
+      "durationMs": 17,
+      "queryResult": {
+        "version": 1,
+        "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c",
+        "plan": {
+          "version": 1,
+          "source": "knowledge-image-v5",
+          "kind": "chunk",
+          "filters": [],
+          "search": null,
+          "limit": 4,
+          "textQuery": {
+            "mode": "all",
+            "terms": [
+              {
+                "text": "enterprise",
+                "phrase": false
+              },
+              {
+                "text": "refunds",
+                "phrase": false
+              }
+            ],
+            "rank": "relevance"
+          }
+        },
+        "planRoot": "sha256-6dbcafbeb35a9748584e231af5d0b07a4e139c68e0b7b45d05a69ab0412fe170",
+        "hits": [],
+        "resultRoot": "sha256-75a127c768d9bd0d644a7cd99d3356c2f2544869f27fe4ee1a79ec81fc28fb96"
+      },
+      "authorization": {
+        "version": 1,
+        "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c",
+        "policyRoot": "sha256-f8a22a5f1cc3700af15056343ba8372c80927fe5c618bd69a9ffeb46608df336",
+        "planRoot": "sha256-6dbcafbeb35a9748584e231af5d0b07a4e139c68e0b7b45d05a69ab0412fe170",
+        "principal": "box:reader",
+        "action": "query",
+        "decision": "allow",
+        "allowedHits": [],
+        "deniedHits": [],
+        "authorizationRoot": "sha256-ce8eb00a564a40e79db80cff4132f852ddf8bcaf74a6490b5e511749e7319bd3"
+      },
+      "returned": []
+    }
+  },
+  "policy-first/pr4512/skills.verify.json": {
+    "ok": true,
+    "version": "knolo-receipt-bundle-v1",
+    "type": "openclaw-knolo-query-v1",
+    "receiptId": "qr_5bafa5a3c8e14098aa4273cf",
+    "byteSha256": "1be1d3583d0fc9fbb7d34923d611a2a752edf2600672b55b3746b991a5edf501",
+    "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c",
+    "principal": "box:reader",
+    "redactedCaller": true,
+    "integrity": "record-and-replay",
+    "decision": "allow"
+  },
+  "policy-first/pr4512/stdout.json": {
+    "tools": [
+      "knolo_get",
+      "knolo_search",
+      "knolo_status",
+      "knolo_verify"
+    ],
+    "excerpt": "Annual enterprise refunds are available within 30 days.",
+    "receiptId": "qr_11c697a62ce54a7197ab37af",
+    "quoteCheck": {
+      "imageVerified": true,
+      "originalMatches": true,
+      "editedQuote": "Annual enterprise refunds are available within 14 days.",
+      "editedMatches": false
+    },
+    "modelCalled": false
+  },
+  "policy-first/pr4512/support-policy.cite.json": {
+    "version": "knolo-verified-answer-v1",
+    "bundleSha256": "sha256-463f8c0cd23fb58d2281b1694593a1ea83b8443492d6ce792da7de176279b9fc",
+    "pack": {
+      "byteSha256": "37fca55c331c6aeaf7b5036a07f1a3571b7c85d1a0bf5abc1cd09915b669b1e8",
+      "stateRoot": "sha256-b3b2aecdb4d6ac2fe9287d4a6a0ce2f36545cab0f588386f9bbdc284074c1cec"
+    }
+  },
+  "policy-first/pr4512/support-policy.receipt.json": {
+    "version": "knolo-receipt-bundle-v1",
+    "type": "openclaw-knolo-query-v1",
+    "pack": {
+      "byteSha256": "37fca55c331c6aeaf7b5036a07f1a3571b7c85d1a0bf5abc1cd09915b669b1e8",
+      "stateRoot": "sha256-b3b2aecdb4d6ac2fe9287d4a6a0ce2f36545cab0f588386f9bbdc284074c1cec"
+    },
+    "principal": "mcp:reader",
+    "policy": {
+      "version": 1,
+      "default": "deny",
+      "rules": [
+        {
+          "effect": "allow",
+          "action": "query",
+          "principal": "mcp:reader",
+          "kind": "chunk"
+        },
+        {
+          "effect": "allow",
+          "action": "read",
+          "principal": "mcp:reader",
+          "kind": "chunk"
+        }
+      ]
+    },
+    "redacted": {
+      "caller": true
+    },
+    "receipt": {
+      "version": "openclaw-knolo-query-v1",
+      "receiptId": "qr_11c697a62ce54a7197ab37af",
+      "createdAt": "2026-12-29T10:23:04.267Z",
+      "imageId": "support-policy",
+      "byteSha256": "37fca55c331c6aeaf7b5036a07f1a3571b7c85d1a0bf5abc1cd09915b669b1e8",
+      "stateRoot": "sha256-b3b2aecdb4d6ac2fe9287d4a6a0ce2f36545cab0f588386f9bbdc284074c1cec",
+      "query": "enterprise refunds",
+      "match": "all",
+      "hitCount": 1,
+      "durationMs": 4,
+      "queryResult": {
+        "version": 1,
+        "stateRoot": "sha256-b3b2aecdb4d6ac2fe9287d4a6a0ce2f36545cab0f588386f9bbdc284074c1cec",
+        "plan": {
+          "version": 1,
+          "source": "knowledge-image-v5",
+          "kind": "chunk",
+          "filters": [],
+          "search": null,
+          "limit": 4,
+          "textQuery": {
+            "mode": "all",
+            "terms": [
+              {
+                "text": "enterprise",
+                "phrase": false
+              },
+              {
+                "text": "refunds",
+                "phrase": false
+              }
+            ],
+            "rank": "relevance"
+          }
+        },
+        "planRoot": "sha256-6dbcafbeb35a9748584e231af5d0b07a4e139c68e0b7b45d05a69ab0412fe170",
+        "hits": [
+          {
+            "objectId": "sha256-5f7292b33ab6b0649b686cc61f9e206fac57ef55377192d985564c52c46a57fb",
+            "kind": "chunk"
+          }
+        ],
+        "resultRoot": "sha256-e90d9f08230769f4dcfdf568fc4170b9381d641603c95be396579fdda556af1e"
+      },
+      "authorization": {
+        "version": 1,
+        "stateRoot": "sha256-b3b2aecdb4d6ac2fe9287d4a6a0ce2f36545cab0f588386f9bbdc284074c1cec",
+        "policyRoot": "sha256-7e30728572fff9d9c95ccf4218515bc7ed47014a180c6237a0d682e9eb1f613b",
+        "planRoot": "sha256-6dbcafbeb35a9748584e231af5d0b07a4e139c68e0b7b45d05a69ab0412fe170",
+        "principal": "mcp:reader",
+        "action": "query",
+        "decision": "allow",
+        "allowedHits": [
+          {
+            "objectId": "sha256-5f7292b33ab6b0649b686cc61f9e206fac57ef55377192d985564c52c46a57fb",
+            "kind": "chunk"
+          }
+        ],
+        "deniedHits": [],
+        "authorizationRoot": "sha256-edbebc8d4d28aa1c13ec7cbf7dae932aba4034af30c7fb958311ef3b08e42e68"
+      },
+      "returned": [
+        {
+          "objectId": "sha256-5f7292b33ab6b0649b686cc61f9e206fac57ef55377192d985564c52c46a57fb",
+          "start": 0,
+          "end": 55
+        }
+      ]
+    }
+  },
+  "policy-first/pr4512/support-policy.verify.json": {
+    "ok": true,
+    "version": "knolo-receipt-bundle-v1",
+    "type": "openclaw-knolo-query-v1",
+    "receiptId": "qr_11c697a62ce54a7197ab37af",
+    "byteSha256": "37fca55c331c6aeaf7b5036a07f1a3571b7c85d1a0bf5abc1cd09915b669b1e8",
+    "stateRoot": "sha256-b3b2aecdb4d6ac2fe9287d4a6a0ce2f36545cab0f588386f9bbdc284074c1cec",
+    "principal": "mcp:reader",
+    "redactedCaller": true,
+    "integrity": "record-and-replay",
+    "decision": "allow"
+  },
+  "policy-only/main/stdout.json": {
+    "tools": [
+      "knolo_get",
+      "knolo_search",
+      "knolo_status",
+      "knolo_verify"
+    ],
+    "excerpt": "Annual enterprise refunds are available within 30 days.",
+    "receiptId": "qr_6ef185af5bef4e5f9a7b14fb",
+    "quoteCheck": {
+      "imageVerified": true,
+      "originalMatches": true,
+      "editedQuote": "Annual enterprise refunds are available within 14 days.",
+      "editedMatches": false
+    },
+    "modelCalled": false
+  },
+  "policy-only/main/support-policy.cite.json": {
+    "version": "knolo-verified-answer-v1",
+    "bundleSha256": "sha256-6bf8c7ded9525a0de368d629b040214560de2e3a800d493e299a2e5b2b57d508",
+    "pack": {
+      "byteSha256": "37fca55c331c6aeaf7b5036a07f1a3571b7c85d1a0bf5abc1cd09915b669b1e8",
+      "stateRoot": "sha256-b3b2aecdb4d6ac2fe9287d4a6a0ce2f36545cab0f588386f9bbdc284074c1cec"
+    }
+  },
+  "policy-only/main/support-policy.receipt.json": {
+    "version": "knolo-receipt-bundle-v1",
+    "type": "openclaw-knolo-query-v1",
+    "pack": {
+      "byteSha256": "37fca55c331c6aeaf7b5036a07f1a3571b7c85d1a0bf5abc1cd09915b669b1e8",
+      "stateRoot": "sha256-b3b2aecdb4d6ac2fe9287d4a6a0ce2f36545cab0f588386f9bbdc284074c1cec"
+    },
+    "principal": "mcp:reader",
+    "policy": {
+      "version": 1,
+      "default": "deny",
+      "rules": [
+        {
+          "effect": "allow",
+          "action": "query",
+          "principal": "mcp:reader",
+          "kind": "chunk"
+        },
+        {
+          "effect": "allow",
+          "action": "read",
+          "principal": "mcp:reader",
+          "kind": "chunk"
+        }
+      ]
+    },
+    "redacted": {
+      "caller": true
+    },
+    "receipt": {
+      "version": "openclaw-knolo-query-v1",
+      "receiptId": "qr_6ef185af5bef4e5f9a7b14fb",
+      "createdAt": "2026-12-29T10:14:47.504Z",
+      "imageId": "support-policy",
+      "byteSha256": "37fca55c331c6aeaf7b5036a07f1a3571b7c85d1a0bf5abc1cd09915b669b1e8",
+      "stateRoot": "sha256-b3b2aecdb4d6ac2fe9287d4a6a0ce2f36545cab0f588386f9bbdc284074c1cec",
+      "query": "enterprise refunds",
+      "match": "all",
+      "hitCount": 1,
+      "durationMs": 5,
+      "queryResult": {
+        "version": 1,
+        "stateRoot": "sha256-b3b2aecdb4d6ac2fe9287d4a6a0ce2f36545cab0f588386f9bbdc284074c1cec",
+        "plan": {
+          "version": 1,
+          "source": "knowledge-image-v5",
+          "kind": "chunk",
+          "filters": [],
+          "search": null,
+          "limit": 4,
+          "textQuery": {
+            "mode": "all",
+            "terms": [
+              {
+                "text": "enterprise",
+                "phrase": false
+              },
+              {
+                "text": "refunds",
+                "phrase": false
+              }
+            ],
+            "rank": "relevance"
+          }
+        },
+        "planRoot": "sha256-6dbcafbeb35a9748584e231af5d0b07a4e139c68e0b7b45d05a69ab0412fe170",
+        "hits": [
+          {
+            "objectId": "sha256-5f7292b33ab6b0649b686cc61f9e206fac57ef55377192d985564c52c46a57fb",
+            "kind": "chunk"
+          }
+        ],
+        "resultRoot": "sha256-e90d9f08230769f4dcfdf568fc4170b9381d641603c95be396579fdda556af1e"
+      },
+      "authorization": {
+        "version": 1,
+        "stateRoot": "sha256-b3b2aecdb4d6ac2fe9287d4a6a0ce2f36545cab0f588386f9bbdc284074c1cec",
+        "policyRoot": "sha256-7e30728572fff9d9c95ccf4218515bc7ed47014a180c6237a0d682e9eb1f613b",
+        "planRoot": "sha256-6dbcafbeb35a9748584e231af5d0b07a4e139c68e0b7b45d05a69ab0412fe170",
+        "principal": "mcp:reader",
+        "action": "query",
+        "decision": "allow",
+        "allowedHits": [
+          {
+            "objectId": "sha256-5f7292b33ab6b0649b686cc61f9e206fac57ef55377192d985564c52c46a57fb",
+            "kind": "chunk"
+          }
+        ],
+        "deniedHits": [],
+        "authorizationRoot": "sha256-edbebc8d4d28aa1c13ec7cbf7dae932aba4034af30c7fb958311ef3b08e42e68"
+      },
+      "returned": [
+        {
+          "objectId": "sha256-5f7292b33ab6b0649b686cc61f9e206fac57ef55377192d985564c52c46a57fb",
+          "start": 0,
+          "end": 55
+        }
+      ]
+    }
+  },
+  "policy-only/main/support-policy.verify.json": {
+    "ok": true,
+    "version": "knolo-receipt-bundle-v1",
+    "type": "openclaw-knolo-query-v1",
+    "receiptId": "qr_6ef185af5bef4e5f9a7b14fb",
+    "byteSha256": "37fca55c331c6aeaf7b5036a07f1a3571b7c85d1a0bf5abc1cd09915b669b1e8",
+    "stateRoot": "sha256-b3b2aecdb4d6ac2fe9287d4a6a0ce2f36545cab0f588386f9bbdc284074c1cec",
+    "principal": "mcp:reader",
+    "redactedCaller": true,
+    "integrity": "record-and-replay",
+    "decision": "allow"
+  },
+  "policy-only/pr4512/stdout.json": {
+    "tools": [
+      "knolo_get",
+      "knolo_search",
+      "knolo_status",
+      "knolo_verify"
+    ],
+    "excerpt": "Annual enterprise refunds are available within 30 days.",
+    "receiptId": "qr_e620c9fe5fed427fba2e6da5",
+    "quoteCheck": {
+      "imageVerified": true,
+      "originalMatches": true,
+      "editedQuote": "Annual enterprise refunds are available within 14 days.",
+      "editedMatches": false
+    },
+    "modelCalled": false
+  },
+  "policy-only/pr4512/support-policy.cite.json": {
+    "version": "knolo-verified-answer-v1",
+    "bundleSha256": "sha256-d36b640cfa66151f76e0712044fba57fb8bd82a00055ac2c1491338395c6f090",
+    "pack": {
+      "byteSha256": "37fca55c331c6aeaf7b5036a07f1a3571b7c85d1a0bf5abc1cd09915b669b1e8",
+      "stateRoot": "sha256-b3b2aecdb4d6ac2fe9287d4a6a0ce2f36545cab0f588386f9bbdc284074c1cec"
+    }
+  },
+  "policy-only/pr4512/support-policy.receipt.json": {
+    "version": "knolo-receipt-bundle-v1",
+    "type": "openclaw-knolo-query-v1",
+    "pack": {
+      "byteSha256": "37fca55c331c6aeaf7b5036a07f1a3571b7c85d1a0bf5abc1cd09915b669b1e8",
+      "stateRoot": "sha256-b3b2aecdb4d6ac2fe9287d4a6a0ce2f36545cab0f588386f9bbdc284074c1cec"
+    },
+    "principal": "mcp:reader",
+    "policy": {
+      "version": 1,
+      "default": "deny",
+      "rules": [
+        {
+          "effect": "allow",
+          "action": "query",
+          "principal": "mcp:reader",
+          "kind": "chunk"
+        },
+        {
+          "effect": "allow",
+          "action": "read",
+          "principal": "mcp:reader",
+          "kind": "chunk"
+        }
+      ]
+    },
+    "redacted": {
+      "caller": true
+    },
+    "receipt": {
+      "version": "openclaw-knolo-query-v1",
+      "receiptId": "qr_e620c9fe5fed427fba2e6da5",
+      "createdAt": "2026-12-29T10:23:00.623Z",
+      "imageId": "support-policy",
+      "byteSha256": "37fca55c331c6aeaf7b5036a07f1a3571b7c85d1a0bf5abc1cd09915b669b1e8",
+      "stateRoot": "sha256-b3b2aecdb4d6ac2fe9287d4a6a0ce2f36545cab0f588386f9bbdc284074c1cec",
+      "query": "enterprise refunds",
+      "match": "all",
+      "hitCount": 1,
+      "durationMs": 4,
+      "queryResult": {
+        "version": 1,
+        "stateRoot": "sha256-b3b2aecdb4d6ac2fe9287d4a6a0ce2f36545cab0f588386f9bbdc284074c1cec",
+        "plan": {
+          "version": 1,
+          "source": "knowledge-image-v5",
+          "kind": "chunk",
+          "filters": [],
+          "search": null,
+          "limit": 4,
+          "textQuery": {
+            "mode": "all",
+            "terms": [
+              {
+                "text": "enterprise",
+                "phrase": false
+              },
+              {
+                "text": "refunds",
+                "phrase": false
+              }
+            ],
+            "rank": "relevance"
+          }
+        },
+        "planRoot": "sha256-6dbcafbeb35a9748584e231af5d0b07a4e139c68e0b7b45d05a69ab0412fe170",
+        "hits": [
+          {
+            "objectId": "sha256-5f7292b33ab6b0649b686cc61f9e206fac57ef55377192d985564c52c46a57fb",
+            "kind": "chunk"
+          }
+        ],
+        "resultRoot": "sha256-e90d9f08230769f4dcfdf568fc4170b9381d641603c95be396579fdda556af1e"
+      },
+      "authorization": {
+        "version": 1,
+        "stateRoot": "sha256-b3b2aecdb4d6ac2fe9287d4a6a0ce2f36545cab0f588386f9bbdc284074c1cec",
+        "policyRoot": "sha256-7e30728572fff9d9c95ccf4218515bc7ed47014a180c6237a0d682e9eb1f613b",
+        "planRoot": "sha256-6dbcafbeb35a9748584e231af5d0b07a4e139c68e0b7b45d05a69ab0412fe170",
+        "principal": "mcp:reader",
+        "action": "query",
+        "decision": "allow",
+        "allowedHits": [
+          {
+            "objectId": "sha256-5f7292b33ab6b0649b686cc61f9e206fac57ef55377192d985564c52c46a57fb",
+            "kind": "chunk"
+          }
+        ],
+        "deniedHits": [],
+        "authorizationRoot": "sha256-edbebc8d4d28aa1c13ec7cbf7dae932aba4034af30c7fb958311ef3b08e42e68"
+      },
+      "returned": [
+        {
+          "objectId": "sha256-5f7292b33ab6b0649b686cc61f9e206fac57ef55377192d985564c52c46a57fb",
+          "start": 0,
+          "end": 55
+        }
+      ]
+    }
+  },
+  "policy-only/pr4512/support-policy.verify.json": {
+    "ok": true,
+    "version": "knolo-receipt-bundle-v1",
+    "type": "openclaw-knolo-query-v1",
+    "receiptId": "qr_e620c9fe5fed427fba2e6da5",
+    "byteSha256": "37fca55c331c6aeaf7b5036a07f1a3571b7c85d1a0bf5abc1cd09915b669b1e8",
+    "stateRoot": "sha256-b3b2aecdb4d6ac2fe9287d4a6a0ce2f36545cab0f588386f9bbdc284074c1cec",
+    "principal": "mcp:reader",
+    "redactedCaller": true,
+    "integrity": "record-and-replay",
+    "decision": "allow"
+  },
+  "windows-first/main/skills.cite.json": {
+    "version": "knolo-verified-answer-v1",
+    "bundleSha256": "sha256-37d52e490fba5a46e15d695973605e8576ef93c5332d3d442ff7752b6a6497b0",
+    "pack": {
+      "byteSha256": "1be1d3583d0fc9fbb7d34923d611a2a752edf2600672b55b3746b991a5edf501",
+      "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c"
+    }
+  },
+  "windows-first/main/skills.receipt.json": {
+    "version": "knolo-receipt-bundle-v1",
+    "type": "openclaw-knolo-query-v1",
+    "pack": {
+      "byteSha256": "1be1d3583d0fc9fbb7d34923d611a2a752edf2600672b55b3746b991a5edf501",
+      "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c"
+    },
+    "principal": "box:reader",
+    "policy": {
+      "version": 1,
+      "default": "deny",
+      "rules": [
+        {
+          "effect": "allow",
+          "action": "query",
+          "principal": "box:reader",
+          "kind": "chunk"
+        },
+        {
+          "effect": "allow",
+          "action": "read",
+          "principal": "box:reader",
+          "kind": "chunk"
+        }
+      ]
+    },
+    "redacted": {
+      "caller": true
+    },
+    "receipt": {
+      "version": "openclaw-knolo-query-v1",
+      "receiptId": "qr_9e7e7fd93bf24b33b50dd98a",
+      "createdAt": "2026-12-29T10:14:49.367Z",
+      "imageId": "skills",
+      "byteSha256": "1be1d3583d0fc9fbb7d34923d611a2a752edf2600672b55b3746b991a5edf501",
+      "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c",
+      "query": "enterprise refunds",
+      "match": "none",
+      "hitCount": 0,
+      "durationMs": 23,
+      "queryResult": {
+        "version": 1,
+        "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c",
+        "plan": {
+          "version": 1,
+          "source": "knowledge-image-v5",
+          "kind": "chunk",
+          "filters": [],
+          "search": null,
+          "limit": 4,
+          "textQuery": {
+            "mode": "all",
+            "terms": [
+              {
+                "text": "enterprise",
+                "phrase": false
+              },
+              {
+                "text": "refunds",
+                "phrase": false
+              }
+            ],
+            "rank": "relevance"
+          }
+        },
+        "planRoot": "sha256-6dbcafbeb35a9748584e231af5d0b07a4e139c68e0b7b45d05a69ab0412fe170",
+        "hits": [],
+        "resultRoot": "sha256-75a127c768d9bd0d644a7cd99d3356c2f2544869f27fe4ee1a79ec81fc28fb96"
+      },
+      "authorization": {
+        "version": 1,
+        "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c",
+        "policyRoot": "sha256-f8a22a5f1cc3700af15056343ba8372c80927fe5c618bd69a9ffeb46608df336",
+        "planRoot": "sha256-6dbcafbeb35a9748584e231af5d0b07a4e139c68e0b7b45d05a69ab0412fe170",
+        "principal": "box:reader",
+        "action": "query",
+        "decision": "allow",
+        "allowedHits": [],
+        "deniedHits": [],
+        "authorizationRoot": "sha256-ce8eb00a564a40e79db80cff4132f852ddf8bcaf74a6490b5e511749e7319bd3"
+      },
+      "returned": []
+    }
+  },
+  "windows-first/main/skills.verify.json": {
+    "ok": true,
+    "version": "knolo-receipt-bundle-v1",
+    "type": "openclaw-knolo-query-v1",
+    "receiptId": "qr_9e7e7fd93bf24b33b50dd98a",
+    "byteSha256": "1be1d3583d0fc9fbb7d34923d611a2a752edf2600672b55b3746b991a5edf501",
+    "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c",
+    "principal": "box:reader",
+    "redactedCaller": true,
+    "integrity": "record-and-replay",
+    "decision": "allow"
+  },
+  "windows-first/main/stdout.json": {
+    "tools": [
+      "knolo_get",
+      "knolo_search",
+      "knolo_status",
+      "knolo_verify"
+    ],
+    "excerpt": "Annual enterprise refunds are available within 30 days.",
+    "receiptId": "qr_9e7e7fd93bf24b33b50dd98a",
+    "quoteCheck": {
+      "imageVerified": true,
+      "originalMatches": true,
+      "editedQuote": "Annual enterprise refunds are available within 14 days.",
+      "editedMatches": false
+    },
+    "modelCalled": false
+  },
+  "windows-first/main/support-policy.cite.json": {
+    "version": "knolo-verified-answer-v1",
+    "bundleSha256": "sha256-7131806caa84b19e9831d58491b0cf665c9086ba6dbac69c21c23c1321b5f696",
+    "pack": {
+      "byteSha256": "37fca55c331c6aeaf7b5036a07f1a3571b7c85d1a0bf5abc1cd09915b669b1e8",
+      "stateRoot": "sha256-b3b2aecdb4d6ac2fe9287d4a6a0ce2f36545cab0f588386f9bbdc284074c1cec"
+    }
+  },
+  "windows-first/main/support-policy.receipt.json": {
+    "version": "knolo-receipt-bundle-v1",
+    "type": "openclaw-knolo-query-v1",
+    "pack": {
+      "byteSha256": "37fca55c331c6aeaf7b5036a07f1a3571b7c85d1a0bf5abc1cd09915b669b1e8",
+      "stateRoot": "sha256-b3b2aecdb4d6ac2fe9287d4a6a0ce2f36545cab0f588386f9bbdc284074c1cec"
+    },
+    "principal": "mcp:reader",
+    "policy": {
+      "version": 1,
+      "default": "deny",
+      "rules": [
+        {
+          "effect": "allow",
+          "action": "query",
+          "principal": "mcp:reader",
+          "kind": "chunk"
+        },
+        {
+          "effect": "allow",
+          "action": "read",
+          "principal": "mcp:reader",
+          "kind": "chunk"
+        }
+      ]
+    },
+    "redacted": {
+      "caller": true
+    },
+    "receipt": {
+      "version": "openclaw-knolo-query-v1",
+      "receiptId": "qr_c0f9f54d6cbe4009be17dd4b",
+      "createdAt": "2026-12-29T10:14:49.379Z",
+      "imageId": "support-policy",
+      "byteSha256": "37fca55c331c6aeaf7b5036a07f1a3571b7c85d1a0bf5abc1cd09915b669b1e8",
+      "stateRoot": "sha256-b3b2aecdb4d6ac2fe9287d4a6a0ce2f36545cab0f588386f9bbdc284074c1cec",
+      "query": "enterprise refunds",
+      "match": "all",
+      "hitCount": 1,
+      "durationMs": 3,
+      "queryResult": {
+        "version": 1,
+        "stateRoot": "sha256-b3b2aecdb4d6ac2fe9287d4a6a0ce2f36545cab0f588386f9bbdc284074c1cec",
+        "plan": {
+          "version": 1,
+          "source": "knowledge-image-v5",
+          "kind": "chunk",
+          "filters": [],
+          "search": null,
+          "limit": 4,
+          "textQuery": {
+            "mode": "all",
+            "terms": [
+              {
+                "text": "enterprise",
+                "phrase": false
+              },
+              {
+                "text": "refunds",
+                "phrase": false
+              }
+            ],
+            "rank": "relevance"
+          }
+        },
+        "planRoot": "sha256-6dbcafbeb35a9748584e231af5d0b07a4e139c68e0b7b45d05a69ab0412fe170",
+        "hits": [
+          {
+            "objectId": "sha256-5f7292b33ab6b0649b686cc61f9e206fac57ef55377192d985564c52c46a57fb",
+            "kind": "chunk"
+          }
+        ],
+        "resultRoot": "sha256-e90d9f08230769f4dcfdf568fc4170b9381d641603c95be396579fdda556af1e"
+      },
+      "authorization": {
+        "version": 1,
+        "stateRoot": "sha256-b3b2aecdb4d6ac2fe9287d4a6a0ce2f36545cab0f588386f9bbdc284074c1cec",
+        "policyRoot": "sha256-7e30728572fff9d9c95ccf4218515bc7ed47014a180c6237a0d682e9eb1f613b",
+        "planRoot": "sha256-6dbcafbeb35a9748584e231af5d0b07a4e139c68e0b7b45d05a69ab0412fe170",
+        "principal": "mcp:reader",
+        "action": "query",
+        "decision": "allow",
+        "allowedHits": [
+          {
+            "objectId": "sha256-5f7292b33ab6b0649b686cc61f9e206fac57ef55377192d985564c52c46a57fb",
+            "kind": "chunk"
+          }
+        ],
+        "deniedHits": [],
+        "authorizationRoot": "sha256-edbebc8d4d28aa1c13ec7cbf7dae932aba4034af30c7fb958311ef3b08e42e68"
+      },
+      "returned": [
+        {
+          "objectId": "sha256-5f7292b33ab6b0649b686cc61f9e206fac57ef55377192d985564c52c46a57fb",
+          "start": 0,
+          "end": 55
+        }
+      ]
+    }
+  },
+  "windows-first/main/support-policy.verify.json": {
+    "ok": true,
+    "version": "knolo-receipt-bundle-v1",
+    "type": "openclaw-knolo-query-v1",
+    "receiptId": "qr_c0f9f54d6cbe4009be17dd4b",
+    "byteSha256": "37fca55c331c6aeaf7b5036a07f1a3571b7c85d1a0bf5abc1cd09915b669b1e8",
+    "stateRoot": "sha256-b3b2aecdb4d6ac2fe9287d4a6a0ce2f36545cab0f588386f9bbdc284074c1cec",
+    "principal": "mcp:reader",
+    "redactedCaller": true,
+    "integrity": "record-and-replay",
+    "decision": "allow"
+  },
+  "windows-first/pr4512/skills.cite.json": {
+    "version": "knolo-verified-answer-v1",
+    "bundleSha256": "sha256-9c9337a19e10d6358620ae61f320b5ce7ab24c714c9e73c330b2959ba361a916",
+    "pack": {
+      "byteSha256": "1be1d3583d0fc9fbb7d34923d611a2a752edf2600672b55b3746b991a5edf501",
+      "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c"
+    }
+  },
+  "windows-first/pr4512/skills.receipt.json": {
+    "version": "knolo-receipt-bundle-v1",
+    "type": "openclaw-knolo-query-v1",
+    "pack": {
+      "byteSha256": "1be1d3583d0fc9fbb7d34923d611a2a752edf2600672b55b3746b991a5edf501",
+      "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c"
+    },
+    "principal": "box:reader",
+    "policy": {
+      "version": 1,
+      "default": "deny",
+      "rules": [
+        {
+          "effect": "allow",
+          "action": "query",
+          "principal": "box:reader",
+          "kind": "chunk"
+        },
+        {
+          "effect": "allow",
+          "action": "read",
+          "principal": "box:reader",
+          "kind": "chunk"
+        }
+      ]
+    },
+    "redacted": {
+      "caller": true
+    },
+    "receipt": {
+      "version": "openclaw-knolo-query-v1",
+      "receiptId": "qr_9d783922fb88488da88d0f62",
+      "createdAt": "2026-12-29T10:23:02.433Z",
+      "imageId": "skills",
+      "byteSha256": "1be1d3583d0fc9fbb7d34923d611a2a752edf2600672b55b3746b991a5edf501",
+      "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c",
+      "query": "enterprise refunds",
+      "match": "none",
+      "hitCount": 0,
+      "durationMs": 21,
+      "queryResult": {
+        "version": 1,
+        "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c",
+        "plan": {
+          "version": 1,
+          "source": "knowledge-image-v5",
+          "kind": "chunk",
+          "filters": [],
+          "search": null,
+          "limit": 4,
+          "textQuery": {
+            "mode": "all",
+            "terms": [
+              {
+                "text": "enterprise",
+                "phrase": false
+              },
+              {
+                "text": "refunds",
+                "phrase": false
+              }
+            ],
+            "rank": "relevance"
+          }
+        },
+        "planRoot": "sha256-6dbcafbeb35a9748584e231af5d0b07a4e139c68e0b7b45d05a69ab0412fe170",
+        "hits": [],
+        "resultRoot": "sha256-75a127c768d9bd0d644a7cd99d3356c2f2544869f27fe4ee1a79ec81fc28fb96"
+      },
+      "authorization": {
+        "version": 1,
+        "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c",
+        "policyRoot": "sha256-f8a22a5f1cc3700af15056343ba8372c80927fe5c618bd69a9ffeb46608df336",
+        "planRoot": "sha256-6dbcafbeb35a9748584e231af5d0b07a4e139c68e0b7b45d05a69ab0412fe170",
+        "principal": "box:reader",
+        "action": "query",
+        "decision": "allow",
+        "allowedHits": [],
+        "deniedHits": [],
+        "authorizationRoot": "sha256-ce8eb00a564a40e79db80cff4132f852ddf8bcaf74a6490b5e511749e7319bd3"
+      },
+      "returned": []
+    }
+  },
+  "windows-first/pr4512/skills.verify.json": {
+    "ok": true,
+    "version": "knolo-receipt-bundle-v1",
+    "type": "openclaw-knolo-query-v1",
+    "receiptId": "qr_9d783922fb88488da88d0f62",
+    "byteSha256": "1be1d3583d0fc9fbb7d34923d611a2a752edf2600672b55b3746b991a5edf501",
+    "stateRoot": "sha256-7153fda65e6f30a877e62f35954f52275f0a2037062c782c1cabe66545f0903c",
+    "principal": "box:reader",
+    "redactedCaller": true,
+    "integrity": "record-and-replay",
+    "decision": "allow"
+  },
+  "windows-first/pr4512/stdout.json": {
+    "tools": [
+      "knolo_get",
+      "knolo_search",
+      "knolo_status",
+      "knolo_verify"
+    ],
+    "excerpt": "Annual enterprise refunds are available within 30 days.",
+    "receiptId": "qr_398dd6b267334186a918a6a8",
+    "quoteCheck": {
+      "imageVerified": true,
+      "originalMatches": true,
+      "editedQuote": "Annual enterprise refunds are available within 14 days.",
+      "editedMatches": false
+    },
+    "modelCalled": false
+  },
+  "windows-first/pr4512/support-policy.cite.json": {
+    "version": "knolo-verified-answer-v1",
+    "bundleSha256": "sha256-cbe6d2bcbb00d7902276a43fd3428b77735c60f459cacc58701a8f66c179f84c",
+    "pack": {
+      "byteSha256": "37fca55c331c6aeaf7b5036a07f1a3571b7c85d1a0bf5abc1cd09915b669b1e8",
+      "stateRoot": "sha256-b3b2aecdb4d6ac2fe9287d4a6a0ce2f36545cab0f588386f9bbdc284074c1cec"
+    }
+  },
+  "windows-first/pr4512/support-policy.receipt.json": {
+    "version": "knolo-receipt-bundle-v1",
+    "type": "openclaw-knolo-query-v1",
+    "pack": {
+      "byteSha256": "37fca55c331c6aeaf7b5036a07f1a3571b7c85d1a0bf5abc1cd09915b669b1e8",
+      "stateRoot": "sha256-b3b2aecdb4d6ac2fe9287d4a6a0ce2f36545cab0f588386f9bbdc284074c1cec"
+    },
+    "principal": "mcp:reader",
+    "policy": {
+      "version": 1,
+      "default": "deny",
+      "rules": [
+        {
+          "effect": "allow",
+          "action": "query",
+          "principal": "mcp:reader",
+          "kind": "chunk"
+        },
+        {
+          "effect": "allow",
+          "action": "read",
+          "principal": "mcp:reader",
+          "kind": "chunk"
+        }
+      ]
+    },
+    "redacted": {
+      "caller": true
+    },
+    "receipt": {
+      "version": "openclaw-knolo-query-v1",
+      "receiptId": "qr_398dd6b267334186a918a6a8",
+      "createdAt": "2026-12-29T10:23:02.441Z",
+      "imageId": "support-policy",
+      "byteSha256": "37fca55c331c6aeaf7b5036a07f1a3571b7c85d1a0bf5abc1cd09915b669b1e8",
+      "stateRoot": "sha256-b3b2aecdb4d6ac2fe9287d4a6a0ce2f36545cab0f588386f9bbdc284074c1cec",
+      "query": "enterprise refunds",
+      "match": "all",
+      "hitCount": 1,
+      "durationMs": 3,
+      "queryResult": {
+        "version": 1,
+        "stateRoot": "sha256-b3b2aecdb4d6ac2fe9287d4a6a0ce2f36545cab0f588386f9bbdc284074c1cec",
+        "plan": {
+          "version": 1,
+          "source": "knowledge-image-v5",
+          "kind": "chunk",
+          "filters": [],
+          "search": null,
+          "limit": 4,
+          "textQuery": {
+            "mode": "all",
+            "terms": [
+              {
+                "text": "enterprise",
+                "phrase": false
+              },
+              {
+                "text": "refunds",
+                "phrase": false
+              }
+            ],
+            "rank": "relevance"
+          }
+        },
+        "planRoot": "sha256-6dbcafbeb35a9748584e231af5d0b07a4e139c68e0b7b45d05a69ab0412fe170",
+        "hits": [
+          {
+            "objectId": "sha256-5f7292b33ab6b0649b686cc61f9e206fac57ef55377192d985564c52c46a57fb",
+            "kind": "chunk"
+          }
+        ],
+        "resultRoot": "sha256-e90d9f08230769f4dcfdf568fc4170b9381d641603c95be396579fdda556af1e"
+      },
+      "authorization": {
+        "version": 1,
+        "stateRoot": "sha256-b3b2aecdb4d6ac2fe9287d4a6a0ce2f36545cab0f588386f9bbdc284074c1cec",
+        "policyRoot": "sha256-7e30728572fff9d9c95ccf4218515bc7ed47014a180c6237a0d682e9eb1f613b",
+        "planRoot": "sha256-6dbcafbeb35a9748584e231af5d0b07a4e139c68e0b7b45d05a69ab0412fe170",
+        "principal": "mcp:reader",
+        "action": "query",
+        "decision": "allow",
+        "allowedHits": [
+          {
+            "objectId": "sha256-5f7292b33ab6b0649b686cc61f9e206fac57ef55377192d985564c52c46a57fb",
+            "kind": "chunk"
+          }
+        ],
+        "deniedHits": [],
+        "authorizationRoot": "sha256-edbebc8d4d28aa1c13ec7cbf7dae932aba4034af30c7fb958311ef3b08e42e68"
+      },
+      "returned": [
+        {
+          "objectId": "sha256-5f7292b33ab6b0649b686cc61f9e206fac57ef55377192d985564c52c46a57fb",
+          "start": 0,
+          "end": 55
+        }
+      ]
+    }
+  },
+  "windows-first/pr4512/support-policy.verify.json": {
+    "ok": true,
+    "version": "knolo-receipt-bundle-v1",
+    "type": "openclaw-knolo-query-v1",
+    "receiptId": "qr_398dd6b267334186a918a6a8",
+    "byteSha256": "37fca55c331c6aeaf7b5036a07f1a3571b7c85d1a0bf5abc1cd09915b669b1e8",
+    "stateRoot": "sha256-b3b2aecdb4d6ac2fe9287d4a6a0ce2f36545cab0f588386f9bbdc284074c1cec",
+    "principal": "mcp:reader",
+    "redactedCaller": true,
+    "integrity": "record-and-replay",
+    "decision": "allow"
+  }
+}

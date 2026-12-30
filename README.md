@@ -1,29 +1,40 @@
 # Turn the Sheet · 翻面核点
 
-**Three Windows hits. One valid receipt. Zero of those hits on it.**
+**A second MCP session confirmed the refund quote. The app printed a Windows guide’s receipt ID.**
 
-**[Try Receipt map](https://turn-the-sheet.frankpistachio8.chatgpt.site/receipts/)** · [Download the offline page](https://github.com/AALWindfall/turn-the-sheet/raw/refs/heads/main/Receipt-map.html) · [Check your own host](receipt-map/README.md#check-your-own-host) · [Original worksheet and pin](#verify-the-evidence) · [中文演示](https://turn-the-sheet.frankpistachio8.chatgpt.site/receipts/#zh)
+**[Try the two sessions](https://turn-the-sheet.frankpistachio8.chatgpt.site/quote/)** · [Offline HTML](https://github.com/AALWindfall/turn-the-sheet/raw/refs/heads/main/Quote-check.html) · [Check your own output](quote/README.md#check-your-own-output) · [Braille worksheet and pin](#verify-the-evidence) · [中文演示](https://turn-the-sheet.frankpistachio8.chatgpt.site/quote/#zh)
 
-Turn the Sheet checks the text a Knolo host hands to the next reader. A search across two packs can print the right results beside the wrong receipt. Even with every receipt attached, a reader who stops at two hits can miss the passage it needs.
+Turn the Sheet checks what a Knolo host passes to its next reader. This [OpenAI Agents JS example](https://github.com/HiveForensics-AI/knolo-core/blob/978831c6cb32f3da5c7cd81d7ba4c0d2cb44da7b/examples/openai_agents_js/smoke.ts#L124-L167) uses a synthetic refund policy and makes no model call. Both receipts verify. One lists zero hits. Only the other points to the 55 bytes we check here.
 
-1. **Attach both receipts.** The page runs Knolo Tools locally and simulates an app that keeps only the first receipt. TrialAtlas returned nothing for `CRLF fixtures`. Attach the Windows receipt and all three hits match.
-2. **Try mixed hits.** All six rows match, but the required Git passage ranks fourth. Choose **Windows only**. The same 201 bytes arrive first. Three hits from the other pack are now out of scope.
-3. **Worksheet.** Keep both sources. Swap their order to move the 163-byte rule from fourth to second. Ask the Windows question to see why one order cannot serve both tasks.
+[![The original example pairs the refund quote with an empty Windows receipt. The proposed fix follows the quoted hit to its own receipt.](quote-check.png)](https://turn-the-sheet.frankpistachio8.chatgpt.site/quote/)
 
-[![Three Windows results are left out when a host attaches a zero-hit TrialAtlas receipt. Attach both receipts to cover all three.](receipt-map.png)](https://turn-the-sheet.frankpistachio8.chatgpt.site/receipts/)
+Choose **Policy first** to make the original example pass. Switch back to **Windows first** to see why [#4512](https://github.com/HiveForensics-AI/knolo-core/pull/4512) uses the hit’s own receipt ID. Try **14 days**. The length stays the same, but the quote changes.
 
-**[Replay the recorded Windows example](receipt-map/README.md#replay-the-recorded-example)** or run fresh searches with Node.js 22.13+ from the [project ZIP](https://github.com/AALWindfall/turn-the-sheet/archive/refs/heads/main.zip).
+[Download the project](https://github.com/AALWindfall/turn-the-sheet/archive/refs/heads/main.zip) and replay both examples with Node.js 22.13+ and npm.
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund
+npm run quotes
 node receipt-map/replay.mjs
-npm ci --prefix study --ignore-scripts --no-audit --no-fund
-node proof.mjs map
 ```
 
-All 24 recorded receipts verify. The first receipt listed **11 of 22** displayed object IDs across eight cases. Reconstructing the pairing from both exports covers all 22. The [Windows-only proposal](https://github.com/HiveForensics-AI/knolo-core/pull/4166) instead keeps all 16 Windows hits. [A second example](https://github.com/HiveForensics-AI/knolo-core/pull/4512) checks the receipt even when another agent has already matched the quote. These checks concern delivery and attribution. Assess the answer separately.
+| What do you have? | What can you check? |
+| --- | --- |
+| [One quote and its printed receipt ID](quote/README.md) | Check the bytes in the image at the range listed on that receipt. All ten recorded receipts verify. The printed pairs match in **2/3** original runs and **3/3** with #4512. |
+| [A full outgoing list](receipt-map/README.md#check-your-own-host) | Check for omissions, changed order or changed text against an independent capture and digest. |
+| [A second reader with a limit](#why-one-byte-matters) | See whether a complete, parseable rule reaches the reader, then check the decision separately. |
 
-打开「回执核对」，依次点「附上两张回执」「试试混合结果」「只查 Windows」。前两步能把来源配齐，最后一步让只读前两条的助手读到目标原文。也可以选「盲文练习」，交换资料顺序，让规则从第 4 条移到第 2 条。私有资料请用可信的离线副本。
+Have a research pack and separate copies of the original files? [CLI proposal #4814](https://github.com/HiveForensics-AI/knolo-core/pull/4814) compares every source by name and exact bytes. That optional feature requires the proposed build of knolo-core.
+
+中文体验可以从「Windows 在前」开始。两张回执都能通过验证，只有一张指向知识包里的这段原文。改成 14 天，字节数相同，原文核对却会失败。[用你自己的文件核验](https://turn-the-sheet.frankpistachio8.chatgpt.site/quote/#files-zh)时，私有资料请留在可信的离线副本里。
+
+## Which receipt covers each hit?
+
+**[Try Receipt map](https://turn-the-sheet.frankpistachio8.chatgpt.site/receipts/)** · [Offline HTML](Receipt-map.html) · [Replay the Windows example](receipt-map/README.md#replay-the-recorded-example)
+
+Search two packs locally for `CRLF fixtures`. The simulated app keeps the empty TrialAtlas receipt. **Attach both receipts** to cover all three Windows hits. Choose **Try mixed hits**. All six rows match, yet a reader that stops at two misses the 201-byte passage in fourth place. **Windows only** moves it first and excludes three hits from the other pack.
+
+In the separate recorded example, the first receipt listed **11 of 22** displayed IDs across eight cases. Reconstructing the pairing from both exports accounts for all 22. The [single-source proposal #4166](https://github.com/HiveForensics-AI/knolo-core/pull/4166) keeps all 16 Windows hits. These checks concern delivery and attribution. Assess the answer separately.
 
 ## Why one byte matters
 

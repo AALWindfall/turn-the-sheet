@@ -74,7 +74,16 @@ function renderHits(run, report, task) {
     }
     quote.tabIndex = 0;
     quote.lang = 'en';
-    proof.append(quote);
+    const save = el('button', say('Save this hit + receipt', '保存此条原文与回执'));
+    save.type = 'button';
+    save.dataset.hit = String(rank);
+    const link = el('a', say('Check the files', '核验这组文件'));
+    link.href = id('quote').href;
+    const actions = el('div', undefined, 'one-hit');
+    actions.append(save, link);
+    proof.append(quote, actions, el('p', say(
+      'The ZIP contains your query, the search hit, its own receipt and the source pack.',
+      '压缩包包含你的问题、这条搜索结果、它所属的回执和原知识包。'), 'fine'));
     row.append(summary, proof);
     list.append(row);
   }
@@ -126,9 +135,9 @@ function explanation(data, mode) {
       excluded + ' from the other.', '重新检索时只查 ' + selected + '。保留了它的 ' + kept + ' 条结果，排除另一来源的 ' + excluded + ' 条。');
   }
   if (mode === 'paired') return say(
-    'Same search. Each source now has its own receipt. ' +
+    'Each source has its own receipt. ' +
     (a + b ? 'Open any hit to compare the ID and byte range.' : 'Both record zero hits.'),
-    '仍是同一次检索，每份资料都附上了对应回执。' + (a + b ? '点开任一结果，核对回执编号和字节区间。' : '两张回执都记录了零命中。'));
+    '两份资料都附上了对应回执。' + (a + b ? '点开任一结果，核对回执编号和字节区间。' : '两张回执都记录了零命中。'));
   if (a + b === 0) return say(
     'Both searches were empty. The host only shows that ' + first + ' returned nothing. The receipt for ' + second + ' is missing.',
     '两个来源都是零命中，但宿主只附了 ' + first + ' 的回执。缺少 ' + second + ' 的空结果记录。');
@@ -156,10 +165,10 @@ export function reader(data, mode) {
   id('met').textContent = ok ? say('Within reach', '读得到') : say('Missed', '读不到');
   id('met').className = ok ? 'pass' : 'fail';
   id('locate').hidden = !rank || !!missing;
-  id('locate').textContent = say('Show required text ↓', '查看所需原文 ↓');
+  id('locate').textContent = say('Show required text', '查看所需原文');
   id('other').hidden = data.companion !== 'slate';
-  id('other').textContent = data.query === worksheet ? say('Try a Windows task →', '改问 Windows →') :
-    say('Try the worksheet →', '改问盲文练习 →');
+  id('other').textContent = data.query === worksheet ? say('Try a Windows task', '改问 Windows') :
+    say('Try the worksheet', '改问盲文练习');
 }
 
 export function show(data, mode) {
@@ -187,11 +196,11 @@ export function show(data, mode) {
   const next = mode !== 'paired' ? 'paired' : task ? 'only' :
     data.companion === 'trialatlas' && data.query === 'CRLF fixtures' ? 'git' : 'first';
   id('switch').dataset.next = next;
-  id('switch').textContent = next === 'git' ? say('Try mixed hits →', '试试混合结果 →') :
-    next === 'only' ? id('target').textContent + ' →' :
+  id('switch').textContent = next === 'git' ? say('Try mixed hits', '试试混合结果') :
+    next === 'only' ? id('target').textContent :
     next === 'first' ? say('Show first only', '只附第一张') :
-    mode === 'first' ? say('Attach both receipts →', '附上两张回执 →') :
-    say('See both sources →', '看完整双包结果 →');
+    mode === 'first' ? say('Attach both receipts', '附上两张回执') :
+    say('See both sources', '看完整双包结果');
   id('proof').textContent = mode === 'only' ? say('1 fresh receipt verified', '1 张新回执验证通过') :
     say('2 fresh receipts verified', '2 张新回执验证通过');
   showOrder(data.companion, data.windowsFirst);

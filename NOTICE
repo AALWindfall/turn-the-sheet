@@ -26,6 +26,12 @@ adapter and a constant process ID for temporary filenames. No upstream
 command, reader or query implementation is patched on disk. See LICENSE
 and LAB.md for distribution, test and reproduction details.
 
+Quote-check.html includes @knolo/core 6.2.4 and a two-session replay.
+quote/support-policy.v5 uses the public, synthetic refund fixture from
+HiveForensics-AI/knolo-core (Apache-2.0). We recorded the original example
+and the proposed #4512 change. See quote/README.md for the exact revisions.
+https://github.com/HiveForensics-AI/knolo-core/tree/978831c6cb32f3da5c7cd81d7ba4c0d2cb44da7b/examples/openai_agents_js
+
 KnoLo Core
 Copyright (c) 2025 Sam Paniagua
 
