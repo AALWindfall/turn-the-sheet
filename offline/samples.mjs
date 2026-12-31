@@ -5,9 +5,9 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { inspect } from '../receiver/inspect.mjs';
 import { experiment, restore } from '../quote/cases.mjs';
+import { originals } from '../quote/originals.mjs';
 import { encode, parse } from '../receipt-map/files.mjs';
 import { auditFiles } from '../receipt-map/memory.mjs';
-import { checkWorksheet } from '../receipt-map/check-files.mjs';
 import { replayWindows } from '../receipt-map/recording.mjs';
 
 const hash = data => createHash('sha256').update(data).digest('hex');
@@ -58,12 +58,13 @@ async function worksheet(read, verify) {
   return { before, after };
 }
 
-async function quotes(read, verify) {
+async function quotes(read, verify, host) {
   const records = restore({
-    recording: read('quote/recording.json'), support: read('quote/support-policy.v5'),
+    recording: read(host === 'js' ? 'quote/recording.json' : 'quote/framework.json'),
+    support: read('quote/support-policy.v5'),
     windows: read('windows.v5'), license: read('LICENSE'),
-  });
-  const { runs, swapped, receipts } = experiment(records);
+  }, host);
+  const { runs, swapped, receipts, proposal } = experiment(records);
   for (const item of records.manifest.runs) {
     for (const id of item.order) {
       const get = part => records.files.get(item.path + id + '.' + part + '.json');
@@ -74,10 +75,18 @@ async function quotes(read, verify) {
   }
   const orders = ['windows-first', 'policy-first', 'policy-only'];
   const count = v => orders.filter(k => runs[k + '/' + v].original.matched).length;
-  const before = count('main'), after = count('pr4512');
+  const before = count('main'), after = count(proposal);
   assert.deepEqual([receipts, before, after], [10, 2, 3]);
   assert.equal(swapped.issue, 'different-receipt');
-  for (const k of orders) assert.equal(runs[k + '/pr4512'].changed.issue, 'different-text');
+  const { cases } = originals({ runs, proposal });
+  assert.equal(cases.saved.ok, true);
+  assert.equal(cases.receipt.issue, 'different-receipt');
+  for (const variant of [cases.both, cases.ending]) {
+    assert.ok(variant.matched && !variant.ok && !variant.reviewed.sameOutput);
+  }
+  assert.equal(cases.ending.reviewed.sameReceipt, true);
+  assert.equal(cases.both.reviewed.sameReceipt, false);
+  for (const k of orders) assert.equal(runs[k + '/' + proposal].changed.issue, 'different-text');
   return { before, after };
 }
 
@@ -95,9 +104,9 @@ async function classroom(read, ids) {
       image: images.get(note.receipt.imageId), bundle: encode(note),
     }));
     const shown = encode(display);
-    const delivery = await auditFiles({ original, digest: hash(original), display: shown, pairs, top: 2 });
+    const result = await auditFiles({ original, digest: hash(original), display: shown, pairs, top: 2, lesson: true });
+    const { delivery } = result;
     assert.ok(delivery.ok && delivery.verified === 2 && delivery.matched === 2);
-    const result = checkWorksheet(delivery, original, shown);
     const { state, bytes, pair } = result.request;
     if (state === 'ask') assert.deepEqual(pair, { left: 1, right: 4, site: 1 });
     else assert.equal(pair, undefined);
@@ -121,13 +130,15 @@ export async function reviewExamples(read, verify, explain) {
   explain('Check the original worksheet, guide, pin and recorded evidence.');
   const { before, after } = await worksheet(read, check);
   explain('Check the OpenAI Agents recording, both images and the license.');
-  const q = await quotes(read, check);
+  const q = await quotes(read, check, 'js');
+  explain('Check the Microsoft Agent Framework Python recording, both images and the license.');
+  const framework = await quotes(read, check, 'python');
   explain('Check the Windows recording, images and policy.');
   const w = await replayWindows(read, check);
-  assert.equal(ids.size, 45);
+  assert.equal(ids.size, 55);
   explain('Check offline/classroom.json from the same project ZIP as review.mjs.');
   const states = await classroom(read, ids);
-  assert.equal(ids.size, 51);
+  assert.equal(ids.size, 61);
   // All values printed here were checked before any success message.
   console.log('Offline replay | Knolo CLI 6.2.11 + Core 6.2.4 | %d recorded receipts verified and cited', ids.size);
   console.log('Worksheet | 1,199 bytes | %d/163 rule bytes | wait', before.rule.overlap);
@@ -138,6 +149,9 @@ export async function reviewExamples(read, verify, explain) {
     states[0][1], states[0][0], states[1][1], states[1][0], states[2][1], states[2][0]);
   console.log('OpenAI Agents JS | printed pairs %d/3 to %d/3 with #4512 | edits and receipt swaps rejected',
     q.before, q.after);
+  console.log('Microsoft Agent Framework Python | printed pairs %d/3 to %d/3 with #5132 | edits and receipt swaps rejected',
+    framework.before, framework.after);
+  console.log('Both hosts | another complete pair and a line-ending change pass quote checks but differ from the saved files');
   console.log('Windows | %d/%d to %d/%d with #4166 | kept %d Windows hits, excluded %d TrialAtlas hits',
     w.before, w.cases, w.after, w.cases, w.retained, w.excluded);
   console.log('No new searches. Receipt integrity does not establish the truth of a claim.');

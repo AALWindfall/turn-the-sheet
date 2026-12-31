@@ -7,7 +7,8 @@ import { runReceiptCli } from '../node_modules/@knolo/cli/bin/receipt.mjs';
 import * as core from './core.mjs';
 import { clear } from '../memory-io.mjs';
 import { file } from '../read-file.mjs';
-import { checkQuote } from '../quote/inspect.mjs';
+import { checkQuote, checkQuoteArchive } from '../quote/inspect.mjs';
+import { archiveLimit } from '../receipt-map/archive.mjs';
 import { checkDirectory } from '../receipt-map/check-files.mjs';
 import { stage } from '../receipt-map/memory.mjs';
 import { verifyResponse } from '../receipt-map/verify.mjs';
@@ -16,8 +17,13 @@ import { reviewExamples } from './samples.mjs';
 const MiB = 1024 * 1024;
 const usage = [
   'node review.mjs',
-  'node review.mjs DIRECTORY CAPTURE_SHA256 [--display FILE] [--top N] [--worksheet]',
+  'node review.mjs DIRECTORY_OR_ZIP REFERENCE',
+  'node review.mjs DIRECTORY_OR_ZIP CAPTURE_SHA256 [--top N] [--worksheet]',
+  'node review.mjs --quote HIT.zip [--against SAVED.zip]',
   'node review.mjs --quote OUTPUT.json IMAGE.v5 RECEIPT.json',
+  'A reference like worksheet:2:CAPTURE_SHA256 includes scope and row limit.',
+  'Use delivery or worksheet, 1 to 1000 or all, then the 64 hex digits.',
+  'Use --display FILE only with a directory to compare a separate handoff.',
   'For the recorded examples, extract the full project ZIP and keep its layout.',
   'For your own files, only a trusted copy of review.mjs is required.',
   'Use --worksheet only for the original worksheet question and image.',
@@ -51,13 +57,20 @@ async function command(args, explain) {
   }
   let result, ok;
   if (args[0] === '--quote') {
-    assert.equal(args.length, 4);
-    explain('Check the three local files. The limits are 4 MiB per JSON and 16 MiB per image.');
-    const stdout = file(args[1], 4 * MiB);
-    const image = file(args[2], 16 * MiB);
-    const bundle = file(args[3], 4 * MiB);
-    result = checkQuote({ stdout, image, bundle }, explain);
-    ok = result.matched;
+    if (args.length === 2 || (args.length === 4 && args[2] === '--against')) {
+      explain('Choose an original single-hit ZIP with up to 16 MiB of content.');
+      const current = file(args[1], archiveLimit);
+      explain('Check the previously reviewed ZIP.');
+      result = await checkQuoteArchive(current, explain, args.length === 4 ? file(args[3], archiveLimit) : undefined);
+    } else {
+      assert.equal(args.length, 4);
+      explain('Check the three local files. The limits are 4 MiB per JSON and 16 MiB per image.');
+      const stdout = file(args[1], 4 * MiB);
+      const image = file(args[2], 16 * MiB);
+      const bundle = file(args[3], 4 * MiB);
+      result = checkQuote({ stdout, image, bundle }, explain);
+    }
+    ok = result.ok ?? result.matched;
   } else {
     assert.ok(!args[0].startsWith('--'));
     const check = (response, pairs, query) => verifyResponse(response, pairs, query, stage);

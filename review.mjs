@@ -444,10 +444,10 @@ function digestBytes(digest3) {
   if (!digest3.startsWith(SHA256_PREFIX) || digest3.length !== SHA256_PREFIX.length + 64) {
     throw new Error(`Invalid digest: ${digest3}`);
   }
-  const hex = digest3.slice(SHA256_PREFIX.length);
+  const hex2 = digest3.slice(SHA256_PREFIX.length);
   const out = new Uint8Array(32);
   for (let i = 0; i < out.length; i++) {
-    const byte = Number.parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+    const byte = Number.parseInt(hex2.slice(i * 2, i * 2 + 2), 16);
     if (!Number.isInteger(byte))
       throw new Error(`Invalid digest: ${digest3}`);
     out[i] = byte;
@@ -1667,13 +1667,13 @@ var KNOWN_EVENT_KEYS = /* @__PURE__ */ new Set([
   "provenance"
 ]);
 function codecLimits(options = {}) {
-  const table = tableLimits(options);
+  const table2 = tableLimits(options);
   const maxLogicalBytes = options.maxLogicalBytes ?? 512 * 1024 * 1024;
   const maxPhysicalBytes = options.maxPhysicalBytes ?? 512 * 1024 * 1024;
-  const maxEvents = options.maxEvents ?? table.maxEntries;
-  const maxParents = options.maxParents ?? table.maxEntries;
-  const maxDigests = options.maxDigests ?? table.maxEntries;
-  const maxStrings = options.maxStrings ?? table.maxEntries;
+  const maxEvents = options.maxEvents ?? table2.maxEntries;
+  const maxParents = options.maxParents ?? table2.maxEntries;
+  const maxDigests = options.maxDigests ?? table2.maxEntries;
+  const maxStrings = options.maxStrings ?? table2.maxEntries;
   checkBufferLimit(maxLogicalBytes);
   checkBufferLimit(maxPhysicalBytes);
   for (const [name, value] of Object.entries({
@@ -1693,7 +1693,7 @@ function codecLimits(options = {}) {
     maxParents,
     maxDigests,
     maxStrings,
-    maxTableBytes: table.maxBytes
+    maxTableBytes: table2.maxBytes
   };
 }
 function asRecord(value, label) {
@@ -2016,13 +2016,13 @@ var OBJECT_CODEC_VERSION = 1;
 var SOURCE_SPANS_FLAG = 1;
 var KNOWN_OBJECT_KEYS = /* @__PURE__ */ new Set(["id", "kind", "bytes", "meta"]);
 function codecLimits2(options = {}) {
-  const table = tableLimits(options);
+  const table2 = tableLimits(options);
   const maxLogicalBytes = options.maxLogicalBytes ?? 512 * 1024 * 1024;
   const maxPhysicalBytes = options.maxPhysicalBytes ?? 512 * 1024 * 1024;
-  const maxObjects = options.maxObjects ?? table.maxEntries;
-  const maxDigests = options.maxDigests ?? table.maxEntries;
-  const maxStrings = options.maxStrings ?? table.maxEntries;
-  const maxBlobs = options.maxBlobs ?? table.maxEntries;
+  const maxObjects = options.maxObjects ?? table2.maxEntries;
+  const maxDigests = options.maxDigests ?? table2.maxEntries;
+  const maxStrings = options.maxStrings ?? table2.maxEntries;
+  const maxBlobs = options.maxBlobs ?? table2.maxEntries;
   checkBufferLimit(maxLogicalBytes);
   checkBufferLimit(maxPhysicalBytes);
   for (const [name, value] of Object.entries({
@@ -2042,7 +2042,7 @@ function codecLimits2(options = {}) {
     maxDigests,
     maxStrings,
     maxBlobs,
-    maxTableBytes: table.maxBytes
+    maxTableBytes: table2.maxBytes
   };
 }
 function asRecord2(value, label) {
@@ -2416,14 +2416,14 @@ function readIncreasingUIntList(reader, options) {
 init_table_utils();
 var QUERY_INDEX_CODEC_VERSION = 1;
 function codecLimits3(options = {}) {
-  const table = tableLimits(options);
+  const table2 = tableLimits(options);
   const maxLogicalBytes = options.maxLogicalBytes ?? 512 * 1024 * 1024;
   const maxPhysicalBytes = options.maxPhysicalBytes ?? 512 * 1024 * 1024;
-  const maxObjects = options.maxObjects ?? table.maxEntries;
-  const maxPostings = options.maxPostings ?? table.maxEntries;
-  const maxKeys = options.maxKeys ?? table.maxEntries;
-  const maxDigests = options.maxDigests ?? table.maxEntries;
-  const maxStrings = options.maxStrings ?? table.maxEntries;
+  const maxObjects = options.maxObjects ?? table2.maxEntries;
+  const maxPostings = options.maxPostings ?? table2.maxEntries;
+  const maxKeys = options.maxKeys ?? table2.maxEntries;
+  const maxDigests = options.maxDigests ?? table2.maxEntries;
+  const maxStrings = options.maxStrings ?? table2.maxEntries;
   checkBufferLimit(maxLogicalBytes);
   checkBufferLimit(maxPhysicalBytes);
   for (const [name, value] of Object.entries({
@@ -2445,7 +2445,7 @@ function codecLimits3(options = {}) {
     maxKeys,
     maxDigests,
     maxStrings,
-    maxTableBytes: table.maxBytes
+    maxTableBytes: table2.maxBytes
   };
 }
 function asRecord3(value, label) {
@@ -2977,8 +2977,8 @@ function parseKnowledgeImage(bytes2) {
     throw new Error("Invalid V5 image: truncated header.");
   if (getTextDecoder().decode(bytes2.slice(0, 8)) !== KNOWLEDGE_IMAGE_V5_MAGIC)
     throw new Error("Invalid V5 image magic.");
-  const header = new DataView(bytes2.buffer, bytes2.byteOffset, bytes2.byteLength);
-  if (header.getUint16(8, true) !== KNOWLEDGE_IMAGE_V5_VERSION || header.getUint16(12, true) !== KNOWLEDGE_IMAGE_V5_SUPERBLOCK_SIZE)
+  const header2 = new DataView(bytes2.buffer, bytes2.byteOffset, bytes2.byteLength);
+  if (header2.getUint16(8, true) !== KNOWLEDGE_IMAGE_V5_VERSION || header2.getUint16(12, true) !== KNOWLEDGE_IMAGE_V5_SUPERBLOCK_SIZE)
     throw new Error("Unsupported V5 image header.");
   const candidates = ["A", "B"].map((slot, i) => readSuperblock(bytes2, KNOWLEDGE_IMAGE_V5_HEADER_SIZE + i * KNOWLEDGE_IMAGE_V5_SUPERBLOCK_SIZE, slot)).filter((x) => x !== void 0);
   if (!candidates.length)
@@ -3299,14 +3299,14 @@ function parseKnowledgeQueryV5(expression) {
       direction = tokens[cursor++].value.toLowerCase();
     orderBy = { field: normalizeField(field.value), direction };
   }
-  let limit = DEFAULT_LIMIT;
+  let limit2 = DEFAULT_LIMIT;
   if (isWord(tokens[cursor], "LIMIT")) {
     cursor++;
     const token = tokens[cursor++];
     if (!token || token.type !== "word" || !/^\d+$/.test(token.value))
       throw new Error("V5 EQL LIMIT requires a positive integer.");
-    limit = Number(token.value);
-    if (!Number.isSafeInteger(limit) || limit < 1 || limit > MAX_LIMIT)
+    limit2 = Number(token.value);
+    if (!Number.isSafeInteger(limit2) || limit2 < 1 || limit2 > MAX_LIMIT)
       throw new Error(`V5 EQL LIMIT must be between 1 and ${MAX_LIMIT}.`);
   }
   if (cursor !== tokens.length)
@@ -3318,7 +3318,7 @@ function parseKnowledgeQueryV5(expression) {
     kind,
     filters,
     search,
-    limit,
+    limit: limit2,
     ...orderBy ? { orderBy } : {},
     ...joins.length ? { joins } : {}
   };
@@ -4114,6 +4114,95 @@ function file(path, max) {
   return bytes2;
 }
 
+// lab-archive.mjs
+var utf83 = new TextEncoder();
+var names = /^(?:(?:plan|questions|policy)\.json|image\.v5|README\.txt|NOTICE|LICENSE|scope\/(?:report|visible-[1-6]-[12]|only-[1-6]-1)\.json|run\/(?:report|(?:before|after)-[1-8]-[1-6])\.json)$/;
+var mapFiles = /^(?:(?:capture|display|first|paired|receipt-[1-8])\.json|pack-[1-8]\.v5|README\.txt|NOTICE|LICENSE)$/;
+var hitFiles = /^(?:stdout\.json|image\.v5|receipt\.json|README\.txt|NOTICE|LICENSE)$/;
+var quoteFiles = /^(?:evidence\.json|(?:skills|support-policy)\.v5|LICENSE|NOTICE|README\.txt|(?:policy-only|policy-first|windows-first)\/(?:main|pr4512|pr5132)\/(?:stdout|(?:skills|support-policy)\.(?:verify|cite|receipt))\.json)$/;
+var table = Uint32Array.from({ length: 256 }, (_, n) => {
+  for (let i = 0; i < 8; i++) n = n & 1 ? 3988292384 ^ n >>> 1 : n >>> 1;
+  return n;
+});
+function crc32(data) {
+  let n = -1;
+  for (const value of data) n = table[(n ^ value) & 255] ^ n >>> 8;
+  return (n ^ -1) >>> 0;
+}
+function header(size) {
+  const data = new Uint8Array(size);
+  const view = new DataView(data.buffer);
+  const short = (at, n) => view.setUint16(at, n, true);
+  const long = (at, n) => view.setUint32(at, n, true);
+  return { data, short, long };
+}
+function archive(entries, kind = "lab") {
+  const allowed = kind === "hit" ? hitFiles : kind === "map" ? mapFiles : kind === "quote" ? quoteFiles : names;
+  const parts = [], index = [], seen = /* @__PURE__ */ new Set();
+  let offset = 0;
+  if (!entries.length || entries.length > 64) throw new Error("Wrong file count");
+  for (const { name, data } of entries) {
+    if (typeof name !== "string" || !allowed.test(name) || seen.has(name) || !(data instanceof Uint8Array) || offset + data.length > 16 * 1024 * 1024) {
+      throw new Error("Invalid export");
+    }
+    seen.add(name);
+    const id = utf83.encode(name);
+    const crc = crc32(data);
+    const local = header(30);
+    local.long(0, 67324752);
+    local.short(4, 20);
+    local.short(12, 33);
+    local.long(14, crc);
+    local.long(18, data.length);
+    local.long(22, data.length);
+    local.short(26, id.length);
+    parts.push(local.data, id, data);
+    const central = header(46);
+    central.long(0, 33639248);
+    central.short(4, 20);
+    central.data.set(local.data.subarray(4), 6);
+    central.long(42, offset);
+    index.push(central.data, id);
+    offset += local.data.length + id.length + data.length;
+  }
+  const end = header(22);
+  end.long(0, 101010256);
+  end.short(8, entries.length);
+  end.short(10, entries.length);
+  end.long(12, index.reduce((n, p) => n + p.length, 0));
+  end.long(16, offset);
+  return new Blob([...parts, ...index, end.data], { type: "application/zip" });
+}
+
+// receipt-map/archive.mjs
+var archiveLimit = 16 * 1024 * 1024 + 2048;
+async function readArchive(bytes2, kind = "map") {
+  try {
+    if (kind !== "map" && kind !== "hit" || !(bytes2 instanceof Uint8Array) || bytes2.byteLength > archiveLimit) throw Error();
+    const zip = new Uint8Array(bytes2);
+    const view = new DataView(zip.buffer);
+    const entries = [];
+    let at = 0;
+    while (at + 30 <= zip.length && view.getUint32(at, true) === 67324752) {
+      const size = view.getUint32(at + 18, true);
+      const length = view.getUint16(at + 26, true);
+      const start = at + 30 + length;
+      const end = start + size;
+      if (entries.length >= 23 || length > 14 || end > zip.length || view.getUint32(at + 6, true) !== 0 || view.getUint32(at + 22, true) !== size || view.getUint16(at + 28, true) !== 0) throw Error();
+      const name = String.fromCharCode(...zip.subarray(at + 30, start));
+      entries.push({ name, data: zip.subarray(start, end) });
+      at = end;
+    }
+    const rebuilt = archive(entries, kind);
+    if (rebuilt.size !== zip.length) throw Error();
+    const expected = new Uint8Array(await rebuilt.arrayBuffer());
+    for (let i = 0; i < zip.length; i++) if (zip[i] !== expected[i]) throw Error();
+    return new Map(entries.map(({ name, data }) => [name, data]));
+  } catch {
+    throw new Error("Invalid Turn the Sheet ZIP.");
+  }
+}
+
 // receipt-map/map.mjs
 var own = (x, key) => Object.hasOwn(x, key);
 var fields = (x, keys2) => !!x && typeof x === "object" && !Array.isArray(x) && Object.keys(x).length === keys2.length && keys2.every((k) => own(x, k));
@@ -4198,11 +4287,14 @@ function compare({ query, response }, display, top) {
 
 // receipt-map/files.mjs
 var raw = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
-var utf83 = new TextEncoder();
+var utf84 = new TextEncoder();
 var ensure = (v) => {
   if (!v) throw new Error("Unsupported document.");
 };
-var encode = (value) => utf83.encode(JSON.stringify(value, null, 2) + "\n");
+var encode = (value) => utf84.encode(JSON.stringify(value, null, 2) + "\n");
+function callerRedacted(note) {
+  return note?.redacted?.caller === true && !!note.receipt && !Object.hasOwn(note.receipt, "caller") && !Object.hasOwn(note.receipt, "recordDigest");
+}
 function parse(data) {
   const text = typeof data === "string" ? data : raw.decode(data);
   ensure(text.length <= 4 * 1024 * 1024);
@@ -4304,11 +4396,15 @@ function readQuote(bytes2, hint2 = () => {
   }
   return quote;
 }
-function returnedSpans(image, bundle) {
+function returnedSpans(image, bundle, hint2) {
   check(image instanceof Uint8Array && bounded(image.length, 16 * MiB));
   check(bundle instanceof Uint8Array && bounded(bundle.length, 4 * MiB));
   const note = parse(bundle);
-  check(note.type === "openclaw-knolo-query-v1" && note.redacted?.caller === true);
+  check(note?.type === "openclaw-knolo-query-v1" && typeof note.receipt?.receiptId === "string");
+  if (!callerRedacted(note)) {
+    hint2("Caller redaction is missing. Ask the sender to run knolo receipt export PRINTED_ID --config knolo-mcp.json --redact --out receipt.json. The query, principal and policy may remain visible.", "redact");
+    throw Error();
+  }
   const proof = verifyKnoloReceiptBundleV1(note, image);
   const { receipt: r } = note;
   check(proof.ok && proof.decision === "allow" && proof.redactedCaller && proof.integrity === "record-and-replay" && proof.receiptId === r.receiptId);
@@ -4331,7 +4427,7 @@ function checkQuote({ stdout, image, bundle }, hint2 = () => {
 }) {
   const q = readQuote(stdout, hint2);
   hint2("Use the matching V5 image and a caller-redacted Knolo query export.", "receipt");
-  const { imageId, receiptId, stateRoot: stateRoot2, planRoot, resultRoot, match, spans } = returnedSpans(image, bundle);
+  const { imageId, receiptId, stateRoot: stateRoot2, planRoot, resultRoot, match, spans } = returnedSpans(image, bundle, hint2);
   const n = position.filter((k) => own2(q, k)).length;
   const location = !n ? "absent" : n === position.length ? "complete" : "partial";
   const result = { scope: "one-excerpt", verified: 1, hits: spans.length, location };
@@ -4360,11 +4456,47 @@ function checkQuote({ stdout, image, bundle }, hint2 = () => {
   if (matches.length > 1) return fail("ambiguous");
   return { ...result, matched: true, issue: null, within: matches[0].within, bytes: delivered.length };
 }
+async function unpackQuote(bytes2) {
+  const files2 = await readArchive(bytes2, "hit");
+  const names2 = ["stdout.json", "image.v5", "receipt.json", "LICENSE", "NOTICE", "README.txt"];
+  check(files2.size === names2.length && names2.every((name) => files2.has(name)));
+  return {
+    stdout: files2.get("stdout.json"),
+    image: files2.get("image.v5"),
+    bundle: files2.get("receipt.json")
+  };
+}
+var identical = (a, b) => a.length === b.length && a.every((value, i) => value === b[i]);
+async function checkQuoteArchive(bytes2, hint2 = () => {
+}, saved) {
+  hint2("Use an original single-hit or printed-pair ZIP. For separate files, supply the output, V5 and receipt.", "archive");
+  const current = await unpackQuote(bytes2);
+  const result = checkQuote(current, hint2);
+  if (saved === void 0) return result;
+  hint2("Check the previously reviewed ZIP. Use the original export with caller redaction.", "reviewed");
+  const prior = await unpackQuote(saved);
+  return compareFiles(result, current, prior);
+}
+function compareFiles(result, current, prior) {
+  const reviewed = {
+    pairMatched: checkQuote(prior).matched,
+    sameOutput: identical(current.stdout, prior.stdout),
+    sameImage: identical(current.image, prior.image),
+    sameReceipt: identical(current.bundle, prior.bundle)
+  };
+  return { ...result, reviewed, ok: result.matched && Object.values(reviewed).every(Boolean) };
+}
+function compareQuoteFiles(current, prior) {
+  return compareFiles(checkQuote(current), current, prior);
+}
 
 // receipt-map/check-files.mjs
 import assert2 from "node:assert/strict";
 import { lstatSync as lstatSync2 } from "node:fs";
 import { join as join2 } from "node:path";
+
+// receipt-map/verify.mjs
+import { createHash as createHash2 } from "node:crypto";
 
 // slate.mjs
 var MAX_CELLS = 64;
@@ -4674,20 +4806,19 @@ function readWorksheet(rows, marks) {
 }
 
 // receipt-map/verify.mjs
-import { createHash as createHash2 } from "node:crypto";
 var sha = (bytes2) => createHash2("sha256").update(bytes2).digest("hex");
 var copy = (bytes2) => {
   check(bytes2 instanceof Uint8Array && bytes2.byteLength);
   return new Uint8Array(bytes2);
 };
-var utf84 = new TextEncoder();
+var utf85 = new TextEncoder();
 var sourceFields = ["imageId", "receiptId", "stateRoot", "planRoot", "resultRoot", "match"];
 var hitFields = [...sourceFields, "objectId", "kind", "start", "end", "excerpt"];
-var hasFields = (item, names) => Object.keys(item).length === names.length && names.every((name) => Object.hasOwn(item, name));
+var hasFields = (item, names2) => Object.keys(item).length === names2.length && names2.every((name) => Object.hasOwn(item, name));
 async function source(stage2, i, row, hits, query, { image, bundle }) {
   const note = parse(bundle);
   const { receipt: now } = note;
-  check(note.type === "openclaw-knolo-query-v1" && note.redacted?.caller === true && !("caller" in now) && !("recordDigest" in now));
+  check(note.type === "openclaw-knolo-query-v1" && callerRedacted(note));
   const { dir, pack, file: file2 } = await stage2(i, image, bundle);
   const cli = (action) => runReceiptCli(
     [action, file2, "--pack", pack],
@@ -4707,7 +4838,7 @@ async function source(stage2, i, row, hits, query, { image, bundle }) {
   for (const hit of hits) {
     const object = objects.get(hit.objectId);
     check(hit.kind === "chunk" && object.kind === "chunk" && hit.start === 0 && hit.end > 0 && hit.end <= object.bytes.length && typeof hit.excerpt === "string" && hit.excerpt.isWellFormed());
-    const delivered = utf84.encode(hit.excerpt);
+    const delivered = utf85.encode(hit.excerpt);
     check(delivered.length === hit.end && delivered.every((b, j) => b === object.bytes[j]));
   }
   const citation = await cli("cite");
@@ -4736,36 +4867,113 @@ async function verifyResponse(response, pairs, query, stage2) {
   return sources.map((s) => s.info);
 }
 async function audit2(original, digest3, top, { readPairs, readDisplay, verify: verify3, hint: hint2 = () => {
-} }) {
+}, lesson = false }) {
+  hint2("The saved digest does not match capture.json. Check the search selected.", "digest");
   check(original instanceof Uint8Array && typeof digest3 === "string" && /^[a-f0-9]{64}$/i.test(digest3) && sha(original) === digest3.toLowerCase());
-  hint2("Check the saved query, response and source count (1\u20138).");
+  hint2("Check capture.json. Use UTF-8 JSON, unique keys and 1 to 8 sources.", "capture");
   const reference = parse(original);
   const { query, response, pins } = reference;
   check(query && question(query) === query && Array.isArray(pins) && pins.length >= 1 && pins.length <= 8 && Array.isArray(response.receipts) && response.receipts.length === pins.length && Array.isArray(response.hits) && response.hits.length <= 1e3);
-  const pairs = readPairs(pins.length);
-  hint2("The file pins or capture format changed.");
+  const pairs = await readPairs(pins.length);
+  hint2("The file pins or capture format changed.", "pins");
   check(Array.isArray(pairs) && pairs.length === pins.length);
+  for (const [i, pair] of pairs.entries()) {
+    const n = i + 1;
+    hint2("Check the JSON export for source " + n + ".", "bundle-json", n);
+    const note = parse(pair.bundle);
+    if (note?.type === "openclaw-knolo-query-v1" && !callerRedacted(note)) {
+      hint2(
+        "Source " + n + " needs receipt export with --redact. Make a new capture and keep its new digest.",
+        "redact",
+        n
+      );
+      throw Error();
+    }
+  }
+  hint2("Check the capture format, requested search limit and configured cap.", "pins");
   const { limits } = reference;
   const expected = capture(query, response, pairs, sha, limits);
-  check(Object.keys(reference).length === Object.keys(expected).length && reference.version === expected.version && pins.every((p, i) => Object.keys(p).length === 2 && p.image === expected.pins[i].image && p.bundle === expected.pins[i].bundle));
-  hint2("Check the receipts, images and original hits. Include empty sources in response order.");
+  check(Object.keys(reference).length === Object.keys(expected).length && reference.version === expected.version);
+  for (const [i, p] of pins.entries()) {
+    hint2("Source " + (i + 1) + " does not match the saved image and receipt digests.", "pair", i + 1);
+    check(Object.keys(p).length === 2 && p.image === expected.pins[i].image && p.bundle === expected.pins[i].bundle);
+  }
+  hint2("Check the receipts, images and original hits. Include empty sources in response order.", "evidence");
   await verify3(response, pairs, query);
-  hint2("Check the display file. Use UTF-8 JSON with unique keys and integer offsets.");
-  const display = readDisplay();
+  const display = await readDisplay();
+  hint2("Use UTF-8 JSON without a BOM, with unique keys and integer offsets in display.json.", "display-json");
   check(display instanceof Uint8Array);
-  const report = { verified: pairs.length, ...compare(reference, parse(display), top) };
+  const view = parse(display);
+  const report = { verified: pairs.length, ...compare(reference, view, top) };
   if (limits) report.limits = { ...limits, perSource: perSource(limits) };
-  return report;
+  if (!lesson) return report;
+  hint2("Use the original worksheet question and pinned worksheet image.", "worksheet");
+  const index = response.receipts.findIndex((r) => r.imageId === "slate");
+  check(query === worksheet && pins[index]?.image === worksheetImage);
+  const request = report.ok ? readWorksheet(view.rows) : null;
+  return { ok: request?.state === "ask", delivery: report, request };
+}
+
+// receipt-map/input.mjs
+var MiB2 = 1024 * 1024;
+async function checkInputs(read, { digest: digest3, top, lesson }, verify3, hint2, selected = []) {
+  async function take(name, max, kind, number) {
+    hint2("Check " + name + " (1 byte to " + max + " MiB).", kind, number);
+    const bytes2 = await read(name, max * MiB2);
+    if (!(bytes2 instanceof Uint8Array) || !bytes2.length || bytes2.length > max * MiB2) throw Error();
+    return bytes2;
+  }
+  const original = await take("capture.json", 4, "original");
+  return audit2(original, digest3, top, {
+    lesson,
+    verify: verify3,
+    hint: hint2,
+    readPairs: async (count) => {
+      hint2("The selection includes an extra numbered source. Select only files from the same search.", "extra");
+      const expected = /* @__PURE__ */ new Set();
+      for (let n = 1; n <= count; n++) {
+        expected.add("pack-" + n + ".v5");
+        expected.add("receipt-" + n + ".json");
+      }
+      for (const name of selected) {
+        if (/^(?:pack-[0-9]+\.v5|receipt-[0-9]+\.json)$/i.test(name) && !expected.delete(name)) throw Error();
+      }
+      const pairs = [];
+      for (let n = 1; n <= count; n++) pairs.push({
+        image: await take("pack-" + n + ".v5", 16, "image", n),
+        bundle: await take("receipt-" + n + ".json", 4, "bundle", n)
+      });
+      return pairs;
+    },
+    readDisplay: () => take("display.json", 4, "display")
+  });
+}
+async function checkArchive(bytes2, options, verify3, hint2) {
+  hint2("Choose an original search or worksheet ZIP. For a repacked ZIP, extract the files first.", "archive");
+  const files2 = await readArchive(bytes2);
+  return checkInputs((name) => files2.get(name), options, verify3, hint2, files2.keys());
+}
+
+// receipt-map/reference.mjs
+var hex = /^[0-9a-f]{64}$/i;
+var limit = /^(?:[1-9][0-9]{0,2}|1000)$/;
+function parseReference(text) {
+  if (typeof text !== "string") return null;
+  if (hex.test(text)) return { digest: text.toLowerCase() };
+  const [scope, count, digest3, ...rest] = text.split(":");
+  if (rest.length || !["delivery", "worksheet"].includes(scope) || count !== "all" && !limit.test(count) || !hex.test(digest3)) return null;
+  return { scope, top: count === "all" ? void 0 : Number(count), digest: digest3.toLowerCase() };
 }
 
 // receipt-map/check-files.mjs
-var MiB2 = 1024 * 1024;
 async function checkDirectory(parameters, verifyEvidence2, explain) {
-  const [dir, digest3, ...args] = parameters;
-  assert2.ok(dir && digest3 && /^[a-f0-9]{64}$/i.test(digest3));
-  let top, custom, display, lesson = false;
+  const [input, text, ...args] = parameters;
+  const parsed = parseReference(text);
+  assert2.ok(input && parsed);
+  const { scope, digest: digest3 } = parsed;
+  let top = parsed.top, custom, lesson = scope === "worksheet";
   while (args.length) {
-    if (!lesson && args[0] === "--worksheet") {
+    if (!scope && !lesson && args[0] === "--worksheet") {
       lesson = true;
       args.shift();
       continue;
@@ -4773,37 +4981,20 @@ async function checkDirectory(parameters, verifyEvidence2, explain) {
     const [key, value] = args.splice(0, 2);
     assert2.ok(value && !value.startsWith("-"));
     if (key === "--display" && custom === void 0) custom = value;
-    else if (key === "--top" && top === void 0 && /^[1-9][0-9]{0,3}$/.test(value) && +value <= 1e3) top = +value;
+    else if (!scope && key === "--top" && top === void 0 && /^[1-9][0-9]{0,3}$/.test(value) && +value <= 1e3) top = +value;
     else assert2.fail();
   }
-  explain("Check the folder and the independently retained digest of capture.json.");
-  assert2.ok(lstatSync2(dir).isDirectory());
-  const original = file(join2(dir, "capture.json"), 4 * MiB2);
-  const delivery = await audit2(original, digest3, top, {
-    hint: explain,
-    readPairs: (length) => Array.from({ length }, (_, i) => {
-      const n = i + 1;
-      explain("Check the files for source " + n + ".");
-      const image = file(join2(dir, "pack-" + n + ".v5"), 16 * MiB2);
-      const bundle = file(join2(dir, "receipt-" + n + ".json"), 4 * MiB2);
-      return { image, bundle };
-    }),
-    readDisplay: () => {
-      display = file(custom ?? join2(dir, "display.json"), 4 * MiB2);
-      return display;
-    },
-    verify: verifyEvidence2
-  });
-  if (!lesson) return delivery;
-  explain("Use the Worksheet search and its original pinned worksheet image.");
-  return checkWorksheet(delivery, original, display);
-}
-function checkWorksheet(delivery, original, display) {
-  const { query, response, pins } = parse(original);
-  const index = response.receipts.findIndex((r) => r.imageId === "slate");
-  assert2.ok(query === worksheet && pins[index]?.image === worksheetImage);
-  const request = delivery.ok ? readWorksheet(parse(display).rows) : null;
-  return { ok: request?.state === "ask", delivery, request };
+  explain("Check the folder or original ZIP and your independently saved reference.");
+  const options = { digest: digest3, top, lesson };
+  const st = lstatSync2(input);
+  if (st.isFile()) {
+    explain("Choose an original ZIP up to 16 MiB of content. Use --display only with a directory.");
+    assert2.ok(custom === void 0);
+    return checkArchive(file(input, archiveLimit), options, verifyEvidence2, explain);
+  }
+  assert2.ok(st.isDirectory());
+  const read = (name, max) => file(name === "display.json" && custom ? custom : join2(input, name), max);
+  return checkInputs(read, options, verifyEvidence2, explain);
 }
 
 // receipt-map/memory.mjs
@@ -4812,11 +5003,12 @@ async function stage(_i, image, bundle) {
   await writeFile(bundlePath, bundle);
   return { dir: "/test", pack: imagePath, file: bundlePath };
 }
-async function auditFiles({ original, digest: digest3, display, pairs, top }) {
+async function auditFiles({ original, digest: digest3, display, pairs, top, lesson = false }) {
   try {
     if (!(display instanceof Uint8Array)) throw new Error();
     const saved = new Uint8Array(display);
     return await audit2(original, digest3, top, {
+      lesson,
       readPairs: () => pairs,
       readDisplay: () => saved,
       verify: (response, inputs, query) => verifyResponse(response, inputs, query, stage)
@@ -5015,44 +5207,53 @@ async function inspect(files2, { sample = false, span, citation } = {}) {
 
 // quote/cases.mjs
 init_sha256();
-var utf85 = new TextEncoder();
-var compact = (data) => utf85.encode(JSON.stringify(data) + "\n");
-var manifestHash = "bab8efc02f39bcb70545e6f0acd13f641f3c4fe38f9a9afd8a31e6ccce5a31df";
+var utf86 = new TextEncoder();
+var compact = (data) => utf86.encode(JSON.stringify(data) + "\n");
+var manifestHashes = {
+  js: "bab8efc02f39bcb70545e6f0acd13f641f3c4fe38f9a9afd8a31e6ccce5a31df",
+  python: "9a4eed26bbc156283902488cd5fa7eebb0a39ac5fb02a92fcf32a432d1e4b60a"
+};
 var policy = "support-policy";
 var orders2 = {
   "windows-first": ["skills", policy],
   "policy-first": [policy, "skills"],
   "policy-only": [policy]
 };
-function restore({ recording, support, windows, license }) {
+function restore({ recording, support, windows, license }, host = "js") {
+  check(Object.hasOwn(manifestHashes, host));
   const docs = parse(recording);
   const files2 = /* @__PURE__ */ new Map([["support-policy.v5", support], ["skills.v5", windows], ["LICENSE", license]]);
   for (const [name, data] of Object.entries(docs)) {
-    const raw2 = typeof data === "string" ? utf85.encode(data) : name.endsWith("/stdout.json") ? compact(data) : encode(data);
+    const raw2 = typeof data === "string" ? utf86.encode(data) : name.endsWith("/stdout.json") ? compact(data) : encode(data);
     check(!files2.has(name));
     files2.set(name, raw2);
   }
   const manifest = docs["evidence.json"];
-  check(sha256Hex(files2.get("evidence.json")) === manifestHash);
+  check(sha256Hex(files2.get("evidence.json")) === manifestHashes[host]);
   check(files2.size === 42 && Object.keys(manifest.files).length === files2.size - 1);
   for (const [name, digest3] of Object.entries(manifest.files)) {
     check(files2.has(name) && sha256Hex(files2.get(name)) === digest3);
   }
-  return { manifest, files: files2 };
+  return { manifest, files: files2, proposal: host === "js" ? "pr4512" : "pr5132" };
 }
-function experiment({ manifest, files: files2 }) {
+function experiment({ manifest, files: files2, proposal }) {
   const runs = {};
   const seen = /* @__PURE__ */ new Set();
   for (const row of manifest.runs) {
     const key = row.case + "/" + row.build;
-    check(!Object.hasOwn(runs, key) && ["main", "pr4512"].includes(row.build));
+    check(!Object.hasOwn(runs, key) && ["main", proposal].includes(row.build));
     check(row.path === key + "/" && row.order.join() === orders2[row.case].join());
     const read = (name) => files2.get(row.path + name + ".json");
     const stdout = read("stdout");
     const shown = parse(stdout);
-    check(shown.modelCalled === false && shown.quoteCheck.originalMatches === true && shown.quoteCheck.editedMatches === false && shown.quoteCheck.imageVerified === true);
-    const edited = shown.quoteCheck.editedQuote;
-    check(shown.excerpt === "Annual enterprise refunds are available within 30 days." && edited === shown.excerpt.replace("30", "14"));
+    check(shown.modelCalled === false && shown.excerpt === "Annual enterprise refunds are available within 30 days.");
+    const edited = shown.excerpt.replace("30", "14");
+    if (proposal === "pr4512") {
+      check(shown.quoteCheck.originalMatches === true && shown.quoteCheck.editedMatches === false && shown.quoteCheck.imageVerified === true && shown.quoteCheck.editedQuote === edited);
+    } else {
+      check(proposal === "pr5132" && shown.verified === true && !Object.hasOwn(shown, "quoteCheck"));
+      check(row.verifyImages.join() === (row.build === "main" ? row.order.join() : policy));
+    }
     const sources = row.order.map((name) => {
       const image = files2.get(name + ".v5");
       const bundle = read(name + ".receipt");
@@ -5077,11 +5278,36 @@ function experiment({ manifest, files: files2 }) {
     runs[key] = { stdout, shown, printed, pair, original, changed };
   }
   check(seen.size === 10 && Object.keys(runs).length === 6);
-  const fixed = runs["windows-first/pr4512"];
+  const fixed = runs["windows-first/" + proposal];
   const other = runs["policy-only/main"];
   const swapped = checkQuote({ ...fixed.pair, bundle: other.pair.bundle });
   check(fixed.original.matched && other.original.matched && fixed.shown.excerpt === other.shown.excerpt && fixed.pair.image === other.pair.image && swapped.issue === "different-receipt");
-  return { runs, swapped, receipts: seen.size };
+  return { runs, swapped, receipts: seen.size, proposal };
+}
+
+// quote/originals.mjs
+function originals({ runs, proposal }) {
+  const a = runs["windows-first/" + proposal].pair;
+  const b = runs["policy-only/main"].pair;
+  check(a.image === b.image && a.stdout.at(-1) === 10);
+  const crlf = a.stdout.at(-2) === 13;
+  const stdout = new Uint8Array(a.stdout.length + (crlf ? -1 : 1));
+  stdout.set(a.stdout.subarray(0, crlf ? -2 : -1));
+  if (!crlf) stdout[stdout.length - 2] = 13;
+  stdout[stdout.length - 1] = 10;
+  const inputs = {
+    saved: a,
+    receipt: { ...a, bundle: b.bundle },
+    both: b,
+    ending: { ...a, stdout }
+  };
+  const cases = {};
+  for (const [name, input] of Object.entries(inputs)) {
+    const result = compareQuoteFiles(input, a);
+    check(result.reviewed.pairMatched && result.reviewed.sameImage);
+    cases[name] = result;
+  }
+  return { cases, inputs, crlf };
 }
 
 // receipt-map/recording.mjs
@@ -5255,14 +5481,14 @@ async function worksheet2(read, verify3) {
   assert4.equal(after.text, before.text + "}");
   return { before, after };
 }
-async function quotes(read, verify3) {
+async function quotes(read, verify3, host) {
   const records = restore({
-    recording: read("quote/recording.json"),
+    recording: read(host === "js" ? "quote/recording.json" : "quote/framework.json"),
     support: read("quote/support-policy.v5"),
     windows: read("windows.v5"),
     license: read("LICENSE")
-  });
-  const { runs, swapped, receipts } = experiment(records);
+  }, host);
+  const { runs, swapped, receipts, proposal } = experiment(records);
   for (const item of records.manifest.runs) {
     for (const id of item.order) {
       const get2 = (part) => records.files.get(item.path + id + "." + part + ".json");
@@ -5273,10 +5499,18 @@ async function quotes(read, verify3) {
   }
   const orders3 = ["windows-first", "policy-first", "policy-only"];
   const count = (v) => orders3.filter((k) => runs[k + "/" + v].original.matched).length;
-  const before = count("main"), after = count("pr4512");
+  const before = count("main"), after = count(proposal);
   assert4.deepEqual([receipts, before, after], [10, 2, 3]);
   assert4.equal(swapped.issue, "different-receipt");
-  for (const k of orders3) assert4.equal(runs[k + "/pr4512"].changed.issue, "different-text");
+  const { cases } = originals({ runs, proposal });
+  assert4.equal(cases.saved.ok, true);
+  assert4.equal(cases.receipt.issue, "different-receipt");
+  for (const variant of [cases.both, cases.ending]) {
+    assert4.ok(variant.matched && !variant.ok && !variant.reviewed.sameOutput);
+  }
+  assert4.equal(cases.ending.reviewed.sameReceipt, true);
+  assert4.equal(cases.both.reviewed.sameReceipt, false);
+  for (const k of orders3) assert4.equal(runs[k + "/" + proposal].changed.issue, "different-text");
   return { before, after };
 }
 async function classroom(read, ids) {
@@ -5292,9 +5526,9 @@ async function classroom(read, ids) {
       bundle: encode(note)
     }));
     const shown = encode(display);
-    const delivery = await auditFiles({ original, digest: hash(original), display: shown, pairs, top: 2 });
+    const result = await auditFiles({ original, digest: hash(original), display: shown, pairs, top: 2, lesson: true });
+    const { delivery } = result;
     assert4.ok(delivery.ok && delivery.verified === 2 && delivery.matched === 2);
-    const result = checkWorksheet(delivery, original, shown);
     const { state, bytes: bytes2, pair } = result.request;
     if (state === "ask") assert4.deepEqual(pair, { left: 1, right: 4, site: 1 });
     else assert4.equal(pair, void 0);
@@ -5317,13 +5551,15 @@ async function reviewExamples(read, verify3, explain) {
   explain("Check the original worksheet, guide, pin and recorded evidence.");
   const { before, after } = await worksheet2(read, check3);
   explain("Check the OpenAI Agents recording, both images and the license.");
-  const q = await quotes(read, check3);
+  const q = await quotes(read, check3, "js");
+  explain("Check the Microsoft Agent Framework Python recording, both images and the license.");
+  const framework = await quotes(read, check3, "python");
   explain("Check the Windows recording, images and policy.");
   const w = await replayWindows(read, check3);
-  assert4.equal(ids.size, 45);
+  assert4.equal(ids.size, 55);
   explain("Check offline/classroom.json from the same project ZIP as review.mjs.");
   const states = await classroom(read, ids);
-  assert4.equal(ids.size, 51);
+  assert4.equal(ids.size, 61);
   console.log("Offline replay | Knolo CLI 6.2.11 + Core 6.2.4 | %d recorded receipts verified and cited", ids.size);
   console.log("Worksheet | 1,199 bytes | %d/163 rule bytes | wait", before.rule.overlap);
   console.log(
@@ -5348,6 +5584,12 @@ async function reviewExamples(read, verify3, explain) {
     q.after
   );
   console.log(
+    "Microsoft Agent Framework Python | printed pairs %d/3 to %d/3 with #5132 | edits and receipt swaps rejected",
+    framework.before,
+    framework.after
+  );
+  console.log("Both hosts | another complete pair and a line-ending change pass quote checks but differ from the saved files");
+  console.log(
     "Windows | %d/%d to %d/%d with #4166 | kept %d Windows hits, excluded %d TrialAtlas hits",
     w.before,
     w.cases,
@@ -5363,8 +5605,13 @@ async function reviewExamples(read, verify3, explain) {
 var MiB4 = 1024 * 1024;
 var usage2 = [
   "node review.mjs",
-  "node review.mjs DIRECTORY CAPTURE_SHA256 [--display FILE] [--top N] [--worksheet]",
+  "node review.mjs DIRECTORY_OR_ZIP REFERENCE",
+  "node review.mjs DIRECTORY_OR_ZIP CAPTURE_SHA256 [--top N] [--worksheet]",
+  "node review.mjs --quote HIT.zip [--against SAVED.zip]",
   "node review.mjs --quote OUTPUT.json IMAGE.v5 RECEIPT.json",
+  "A reference like worksheet:2:CAPTURE_SHA256 includes scope and row limit.",
+  "Use delivery or worksheet, 1 to 1000 or all, then the 64 hex digits.",
+  "Use --display FILE only with a directory to compare a separate handoff.",
   "For the recorded examples, extract the full project ZIP and keep its layout.",
   "For your own files, only a trusted copy of review.mjs is required.",
   "Use --worksheet only for the original worksheet question and image.",
@@ -5397,13 +5644,20 @@ async function command(args, explain) {
   }
   let result, ok;
   if (args[0] === "--quote") {
-    assert5.equal(args.length, 4);
-    explain("Check the three local files. The limits are 4 MiB per JSON and 16 MiB per image.");
-    const stdout = file(args[1], 4 * MiB4);
-    const image = file(args[2], 16 * MiB4);
-    const bundle = file(args[3], 4 * MiB4);
-    result = checkQuote({ stdout, image, bundle }, explain);
-    ok = result.matched;
+    if (args.length === 2 || args.length === 4 && args[2] === "--against") {
+      explain("Choose an original single-hit ZIP with up to 16 MiB of content.");
+      const current = file(args[1], archiveLimit);
+      explain("Check the previously reviewed ZIP.");
+      result = await checkQuoteArchive(current, explain, args.length === 4 ? file(args[3], archiveLimit) : void 0);
+    } else {
+      assert5.equal(args.length, 4);
+      explain("Check the three local files. The limits are 4 MiB per JSON and 16 MiB per image.");
+      const stdout = file(args[1], 4 * MiB4);
+      const image = file(args[2], 16 * MiB4);
+      const bundle = file(args[3], 4 * MiB4);
+      result = checkQuote({ stdout, image, bundle }, explain);
+    }
+    ok = result.ok ?? result.matched;
   } else {
     assert5.ok(!args[0].startsWith("--"));
     const check3 = (response, pairs, query) => verifyResponse(response, pairs, query, stage);

@@ -9,14 +9,25 @@ import test from 'node:test';
 import * as core from '@knolo/core';
 import { KnoloOpenClawService } from '@knolo/tools';
 import { runReceiptCli } from '../node_modules/@knolo/cli/bin/receipt.mjs';
+import { archive } from '../lab-archive.mjs';
+import { archiveLimit } from '../receipt-map/archive.mjs';
 import { encode, parse } from '../receipt-map/files.mjs';
-import { checkQuote } from './inspect.mjs';
+import { checkQuote, checkQuoteArchive } from './inspect.mjs';
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const annual = 'Annual enterprise refunds are available within 30 days.';
 const edited = annual.replace('30', '14');
 const change = (input, fields) => ({ ...input, stdout: encode({ ...parse(input.stdout), ...fields }) });
 const diagnose = input => checkQuote(input).issue;
+
+async function hitZip({ stdout, image, bundle }, omit) {
+  const files = [
+    { name: 'stdout.json', data: stdout }, { name: 'image.v5', data: image },
+    { name: 'receipt.json', data: bundle },
+    ...['LICENSE', 'NOTICE', 'README.txt'].map(name => ({ name, data: Buffer.from('private-note') })),
+  ];
+  return new Uint8Array(await archive(files.filter(x => x.name !== omit), 'hit').arrayBuffer());
+}
 
 async function fixture(t, chunks = [annual, 'Monthly plans within 14 days.'], maxExcerptBytes = 1024, query = 'enterprise refunds') {
   const dir = mkdtempSync(join(tmpdir(), 'sheet-quote-'));
@@ -50,6 +61,100 @@ async function fixture(t, chunks = [annual, 'Monthly plans within 14 days.'], ma
   }
   return { inputs, hit, write, mounts, dir, config: { auditDir: dir, mounts, agentId: 'mcp' } };
 }
+
+test('a second valid pair cannot stand in for a previously reviewed ZIP', async t => {
+  const { inputs: [empty, a, b], write } = await fixture(t);
+  const prior = await hitZip(a);
+  const current = { ...a, stdout: Buffer.from(Buffer.from(a.stdout).toString().replace(/\n$/, '\r\n')) };
+  const receipt = { ...a, bundle: Buffer.concat([a.bundle, Buffer.from(' ')]) };
+  const saved = write('private-note-A.zip', prior);
+  for (const [name, input, reference, matched, priorMatched, equal] of [
+    ['same', a, prior, true, true, [true, true, true]],
+    ['mixed', { ...a, bundle: b.bundle }, prior, false, true, [true, true, false]],
+    ['replaced', b, prior, true, true, [false, true, false]],
+    ['ending', current, prior, true, true, [false, true, true]],
+    ['spacing', receipt, prior, true, true, [true, true, false]],
+    ['empty', empty, prior, false, true, [false, false, false]],
+    ['same-wrong', empty, await hitZip(empty), false, false, [true, true, true]],
+    ['prior-wrong', a, await hitZip(empty), true, false, [false, false, false]],
+  ]) {
+    const bytes = await hitZip(input);
+    const result = await checkQuoteArchive(bytes, () => {}, reference);
+    assert.equal(result.matched, matched, name);
+    assert.deepEqual(result.reviewed, {
+      pairMatched: priorMatched, sameOutput: equal[0], sameImage: equal[1], sameReceipt: equal[2],
+    }, name);
+    assert.equal(result.ok, name === 'same', name);
+    assert.doesNotMatch(JSON.stringify(result), /private-|qr_|enterprise refunds|sha256-/);
+    const path = write(name + '.zip', bytes);
+    const original = reference === prior ? saved : write('prior-' + name + '.zip', reference);
+    const cli = spawnSync(process.execPath, [join(import.meta.dirname, 'check.mjs'), path, '--against', original],
+      { windowsHide: true, encoding: 'utf8', timeout: 30000 });
+    assert.equal(cli.status, result.ok ? 0 : 1, cli.stderr);
+    assert.deepEqual(JSON.parse(cli.stdout), result);
+  }
+  const privateBundle = parse(a.bundle);
+  privateBundle.receipt.caller = 'private-note';
+  for (const wrong of [prior.slice(1), null, await hitZip({ ...a, bundle: encode(privateBundle) })]) {
+    let last;
+    await assert.rejects(checkQuoteArchive(prior, (...args) => { last = args; }, wrong));
+    assert.equal(last[1], 'reviewed');
+    assert.doesNotMatch(last[0], /private-note|qr_|enterprise refunds|sha256-/);
+  }
+});
+
+test('a single-hit ZIP uses exactly the same evidence checks as separate files', async t => {
+  const { inputs: [other, input, alias], hit } = await fixture(t);
+  const full = { ...input, stdout: encode(hit) };
+  for (const pair of [full, change(full, { excerpt: edited }), { ...alias, stdout: full.stdout }, other]) {
+    assert.deepEqual(await checkQuoteArchive(await hitZip(pair)), checkQuote(pair));
+  }
+  const zip = await hitZip(full);
+  const broken = zip.slice();
+  broken[42] ^= 1;
+  const mapZip = archive([{ name: 'capture.json', data: encode({}) }], 'map');
+  for (const [bytes, expected] of [
+    [broken, 'archive'], [new Uint8Array(archiveLimit + 1), 'archive'],
+    [new Uint8Array(await mapZip.arrayBuffer()), 'archive'],
+    [await hitZip(full, 'stdout.json'), 'archive'], [await hitZip(full, 'NOTICE'), 'archive'],
+    [await hitZip({ ...full, stdout: encode([hit]) }), 'multiple'],
+    [await hitZip({ ...full, stdout: Buffer.alloc(4 * 1024 * 1024 + 1) }), 'stdout'],
+    [await hitZip({ ...full, image: other.image }), 'receipt'],
+    [await hitZip({ ...full, bundle: encode({ redacted: null }) }), 'receipt'],
+  ]) {
+    let stage;
+    await assert.rejects(checkQuoteArchive(bytes, (_, key) => { stage = key; }));
+    assert.equal(stage, expected);
+  }
+});
+
+test('unredacted query exports give a safe, actionable diagnostic in both input modes', async t => {
+  const { inputs: [, input], hit, dir, mounts, write } = await fixture(t);
+  const args = ['export', hit.receiptId, '--audit-dir', dir, '--policy', mounts[1].policyPath];
+  const raw = await runReceiptCli(args, { core, print() {} });
+  assert.ok(Object.hasOwn(raw.receipt, 'caller'));
+  const unredacted = { ...input, bundle: encode(raw) };
+  const script = join(import.meta.dirname, 'check.mjs');
+  const expected = checkQuote(input);
+  for (const [label, pair, code] of [
+    ['same', input, 0], ['edit', change(input, { excerpt: edited }), 1],
+    ['raw', unredacted, 2], ['fake', { ...input, bundle: encode({ ...raw, redacted: { caller: true } }) }, 2],
+  ]) {
+    const base = 'private-' + label;
+    const zip = write(base + '.zip', await hitZip(pair));
+    const files = [write(base + '.json', pair.stdout), write(base + '.v5', pair.image), write(base + '.receipt', pair.bundle)];
+    for (const args of [[zip], files]) {
+      const result = spawnSync(process.execPath, [script, ...args], { encoding: 'utf8', timeout: 15000, windowsHide: true });
+      assert.equal(result.status, code, result.stderr);
+      assert.doesNotMatch(result.stdout + result.stderr, /private-|qr_|sha256-|Annual|refunds|reader|sheet-quote-/);
+      if (code === 2) {
+        assert.equal(result.stdout, '');
+        assert.match(result.stderr, /knolo receipt export PRINTED_ID .* --redact/);
+      } else if (code === 1) assert.equal(JSON.parse(result.stdout).issue, 'different-text');
+      else assert.deepEqual(JSON.parse(result.stdout), expected);
+    }
+  }
+});
 
 test('a UTF-8 file signature can precede JSON, never strip it from the excerpt', async t => {
   const { inputs: [, input] } = await fixture(t);

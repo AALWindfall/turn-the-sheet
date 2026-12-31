@@ -6,6 +6,7 @@ import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
+import { archive } from '../lab-archive.mjs';
 
 const read = name => readFileSync(join(import.meta.dirname, '..', name));
 const json = value => JSON.stringify(value, null, 2) + '\n';
@@ -43,23 +44,32 @@ function isolated(t) {
   return { cwd, folder, run };
 }
 
-test('the offline replay reports all 51 receipts only after the last recording passes', t => {
+async function saveZip(cwd, name, folder, files, kind) {
+  const entries = files.map(name => ({ name, data: readFileSync(join(cwd, folder, name)) }));
+  const data = Buffer.from(await archive(entries, kind).arrayBuffer());
+  write(cwd, name, data);
+  return data;
+}
+
+test('the offline replay reports all 61 receipts only after the last recording passes', t => {
   const { folder, run } = isolated(t);
   const help = run(0, '--help');
-  for (const flag of ['--quote', '--worksheet', '--top']) assert.ok(help.includes(flag));
+  for (const flag of ['--quote', '--against', '--worksheet', '--top']) assert.ok(help.includes(flag));
   run(2); // Only the script is present.
   const examples = 'order offset test symmetry unicode blank spots cross drift'.split(' ');
   for (const name of [
     'LICENSE', 'files.v5', 'pin.json', 'field-guide.md', 'evidence.json',
     ...examples.map(key => 'receipt-' + key + '.json'),
     'receiver/evidence.json', 'receiver/current.json', 'receiver/retest.json',
-    'quote/recording.json', 'quote/support-policy.v5', 'windows.v5', 'trialatlas.v5',
+    'quote/recording.json', 'quote/framework.json', 'quote/support-policy.v5', 'windows.v5', 'trialatlas.v5',
     'receipt-map/recording.json', 'policy.json',
   ]) write(folder, name, read(name));
   run(2); // A prior release has all the other recordings but lacks this one.
   write(folder, 'offline/classroom.json', read('offline/classroom.json'));
   const summary = run(0);
-  assert.match(summary, /\b51\b/);
+  assert.match(summary, /\b61\b/);
+  assert.match(summary, /Microsoft Agent Framework Python .*2\/3 to 3\/3 with #5132/);
+  assert.match(summary, /another complete pair and a line-ending change/);
   assert.match(summary, /2\/3.*3\/3/);
   assert.match(summary, /3\/8.*8\/8/);
   const damaged = JSON.parse(read('offline/classroom.json'));
@@ -108,7 +118,7 @@ function handoff(cwd, { capture, display, receipts }) {
   return { input, digest };
 }
 
-test('matching two rows is independent of whether the worksheet reader can ask', t => {
+test('matching two rows is independent of whether the worksheet reader can ask', async t => {
   const { cwd, run } = isolated(t);
   const examples = JSON.parse(read('offline/classroom.json'));
   const expected = [['missed', 0], ['ask', 163], ['short', 162]];
@@ -125,6 +135,93 @@ test('matching two rows is independent of whether the worksheet reader can ask',
     assert.equal(result.request.state, state);
     assert.equal(result.request.bytes, bytes);
     assert.deepEqual(result.request.pair, result.ok ? { left: 1, right: 4, site: 1 } : undefined);
+    const packet = '交接 #2.zip';
+    await saveZip(cwd, packet, input, [
+      'capture.json', 'display.json', 'pack-1.v5', 'receipt-1.json', 'pack-2.v5', 'receipt-2.json',
+    ], 'map');
+    assert.deepEqual(run(0, packet, 'delivery:2:' + digest), delivery);
+    const ref = 'worksheet:2:' + digest;
+    for (const path of [input, packet]) assert.deepEqual(run(result.ok ? 0 : 1, path, ref), result);
+    assert.deepEqual(run(result.ok ? 0 : 1, packet, ...args.slice(1), '--worksheet'), result);
+  }
+});
+
+test('a renamed ZIP cannot choose its own reference, count, display or task', async t => {
+  const { cwd, run } = isolated(t);
+  const [, complete] = JSON.parse(read('offline/classroom.json'));
+  const { input, digest } = handoff(cwd, complete);
+  const name = 'worksheet-4-private-edit.zip';
+  const files = ['capture.json', 'pack-1.v5', 'receipt-1.json', 'pack-2.v5', 'receipt-2.json', 'display.json'];
+  const saved = await saveZip(cwd, name, input, files, 'map');
+  const ref = 'worksheet:2:' + digest;
+  assert.equal(run(0, name, ref).request.state, 'ask');
+  const missing = run(1, name, 'worksheet:all:' + digest);
+  assert.equal(missing.request, null);
+  assert.equal(missing.delivery.printed, 2);
+  assert.equal(missing.delivery.expected, 4);
+  assert.deepEqual(run(1, name, digest), missing.delivery);
+  for (const words of [[], [ref, '--top', '2'], [ref, '--worksheet'], [ref, '--display', join(input, 'display.json')],
+    ['worksheet:2:' + '0'.repeat(64)], ['worksheet:02:' + digest], ['unknown:2:' + digest]]) {
+    run(2, name, ...words);
+  }
+  run(2, '--quote', name);
+  write(cwd, name, saved.subarray(0, -1));
+  run(2, name, ref);
+  await saveZip(cwd, name, input, files.slice(0, -1), 'map');
+  run(2, name, ref);
+});
+
+test('both host examples retain the actual printed pair in a single-hit ZIP', async t => {
+  const { cwd, run } = isolated(t);
+  const packet = 'private-edit.zip', files = ['stdout.json', 'image.v5', 'receipt.json'];
+  for (const [file, patch] of [['recording', 'pr4512'], ['framework', 'pr5132']]) {
+    const docs = JSON.parse(read('quote/' + file + '.json'));
+    for (const build of ['main', patch]) {
+      const prefix = 'windows-first/' + build + '/';
+      const output = docs[prefix + 'stdout.json'];
+      // Python's captured output includes its original spacing and CRLF.
+      const stdout = typeof output === 'string' ? output : JSON.stringify(output) + '\n';
+      const correct = build === patch;
+      const source = correct ? 'support-policy' : 'skills';
+      const bundle = docs[prefix + source + '.receipt.json'];
+      assert.equal(bundle.receipt.receiptId, JSON.parse(stdout).receiptId);
+      write(cwd, files[0], stdout);
+      write(cwd, files[1], read(correct ? 'quote/support-policy.v5' : 'windows.v5'));
+      write(cwd, files[2], json(bundle));
+      const metadata = ['LICENSE', 'NOTICE', 'README.txt'];
+      for (const name of metadata) write(cwd, name, name === 'LICENSE' ? read('LICENSE') : docs[name]);
+      const saved = await saveZip(cwd, packet, '', [...files, ...metadata], 'hit');
+      const status = correct ? 0 : 1;
+      const result = run(status, '--quote', packet);
+      assert.deepEqual(result, run(status, '--quote', ...files));
+      const args = ['--quote', packet, '--against', 'retained.zip'];
+      write(cwd, 'retained.zip', saved);
+      const both = run(status, ...args);
+      assert.equal(both.ok, correct);
+      assert.deepEqual(both.reviewed, {
+        pairMatched: correct, sameOutput: true, sameImage: true, sameReceipt: true,
+      });
+      if (correct) {
+        const later = docs['policy-only/main/stdout.json'];
+        write(cwd, files[0], typeof later === 'string' ? later : JSON.stringify(later) + '\n');
+        write(cwd, files[2], json(docs['policy-only/main/support-policy.receipt.json']));
+        await saveZip(cwd, packet, '', [...files, ...metadata], 'hit');
+        assert.equal(run(0, '--quote', packet).matched, true);
+        const other = run(1, ...args);
+        assert.equal(other.matched, true);
+        assert.equal(other.ok, false);
+        assert.deepEqual(other.reviewed, {
+          pairMatched: true, sameOutput: false, sameImage: true, sameReceipt: false,
+        });
+        write(cwd, 'retained.zip', saved.subarray(1));
+        run(2, ...args);
+        run(2, ...args.slice(0, -1));
+      }
+      if (correct) assert.equal(result.bytes, 55);
+      else assert.equal(result.issue, 'empty-receipt');
+      write(cwd, packet, saved.subarray(0, -1));
+      run(2, '--quote', packet);
+    }
   }
 });
 

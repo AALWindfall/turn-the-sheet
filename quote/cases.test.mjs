@@ -4,8 +4,26 @@ import test from 'node:test';
 import { archive } from '../lab-archive.mjs';
 import { encode, parse } from '../receipt-map/files.mjs';
 import { experiment, restore } from './cases.mjs';
-import { records, inputs } from './data.mjs';
+import { framework, inputs, python, records } from './data.mjs';
 import { checkQuote } from './inspect.mjs';
+import { originals } from './originals.mjs';
+
+test('byte-for-byte comparison catches whole-pair replacement and the original LF or CRLF', () => {
+  for (const source of [records, python]) {
+    const { cases, inputs, crlf } = originals(experiment(source));
+    assert.equal(crlf, source === python);
+    assert.deepEqual(parse(inputs.saved.stdout), parse(inputs.ending.stdout));
+    assert.equal(inputs.ending.stdout.length - inputs.saved.stdout.length, crlf ? -1 : 1);
+    const matrix = Object.values(cases).map(r =>
+      [r.matched, r.reviewed.sameOutput, r.reviewed.sameImage, r.reviewed.sameReceipt, r.ok]);
+    assert.deepEqual(matrix, [
+      [true, true, true, true, true],
+      [false, true, true, false, false],
+      [true, false, true, false, false],
+      [true, false, true, true, false],
+    ]);
+  }
+});
 
 test('two SDK sessions on three configurations, with a valid but unrelated printed receipt', () => {
   const { runs, swapped, receipts } = experiment(records);
@@ -39,6 +57,30 @@ test('wrong image root with identical words, omitted positions and complete posi
   assert.equal(inspect(position).location, 'complete');
   assert.equal(inspect({ ...position, stateRoot: other.stateRoot }).issue, 'different-state');
   assert.equal(inspect({}).location, 'absent');
+});
+
+test('Microsoft Agent Framework reports verified even for the unrelated zero-hit receipt', () => {
+  const { runs, receipts, proposal, swapped } = experiment(python);
+  assert.deepEqual([receipts, proposal, swapped.issue], [10, 'pr5132', 'different-receipt']);
+  const js = experiment(records).runs;
+  for (const [key, run] of Object.entries(runs)) {
+    const mismatch = key === 'windows-first/main';
+    assert.equal(run.shown.verified, true);
+    assert.equal(run.shown.excerpt, js[key.replace('pr5132', 'pr4512')].shown.excerpt);
+    assert.equal(run.original.location, 'partial');
+    assert.equal(run.original.matched, !mismatch);
+    assert.equal(run.original.issue, mismatch ? 'empty-receipt' : null);
+    assert.equal(run.changed.issue, mismatch ? 'empty-receipt' : 'different-text');
+    assert.deepEqual(Array.from(run.stdout.slice(-2)), [13, 10]);
+  }
+  const pair = runs['windows-first/pr5132'].pair;
+  assert.equal(checkQuote({ ...pair, bundle: js['windows-first/pr4512'].pair.bundle }).issue, 'different-receipt');
+  assert.throws(() => restore(inputs, 'python'));
+  assert.throws(() => restore({ ...inputs, recording: framework }));
+  const broken = parse(framework);
+  const name = 'policy-first/main/stdout.json';
+  broken[name] = broken[name].replaceAll('\r\n', '\n');
+  assert.throws(() => restore({ ...inputs, recording: encode(broken) }, 'python'));
 });
 
 test('all 42 files have pinned bytes, including stdout, the empty source and license', async () => {

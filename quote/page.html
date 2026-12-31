@@ -16,16 +16,19 @@
   <a class="logo" href="https://turn-the-sheet.frankpistachio8.chatgpt.site/">@@MARK@@<span>Turn the Sheet</span></a>
   <nav aria-label="Turn the Sheet">
     <a class="map" href="https://turn-the-sheet.frankpistachio8.chatgpt.site/receipts/" data-zh="回执核对">Receipt map</a>
-    <a class="pr" href="https://github.com/HiveForensics-AI/knolo-core/pull/4512"><span data-zh="提案 ">Proposal </span>#4512</a>
+    <a class="pr" href="https://github.com/HiveForensics-AI/knolo-core/pull/4512"><span data-zh="提案 ">Proposal </span><b id="proposal-id">#4512</b></a>
     <button id="lang" type="button" lang="zh-Hans">中文</button>
   </nav>
 </header>
 <main>
   <div class="hero">
     <div class="intro">
-      <p class="overline" data-zh="OPENAI AGENTS JS　/　双会话复验">OPENAI AGENTS JS　/　TWO SESSIONS</p>
+      <div class="hosts" role="group" aria-label="SDK">
+        <button type="button" data-host="js" aria-pressed="true" aria-label="OpenAI Agents JS">OpenAI <span>Agents </span>JS</button>
+        <button type="button" data-host="python" aria-pressed="false" aria-label="Microsoft Agent Framework Python">Microsoft <span>Agent Framework </span>Python</button>
+      </div>
       <h1><span data-zh="引文对了，回执呢">Right quote. Right receipt</span><i data-zh="？">?</i></h1>
-      <p class="introductory" data-zh="第一个会话查到退款政策，第二个会话核对了原文。程序附上的回执，能指回这句话吗？">One session finds a refund policy. A second confirms the exact quote. Which receipt does the app attach?</p>
+      <p id="intro-copy" class="introductory" data-zh="第一个会话查到退款政策，第二个会话核对了原文。程序附上的回执，能指回这句话吗？">One session finds a refund policy. A second confirms the exact quote. Which receipt does the app attach?</p>
     </div>
     <svg class="art" aria-hidden="true" viewBox="0 0 287 137" fill="none">
    <defs>
@@ -57,11 +60,11 @@
   </svg>
   </div>
   <noscript>Enable JavaScript to replay the local records. 请启用 JavaScript 复验本地记录。</noscript>
-  <p id="check" role="status">Checking ten receipts on this device…</p>
+  <p id="check" role="status">Checking both recordings on this device…</p>
   <div id="demo" hidden>
     <div id="summary" class="summary" aria-live="polite" aria-atomic="true">
       <div id="original-short"><span data-zh="原示例">Original</span><b></b></div>
-      <div id="proposed-short"><span data-zh="应用 #4512">With #4512</span><b></b></div>
+      <div id="proposed-short"><span id="proposed-label" data-zh="应用 #4512">With #4512</span><b></b></div>
     </div>
     <div class="bar controls">
       <div class="segments" role="group" aria-labelledby="order-label">
@@ -73,7 +76,7 @@
         </div>
       </div>
       <div class="secondary">
-        <span class="verified"><span aria-hidden="true">✓</span><span data-zh="10 张回执本地核验通过">10 receipts verified locally</span></span>
+        <span class="verified"><span aria-hidden="true">✓</span><span data-zh="本组 10 张回执核验通过">10 verified per host</span></span>
         <button id="jump" type="button" data-zh="核验我的文件">Check my files</button>
       </div>
     </div>
@@ -100,6 +103,7 @@
         <div><dt data-zh="命中结果">Recorded hits</dt><dd class="hits"></dd></div>
         <div><dt data-zh="对照原文">Quote comparison</dt><dd class="overlap"></dd></div>
       </dl>
+        <button type="button" class="take-pair" data-zh="保存程序原始配对 ZIP">Save printed pair ZIP</button>
       <details>
         <summary data-zh="查看原始记录">Inspect this run</summary>
         <div class="evidence"></div>
@@ -119,6 +123,7 @@
         <div><dt data-zh="命中结果">Recorded hits</dt><dd class="hits"></dd></div>
         <div><dt data-zh="对照原文">Quote comparison</dt><dd class="overlap"></dd></div>
       </dl>
+        <button type="button" class="take-pair" data-zh="保存程序原始配对 ZIP">Save printed pair ZIP</button>
       <details>
         <summary data-zh="查看原始记录">Inspect this run</summary>
         <div class="evidence"></div>
@@ -129,7 +134,7 @@
     <section class="second" aria-labelledby="pair-title">
       <p class="overline" data-zh="再试一次　/　30 天原文">ONE MORE TEST　/　ORIGINAL QUOTE</p>
       <h2 id="pair-title" data-zh="换张内容相同的回执呢？">What if both searches found the same quote?</h2>
-      <p class="introductory" data-zh="固定使用 #4512 在 Windows 排首位时打印的 30 天原句。两次检索都命中退款政策里的同一段 55 字节原文。只有一次的回执编号与程序输出相同。">Start with the 30-day quote printed by #4512 with Windows first. Another run found the same 55 bytes in the same policy. Only one receipt ID matches the output.</p>
+      <p class="introductory" id="swap-copy" data-zh="固定使用 #4512 在 Windows 排首位时打印的 30 天原句。两次检索都命中退款政策里的同一段 55 字节原文。只有一次的回执编号与程序输出相同。">Start with the 30-day quote printed by #4512 with Windows first. Another run found the same 55 bytes in the same policy. Only one receipt ID matches the output.</p>
       <div class="identity">
         <div>
           <dl>
@@ -140,6 +145,45 @@
         </div>
         <button type="button" id="swap"></button>
       </div>
+      <details id="kept">
+        <summary id="kept-title" data-zh="如果把程序输出和回执一起换了呢？">What if both the output and the receipt change?</summary>
+        <div class="originals">
+          <div>
+            <p class="overline" data-zh="原件对照　/　同一句话">ORIGINAL FILES　/　SAME QUOTE</p>
+            <h3 data-zh="哪一次检索是你看过的？">Which run did you review?</h3>
+            <p id="review-context"></p>
+          </div>
+          <div class="options variants" role="group" aria-labelledby="kept-title">
+            <button type="button" data-variant="saved" data-zh="A 的原件">A as saved</button>
+            <button type="button" data-variant="receipt" data-zh="只换回执">Swap receipt</button>
+            <button type="button" data-variant="both" data-zh="全换成 B">Replace with B</button>
+            <button type="button" data-variant="ending" data-zh="只改换行符">Line ending</button>
+          </div>
+          <div id="file-outcome" role="status" aria-atomic="true">
+            <div class="two-verdicts">
+              <div><span data-zh="引文与回执">Quote and receipt</span><b id="quote-verdict"></b></div>
+              <div><span data-zh="与 A 的原件对照">Files compared with A</span><b id="file-verdict"></b></div>
+            </div>
+            <p id="difference"></p>
+          </div>
+          <div class="actions">
+            <button type="button" id="take-a" data-zh="保存 A · ZIP">Save A · ZIP</button>
+            <button type="button" id="take-b" data-zh="保存 B · ZIP">Save B · ZIP</button>
+            <button type="button" id="use-both" data-zh="核对两份 ZIP">Compare two ZIPs</button>
+          </div>
+          <details id="kept-replay">
+            <summary data-zh="独立复查及研究包提案 #4814">Repeat offline and try research pack proposal #4814</summary>
+            <p data-zh="在离线副本中，把 B 作为收到的文件，A 作为先前留存的原件。按下方文件名保存，或将命令中的名字换成实际文件名。">In your offline copy, check B against the A you kept. Use these file names or replace them with the names on disk.</p>
+            <pre id="against-command" tabindex="0"></pre>
+            <p data-zh="第一条命令核验 B 的引文，退出码为 0。第二条还对照输出、知识包和回执，退出码为 1。请独立留存 A。如果别人把两份文件一起交给你，你仍然不知道哪份曾被审阅。">The first command checks B’s quote and exits 0. The second also compares the output, image and receipt and exits 1. Keep A independently. A sender supplying both ZIPs cannot tell you which one you previously reviewed.</p>
+            <p data-zh="另一次命令行实验把 A 的两份 JSON 留在研究包里，再用提案版 CLI 逐字节比较。此页在本机直接比较三份文件。">In a separate CLI test we saved A’s two JSON files in a research pack and compared them with the proposed CLI. This page compares three files directly on your device.</p>
+            <div class="links">
+              <a id="kept-instructions" href="https://github.com/AALWindfall/turn-the-sheet/tree/main/quote#compare-the-original-files" data-zh="步骤与实测记录">Steps and CLI results</a>
+              <a href="https://github.com/HiveForensics-AI/knolo-core/pull/4814" data-zh="提案 #4814">Proposal #4814</a>
+            </div>
+          </details>
+        </div>
+      </details>
     </section>
   </div>
   <details id="files">
@@ -147,22 +191,34 @@
     <section aria-labelledby="file-title">
       <h2 id="file-title" data-zh="核对一条引文">Check one printed excerpt</h2>
       <p data-zh="本机处理。只用你有权保留的文件。私有资料请在可信的离线副本中核对。回执即使移除了调用者，仍可能含有问题、主体和策略。">Files stay on this device. Use only files you can retain. For private material use a trusted offline copy. Caller redaction can leave the question, principal and policy visible.</p>
-      <div class="inputs">
+      <div class="options file-mode" role="group" aria-labelledby="file-title">
+        <button type="button" id="choose-files" aria-pressed="true" aria-controls="three-files" data-zh="三份文件">Three files</button>
+        <button type="button" id="choose-zip" aria-pressed="false" aria-controls="one-zip" data-zh="单条 ZIP">One ZIP</button>
+        <button type="button" id="choose-both" aria-pressed="false" aria-controls="one-zip" data-zh="对照两份 ZIP">Two ZIPs</button>
+      </div>
+      <div class="inputs" id="three-files">
         <label><b data-zh="1　宿主原始输出">1　Host output</b><span data-zh="JSON · excerpt 与 receiptId">JSON · excerpt and receiptId</span><input type="file" id="stdout" accept=".json,.txt,application/json"></label>
         <label><b data-zh="2　知识包">2　Knowledge image</b><span data-zh="V5 文件 · 最大 16 MiB">V5 file · up to 16 MiB</span><input type="file" id="image"></label>
         <label><b data-zh="3　回执导出">3　Receipt export</b><span data-zh="JSON · 导出时用 --redact">JSON · export with --redact</span><input type="file" id="bundle" accept=".json,application/json"></label>
       </div>
+      <p id="practice-pair" hidden data-zh="用上方示例练习时，先选 B 作为收到的 ZIP，再选 A 作为留存原件。">For the example above, choose B as the received ZIP and A as your saved copy.</p>
+      <p id="still-selected" role="status" hidden data-zh="上次选的文件仍在。更换演示不会更换你的文件，请重新检查选择。">Your previous files are still selected. Changing the demo does not replace them. Check your selection.</p>
+      <div class="inputs" id="one-zip" hidden>
+        <label><b data-zh="本次收到的 ZIP">Received ZIP</b><span data-zh="选择原始 sheet-hit 或 sheet-pair 压缩包，无需解压。">Choose a sheet-hit or sheet-pair ZIP. No extraction needed.</span><input type="file" id="zip" accept=".zip,application/zip" disabled></label>
+        <label id="prior-file" hidden><b data-zh="先前留存的 ZIP">Previously reviewed ZIP</b><span data-zh="独立保存的原件。逐字节对照输出、知识包和回执。">Your own saved copy. Compare the output, image and receipt byte for byte.</span><input type="file" id="reviewed" accept=".zip,application/zip" disabled></label>
+      </div>
       <div class="actions">
         <button id="inspect" class="primary" type="button" data-zh="在本机核验">Verify locally</button>
         <button id="clear" type="button" data-zh="清空">Clear files</button>
+        <button id="forget" type="button" data-zh="只核验收到的 ZIP" hidden>Use received ZIP only</button>
         <a href="https://github.com/AALWindfall/turn-the-sheet/tree/main/quote#check-your-own-output" data-zh="如何取得文件">How to get the files</a>
       </div>
       <div id="answer" role="status" aria-atomic="true"></div>
       <p class="fine" data-zh="每份 JSON 最大 4 MiB。核对程序打印的编号和整段返回文字。若提供了图像、对象、状态根或字节区间，也逐项核对。核对完整结果与顺序请用下方的回执核对页。">Up to 4 MiB per JSON file. Check the printed ID and a whole returned excerpt. Supplied image, object, state root and byte range must also match. For a complete handoff and order, use Receipt map below.</p>
-      <details class="help">
+      <details class="help" id="practice">
         <summary data-zh="使用下载的复查包练习">Practice with the evidence ZIP</summary>
         <p data-zh="先解压。固定前两个文件。把第三项从 A 换成 B，两张回执都能验证，只有 A 对应这次输出。">Extract the ZIP. Keep the first two files. Switch the third from A to B. Both receipts verify. Only A matches this output.</p>
-        <pre tabindex="0">1   windows-first/pr4512/stdout.json
+        <pre id="practice-paths" tabindex="0">1   windows-first/pr4512/stdout.json
 2   support-policy.v5
 3A  windows-first/pr4512/support-policy.receipt.json
 3B  policy-only/main/support-policy.receipt.json</pre>
@@ -180,12 +236,12 @@
     <details class="about">
       <summary data-zh="版本、核验方法与许可">Versions, checks and credits</summary>
       <div class="fine">
-        <p data-zh="OpenAI Agents JS SDK 0.21.0 在 Node 24.22.1 上通过标准输入输出调用本地 MCP 0.2.7。原版与提案版分别运行，均未调用模型。第二个会话回读原文。每次程序输出只附一个回执编号。">The OpenAI Agents JS SDK 0.21.0 called local MCP 0.2.7 over stdio with Node 24.22.1. The original and proposed examples ran separately. Neither called a model. The second session read the quote back from the image. Each stdout has one receipt ID.</p>
-        <p data-zh="打开时，Knolo Core 6.2.4 用两份资料重新核验十张回执。页面按打印的编号选中回执，在返回区间中查找完全一致的 UTF-8 文字。压缩包包含 CLI 6.2.14 的核验及引用结果，已用 CLI 6.2.11 复核。">On opening, Knolo Core 6.2.4 replays ten caller-redacted exports against the two images. The checker follows the printed ID and looks for an exact UTF-8 match within that receipt’s returned excerpts. The ZIP includes CLI 6.2.14 verify and cite outputs, checked again with CLI 6.2.11.</p>
+        <p id="versions" data-zh="OpenAI Agents JS SDK 0.21.0 在 Node 24.22.1 上通过标准输入输出调用本地 MCP 0.2.7。原版与提案版分别运行，均未调用模型。第二个会话回读原文。每次程序输出只附一个回执编号。">The OpenAI Agents JS SDK 0.21.0 called local MCP 0.2.7 over stdio with Node 24.22.1. The original and proposed examples ran separately. Neither called a model. The second session read the quote back from the image. Each stdout has one receipt ID.</p>
+        <p data-zh="打开时，Knolo Core 6.2.4 为每个宿主各核验十张回执。页面按打印的编号选中回执，在返回区间中查找完全一致的 UTF-8 文字。压缩包包含 CLI 6.2.14 的核验及引用结果，已用 CLI 6.2.11 复核。">On opening, Knolo Core 6.2.4 replays ten caller-redacted exports per host against the two images. The checker follows the printed ID and looks for an exact UTF-8 match within that receipt’s returned excerpts. The ZIP includes CLI 6.2.14 verify and cite outputs, checked again with CLI 6.2.11.</p>
         <p data-zh="程序输出和资料顺序来自本地测试记录。回执用于复核包内检索。谁采集了记录、屏幕实际显示了什么、政策是否属实，都需要单独判断。">Local recordings supply the output and mount order. A receipt checks one pack’s search. Who captured it, what a user saw and whether the policy is true require separate evidence.</p>
         <p class="links">
-          <a href="https://github.com/HiveForensics-AI/knolo-core/blob/978831c6cb32f3da5c7cd81d7ba4c0d2cb44da7b/examples/openai_agents_js/smoke.ts#L124-L167" data-zh="原示例">Original example</a>
-          <a href="https://github.com/AALWindfall/knolo-core/blob/e6940b9f9d537750f5796b7d105ceaf576d14775/examples/openai_agents_js/smoke.ts" data-zh="提案源码">Proposed code</a>
+          <a id="host-original" href="https://github.com/HiveForensics-AI/knolo-core/blob/978831c6cb32f3da5c7cd81d7ba4c0d2cb44da7b/examples/openai_agents_js/smoke.ts#L124-L167" data-zh="原示例">Original example</a>
+          <a id="host-proposed" href="https://github.com/AALWindfall/knolo-core/blob/e6940b9f9d537750f5796b7d105ceaf576d14775/examples/openai_agents_js/smoke.ts" data-zh="提案源码">Proposed code</a>
           <a href="https://github.com/HiveForensics-AI/knolo-core/pull/394" data-zh="Windows 资料">Windows pack</a>
         </p>
         <p data-zh="压缩包 SHA-256">ZIP SHA-256</p><code id="digest" tabindex="0"></code>

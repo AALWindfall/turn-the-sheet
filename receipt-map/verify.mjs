@@ -5,8 +5,10 @@ import { createHash } from 'node:crypto';
 import * as core from '@knolo/core';
 import { runReceiptCli } from '../node_modules/@knolo/cli/bin/receipt.mjs';
 import { check, record } from '../window-logic.mjs';
-import { capture, parse, perSource } from './files.mjs';
+import { callerRedacted, capture, parse, perSource } from './files.mjs';
 import { compare, question } from './map.mjs';
+import { readWorksheet } from './lesson.mjs';
+import { worksheet, worksheetImage } from './targets.mjs';
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const copy = bytes => {
@@ -25,8 +27,7 @@ const hasFields = (item, names) => Object.keys(item).length === names.length &&
 async function source(stage, i, row, hits, query, { image, bundle }) {
   const note = parse(bundle);
   const { receipt: now } = note;
-  check(note.type === 'openclaw-knolo-query-v1' && note.redacted?.caller === true &&
-    !('caller' in now) && !('recordDigest' in now));
+  check(note.type === 'openclaw-knolo-query-v1' && callerRedacted(note));
 
   // Only our local names reach the CLI. Even a bundle with a pack reference
   // is checked against the supplied bytes, never a registry or a cache.
@@ -93,29 +94,51 @@ export async function verifyResponse(response, pairs, query, stage) {
 }
 
 // The CLI and worker share the input checks and report. Only the CLI reads files.
-export async function audit(original, digest, top, { readPairs, readDisplay, verify, hint = () => {} }) {
+export async function audit(original, digest, top, { readPairs, readDisplay, verify, hint = () => {}, lesson = false }) {
+  hint('The saved digest does not match capture.json. Check the search selected.', 'digest');
   check(original instanceof Uint8Array && typeof digest === 'string' && /^[a-f0-9]{64}$/i.test(digest) &&
     sha(original) === digest.toLowerCase());
-  hint('Check the saved query, response and source count (1–8).');
+  hint('Check capture.json. Use UTF-8 JSON, unique keys and 1 to 8 sources.', 'capture');
   const reference = parse(original);
   const { query, response, pins } = reference;
   check(query && question(query) === query && Array.isArray(pins) && pins.length >= 1 && pins.length <= 8 &&
     Array.isArray(response.receipts) && response.receipts.length === pins.length &&
     Array.isArray(response.hits) && response.hits.length <= 1000);
-  const pairs = readPairs(pins.length);
-  hint('The file pins or capture format changed.');
+  const pairs = await readPairs(pins.length);
+  hint('The file pins or capture format changed.', 'pins');
   check(Array.isArray(pairs) && pairs.length === pins.length);
+  for (const [i, pair] of pairs.entries()) {
+    const n = i + 1;
+    hint('Check the JSON export for source ' + n + '.', 'bundle-json', n);
+    const note = parse(pair.bundle);
+    if (note?.type === 'openclaw-knolo-query-v1' && !callerRedacted(note)) {
+      hint('Source ' + n + ' needs receipt export with --redact. Make a new capture and keep its new digest.',
+        'redact', n);
+      throw Error();
+    }
+  }
+  hint('Check the capture format, requested search limit and configured cap.', 'pins');
   const { limits } = reference;
   const expected = capture(query, response, pairs, sha, limits);
-  check(Object.keys(reference).length === Object.keys(expected).length && reference.version === expected.version &&
-    pins.every((p, i) => Object.keys(p).length === 2 && p.image === expected.pins[i].image &&
-      p.bundle === expected.pins[i].bundle));
-  hint('Check the receipts, images and original hits. Include empty sources in response order.');
+  check(Object.keys(reference).length === Object.keys(expected).length && reference.version === expected.version);
+  for (const [i, p] of pins.entries()) {
+    hint('Source ' + (i + 1) + ' does not match the saved image and receipt digests.', 'pair', i + 1);
+    check(Object.keys(p).length === 2 && p.image === expected.pins[i].image && p.bundle === expected.pins[i].bundle);
+  }
+  hint('Check the receipts, images and original hits. Include empty sources in response order.', 'evidence');
   await verify(response, pairs, query);
-  hint('Check the display file. Use UTF-8 JSON with unique keys and integer offsets.');
-  const display = readDisplay();
+  const display = await readDisplay();
+  hint('Use UTF-8 JSON without a BOM, with unique keys and integer offsets in display.json.', 'display-json');
   check(display instanceof Uint8Array);
-  const report = { verified: pairs.length, ...compare(reference, parse(display), top) };
+  const view = parse(display);
+  const report = { verified: pairs.length, ...compare(reference, view, top) };
   if (limits) report.limits = { ...limits, perSource: perSource(limits) };
-  return report;
+  if (!lesson) return report;
+  hint('Use the original worksheet question and pinned worksheet image.', 'worksheet');
+  const index = response.receipts.findIndex(r => r.imageId === 'slate');
+  check(query === worksheet && pins[index]?.image === worksheetImage);
+  // Only the exact matched display reaches the reader. Never reopen a file
+  // or complete the passage from the full search saved beside it.
+  const request = report.ok ? readWorksheet(view.rows) : null;
+  return { ok: request?.state === 'ask', delivery: report, request };
 }

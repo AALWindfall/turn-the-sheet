@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { build } from '../receiver/node_modules/esbuild-wasm/lib/main.js';
 import { archive } from '../lab-archive.mjs';
-import { inputs, records } from './data.mjs';
+import { framework, inputs, python, records } from './data.mjs';
 import { experiment } from './cases.mjs';
 
 const file = name => new URL(name, import.meta.url);
@@ -16,8 +16,8 @@ const sha = (x, format = 'hex') => createHash('sha256').update(x).digest(format)
 const b64 = x => Buffer.from(x).toString('base64');
 const escape = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const root = import.meta.dirname;
-const own = ['worker.mjs', 'cases.mjs', 'inspect.mjs', '../lab-archive.mjs', '../receipt-map/map.mjs',
-  '../receipt-map/files.mjs', '../window-logic.mjs'];
+const own = ['worker.mjs', 'cases.mjs', 'inspect.mjs', 'packet.mjs', 'originals.mjs', '../lab-archive.mjs', '../receipt-map/map.mjs',
+  '../receipt-map/files.mjs', '../receipt-map/archive.mjs', '../window-logic.mjs'];
 
 async function pack(entry) {
   const result = await build({
@@ -44,17 +44,21 @@ async function pack(entry) {
 
 assert.equal(JSON.parse(text('../node_modules/@knolo/core/package.json')).version, '6.2.4');
 assert.equal(JSON.parse(text('../receiver/node_modules/esbuild-wasm/package.json')).version, '0.25.12');
-const { receipts } = experiment(records);
-assert.equal(receipts, 10);
-const entries = [...records.files].map(([name, data]) => ({ name, data }));
-const zipHash = sha(new Uint8Array(await archive(entries, 'quote').arrayBuffer()));
-assert.equal(zipHash, '2f8effb3ce057dff339fc486788bb600ce4fb0ffe4496771ff0389dd4e665a21');
+const zipHashes = {
+  js: '2f8effb3ce057dff339fc486788bb600ce4fb0ffe4496771ff0389dd4e665a21',
+  python: '459b9fd4a2038c513079fcf9071a8ba590d7f0b60da15ece19fadf17bb24c718',
+};
+for (const [key, set] of Object.entries({ js: records, python })) {
+  assert.equal(experiment(set).receipts, 10);
+  const entries = [...set.files].map(([name, data]) => ({ name, data }));
+  assert.equal(sha(new Uint8Array(await archive(entries, 'quote').arrayBuffer())), zipHashes[key]);
+}
 const worker = await pack('worker.mjs');
 const client = await pack('client.mjs');
 const mark = text('mark.svg').trim();
 const data = {
   inputs: Object.fromEntries(Object.entries(inputs).map(([k, v]) => [k, b64(v)])),
-  worker: b64(worker), zipHash,
+  framework: b64(framework), worker: b64(worker), zipHashes,
 };
 const payload = JSON.stringify(data);
 assert.equal(client.split('__INPUT_DIGEST__').length, 2);

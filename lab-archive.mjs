@@ -3,9 +3,9 @@
 // no archive input, no host paths and a fixed DOS date (1980-01-01).
 const utf8 = new TextEncoder();
 const names = /^(?:(?:plan|questions|policy)\.json|image\.v5|README\.txt|NOTICE|LICENSE|scope\/(?:report|visible-[1-6]-[12]|only-[1-6]-1)\.json|run\/(?:report|(?:before|after)-[1-8]-[1-6])\.json)$/;
-const mapFiles = /^(?:(?:capture|display|first|paired|receipt-[12])\.json|pack-[12]\.v5|README\.txt|NOTICE|LICENSE)$/;
+const mapFiles = /^(?:(?:capture|display|first|paired|receipt-[1-8])\.json|pack-[1-8]\.v5|README\.txt|NOTICE|LICENSE)$/;
 const hitFiles = /^(?:stdout\.json|image\.v5|receipt\.json|README\.txt|NOTICE|LICENSE)$/;
-const quoteFiles = /^(?:evidence\.json|(?:skills|support-policy)\.v5|LICENSE|NOTICE|README\.txt|(?:policy-only|policy-first|windows-first)\/(?:main|pr4512)\/(?:stdout|(?:skills|support-policy)\.(?:verify|cite|receipt))\.json)$/;
+const quoteFiles = /^(?:evidence\.json|(?:skills|support-policy)\.v5|LICENSE|NOTICE|README\.txt|(?:policy-only|policy-first|windows-first)\/(?:main|pr4512|pr5132)\/(?:stdout|(?:skills|support-policy)\.(?:verify|cite|receipt))\.json)$/;
 const table = Uint32Array.from({ length: 256 }, (_, n) => {
   for (let i = 0; i < 8; i++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1;
   return n;

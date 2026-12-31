@@ -8,9 +8,10 @@ import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const hosts = ['mcp-stdio-client', 'ai-sdk', 'mastra'];
-const [checkout, patched, ...rest] = process.argv.slice(2);
-assert.ok(checkout && !rest.length && patched !== '',
-  'Use node quote/collect.integration.mjs MAIN [WITH_4512]');
+const [checkout, ...rest] = process.argv.slice(2);
+const patched = rest[0] === '--python' ? undefined : rest.shift();
+assert.ok(checkout && patched !== '' && (!rest.length || (rest.length === 3 && rest[0] === '--python' &&
+  rest[1] && rest[2])), 'Use node quote/collect.integration.mjs MAIN [WITH_4512] [--python PYTHON WITH_5132]');
 const root = resolve(checkout);
 const dir = mkdtempSync(resolve(tmpdir(), 'sheet-quote-test-'));
 const scratch = join(dir, 'private temp');
@@ -19,7 +20,7 @@ const read = name => readFileSync(join(dir, name));
 const expected = { scope: 'one-excerpt', verified: 1, hits: 1, location: 'absent',
   matched: true, issue: null, within: 1, bytes: 55 };
 
-function run(name, args, status = 0) {
+function run(name, args, status = 0, location = 'absent') {
   const script = fileURLToPath(new URL(name + '.mjs', import.meta.url));
   const r = spawnSync(process.execPath, [script, ...args], {
     cwd: dir, env, windowsHide: true, encoding: 'utf8', timeout: 100000,
@@ -33,14 +34,36 @@ function run(name, args, status = 0) {
   } else {
     assert.equal(r.stderr, '');
     assert.deepEqual(JSON.parse(r.stdout), status === 1
-      ? { scope: 'one-excerpt', verified: 1, hits: 0, location: 'absent', matched: false, issue: 'empty-receipt' }
-      : expected);
+      ? { scope: 'one-excerpt', verified: 1, hits: 0, location, matched: false, issue: 'empty-receipt' }
+      : { ...expected, location });
+  }
+}
+
+function checkExamples(host, additional, proposed, location) {
+  for (const order of ['policy-only', 'windows-first', 'policy-first']) {
+    for (const [build, source] of [['original', root], ['proposal', resolve(proposed)]]) {
+      const status = build === 'original' && order === 'windows-first' ? 1 : 0;
+      const name = host + ' ' + order + ' ' + build + '.zip';
+      const args = [source, host, ...additional, '--order', order, '--pair', name];
+      run('collect', args, status, location);
+      const bytes = read(name);
+      run('check', [name], status, location);
+      run('collect', args, 2); // refuse overwrite, even when the previous pair did not match
+      assert.deepEqual(read(name), bytes);
+      console.log('%s %s | %s | %s | printed ZIP rechecked', host, order, build,
+        status ? 'empty-receipt' : 'matched');
+    }
   }
 }
 
 try {
   mkdirSync(scratch);
   const only = hosts[0];
+  const python = 'microsoft_agent_framework_python';
+  for (const args of [[root, python], [root, python, '--python'], [root, only, '--python', 'unused'],
+    [root, only, '--pair'], [root, only, '--pair', 'bad.txt'], [root, only, '--pair', 'x.zip', '--out', 'new']]) {
+    run('collect', args, 2);
+  }
   for (const args of [[root, '../ai-sdk'], [root, only, '--out'], [root, only, '--extra'], [dir, only],
     [root, only, '--order'], [root, only, '--order', 'other']]) {
     run('collect', args, 2);
@@ -78,15 +101,13 @@ try {
     console.log('%s %s | 3/3 matched, two fresh exports replayed, overwrite refused', process.version, h);
   }
   if (patched) {
-    for (const order of ['policy-only', 'windows-first', 'policy-first']) {
-      const args = ['openai_agents_js', '--order', order];
-      const bad = order === 'windows-first';
-      run('collect', [root, ...args, ...(bad ? ['--out', 'mismatch'] : [])], bad ? 1 : 0);
-      assert.ok(!readdirSync(dir).includes('mismatch'));
-      run('collect', [resolve(patched), ...args]);
-      console.log('openai_agents_js %s | original %s | #4512 matched', order, bad ? 'empty-receipt' : 'matched');
-    }
+    run('collect', [root, 'openai_agents_js', '--order', 'windows-first', '--out', 'mismatch'], 1);
+    assert.ok(!readdirSync(dir).includes('mismatch'));
+    checkExamples('openai_agents_js', [], patched, 'absent');
   }
+  // Python stdout also supplies the object ID. It is checked against the
+  // receipt in addition to the excerpt and receipt ID.
+  if (rest.length) checkExamples(python, ['--python', resolve(rest[1])], rest[2], 'partial');
 } finally {
   rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
 }

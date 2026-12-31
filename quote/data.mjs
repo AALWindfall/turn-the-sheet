@@ -8,3 +8,5 @@ export const inputs = {
   windows: read('../windows.v5'), license: read('../LICENSE'),
 };
 export const records = restore(inputs);
+export const framework = read('framework.json');
+export const python = restore({ ...inputs, recording: framework }, 'python');

@@ -9,7 +9,10 @@ import { checkQuote } from './inspect.mjs';
 
 const utf8 = new TextEncoder();
 const compact = data => utf8.encode(JSON.stringify(data) + '\n');
-const manifestHash = 'bab8efc02f39bcb70545e6f0acd13f641f3c4fe38f9a9afd8a31e6ccce5a31df';
+const manifestHashes = {
+  js: 'bab8efc02f39bcb70545e6f0acd13f641f3c4fe38f9a9afd8a31e6ccce5a31df',
+  python: '9a4eed26bbc156283902488cd5fa7eebb0a39ac5fb02a92fcf32a432d1e4b60a',
+};
 const policy = 'support-policy';
 const orders = {
   'windows-first': ['skills', policy],
@@ -19,7 +22,8 @@ const orders = {
 
 // Rebuild the original files, including each final LF, from the readable JSON.
 // A mismatch invalidates the whole replay, including the download.
-export function restore({ recording, support, windows, license }) {
+export function restore({ recording, support, windows, license }, host = 'js') {
+  check(Object.hasOwn(manifestHashes, host));
   const docs = parse(recording);
   const files = new Map([['support-policy.v5', support], ['skills.v5', windows], ['LICENSE', license]]);
   for (const [name, data] of Object.entries(docs)) {
@@ -29,29 +33,35 @@ export function restore({ recording, support, windows, license }) {
     files.set(name, raw);
   }
   const manifest = docs['evidence.json'];
-  check(sha256Hex(files.get('evidence.json')) === manifestHash);
+  check(sha256Hex(files.get('evidence.json')) === manifestHashes[host]);
   check(files.size === 42 && Object.keys(manifest.files).length === files.size - 1);
   for (const [name, digest] of Object.entries(manifest.files)) {
     check(files.has(name) && sha256Hex(files.get(name)) === digest);
   }
-  return { manifest, files };
+  return { manifest, files, proposal: host === 'js' ? 'pr4512' : 'pr5132' };
 }
 
-export function experiment({ manifest, files }) {
+export function experiment({ manifest, files, proposal }) {
   const runs = {};
   const seen = new Set();
   for (const row of manifest.runs) {
     const key = row.case + '/' + row.build;
-    check(!Object.hasOwn(runs, key) && ['main', 'pr4512'].includes(row.build));
+    check(!Object.hasOwn(runs, key) && ['main', proposal].includes(row.build));
     check(row.path === key + '/' && row.order.join() === orders[row.case].join());
     const read = name => files.get(row.path + name + '.json');
     const stdout = read('stdout');
     const shown = parse(stdout);
-    check(shown.modelCalled === false && shown.quoteCheck.originalMatches === true &&
-      shown.quoteCheck.editedMatches === false && shown.quoteCheck.imageVerified === true);
-    const edited = shown.quoteCheck.editedQuote;
-    check(shown.excerpt === 'Annual enterprise refunds are available within 30 days.' &&
-      edited === shown.excerpt.replace('30', '14'));
+    check(shown.modelCalled === false && shown.excerpt === 'Annual enterprise refunds are available within 30 days.');
+    const edited = shown.excerpt.replace('30', '14');
+    if (proposal === 'pr4512') {
+      check(shown.quoteCheck.originalMatches === true && shown.quoteCheck.editedMatches === false &&
+        shown.quoteCheck.imageVerified === true && shown.quoteCheck.editedQuote === edited);
+    } else {
+      // These IDs were observed in knolo_verify. The separate comparison
+      // below follows stdout to its actual receipt, even for verified:true.
+      check(proposal === 'pr5132' && shown.verified === true && !Object.hasOwn(shown, 'quoteCheck'));
+      check(row.verifyImages.join() === (row.build === 'main' ? row.order.join() : policy));
+    }
     const sources = row.order.map(name => {
       const image = files.get(name + '.v5');
       const bundle = read(name + '.receipt');
@@ -83,11 +93,11 @@ export function experiment({ manifest, files }) {
   check(seen.size === 10 && Object.keys(runs).length === 6);
   // Use two fresh receipt IDs from independent runs. The same 55 bytes and
   // even the same query and pack are insufficient to pick the printed ID.
-  const fixed = runs['windows-first/pr4512'];
+  const fixed = runs['windows-first/' + proposal];
   const other = runs['policy-only/main'];
   const swapped = checkQuote({ ...fixed.pair, bundle: other.pair.bundle });
   check(fixed.original.matched && other.original.matched &&
     fixed.shown.excerpt === other.shown.excerpt && fixed.pair.image === other.pair.image &&
     swapped.issue === 'different-receipt');
-  return { runs, swapped, receipts: seen.size };
+  return { runs, swapped, receipts: seen.size, proposal };
 }

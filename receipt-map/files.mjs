@@ -7,6 +7,13 @@ const utf8 = new TextEncoder();
 const ensure = v => { if (!v) throw new Error('Unsupported document.'); };
 export const encode = value => utf8.encode(JSON.stringify(value, null, 2) + '\n');
 
+// Classify a common packing mistake before replay, without echoing caller
+// details. The Knolo verifier still checks every candidate that passes here.
+export function callerRedacted(note) {
+  return note?.redacted?.caller === true && !!note.receipt &&
+    !Object.hasOwn(note.receipt, 'caller') && !Object.hasOwn(note.receipt, 'recordDigest');
+}
+
 export function parse(data) {
   const text = typeof data === 'string' ? data : raw.decode(data);
   ensure(text.length <= 4 * 1024 * 1024);

@@ -1,5 +1,5 @@
   <section id="lesson" aria-labelledby="lesson-title" hidden>
-    <p class="eyebrow" data-zh="盲文练习　/　本机检索">Knolo &nbsp;/&nbsp; Braille worksheet</p>
+    <div class="eyebrow"><span data-zh="盲文练习　/　本机检索">Knolo &nbsp;/&nbsp; Braille worksheet</span><a id="lesson-jump" href="#audit" data-zh="核验另存的 ZIP ↓">Check saved ZIP ↓</a></div>
     <h1 id="lesson-title" tabindex="-1"><span data-zh="该核对纸上的哪两处">Which two spots should I check</span><em data-zh="？">?</em></h1>
     <p class="lesson-lead" data-zh="老师只抄下了盲文纸背的一行，忘了注明方向。助手同时检索练习规则和 Windows 指南，默认只读前两条。">A teacher copied a Braille row without noting the direction. The assistant searches a worksheet and a Windows guide. By default it reads just the first two hits.</p>
     <div class="bench">
@@ -19,6 +19,7 @@
           </div>
         </div>
         <div id="lesson-budget"></div>
+        <p id="compact-result" aria-hidden="true"></p>
         <div class="route">
           <ol id="lineup" aria-label="Knolo"></ol>
           <p class="lesson-proof" id="lesson-proof"></p>
@@ -56,13 +57,27 @@
       <button class="primary" id="next-test"></button>
       <a href="#hits" id="evidence" data-zh="查看原始命中 ↓">See the original hits ↓</a>
       <details id="takeaway">
-        <summary data-zh="导出并复验">Save and replay</summary>
-        <p data-zh="请单独记录读取条数和本次 capture.json 的摘要，再解压。display.json 只含按读取上限交给助手的内容。复查包还包含完整检索原文、问题和回执。请在本机妥善保管。">Keep the row limit and capture.json digest separately before unzipping. The assistant receives only the rows in display.json. The ZIP also includes the full search, question and receipts. Keep it private.</p>
-        <code id="lesson-digest" tabindex="0"></code>
-        <button id="save-view" data-zh="保存读取结果及证据">Save reader view + evidence</button>
-        <p data-zh="请先另存下方命令。把压缩包解压到同名文件夹，把可信来源的 review.mjs 放在文件夹旁。用 Node.js 22.13 或更高版本运行，无需安装依赖。如果解压目录改了名，只替换命令里的目录名。">Keep this command separately. Extract the ZIP to a folder with the same name. Put a trusted copy of review.mjs beside the folder. Run the command there with Node.js 22.13+ and no npm install. If you renamed the folder, change only its name below.</p>
-        <code id="lesson-command" tabindex="0"></code>
-        <p data-zh="只复查两份资料的交付是否匹配，可去掉最后的 --worksheet。">Remove --worksheet to check delivery alone.</p>
+        <summary data-zh="保存并复验 ZIP">Save and recheck ZIP</summary>
+        <p data-zh="请单独保存核对码。它记录任务、约定读取的条数和检索摘要。">Keep the reference separately. It records the task, agreed row limit and capture digest.</p>
+        <code id="lesson-key" tabindex="0"></code>
+        <div class="key-buttons">
+          <button id="copy-key" data-zh="复制核对码">Copy reference</button>
+          <span id="copied" role="status"></span>
+        </div>
+        <p data-zh="ZIP 内的 display.json 只含交给读取器的行。包内另有完整检索、问题和回执，请妥善保管。">The reader gets only the rows in display.json. Keep the ZIP private. It also holds the full search, question and receipts.</p>
+        <div class="key-buttons">
+          <button id="save-view" class="primary" data-zh="保存读取包">Save reader ZIP</button>
+          <button id="check-view" data-zh="用本次核对码验包">Use this reference to check a ZIP</button>
+        </div>
+        <details class="commands">
+          <summary data-zh="离线命令与原始摘要">Offline command and digest</summary>
+          <p data-zh="将可信副本 review.mjs 放在 ZIP 旁，用 Node.js 22.13 或更高版本运行。无需安装依赖。">Put a trusted review.mjs beside the ZIP. Run with Node.js 22.13+ and no npm install.</p>
+          <code id="zip-command" tabindex="0"></code>
+          <p data-zh="单独保存的 capture.json 摘要">SHA-256 of capture.json</p>
+          <code id="lesson-digest" tabindex="0"></code>
+          <p data-zh="也可解压到同名目录，按下方命令运行。去掉 --worksheet 只核对交付。">Or extract to a folder of the same name. Remove --worksheet below to check delivery alone.</p>
+          <code id="lesson-command" tabindex="0"></code>
+        </details>
         <div class="reader-help">
           <a id="get-reader" href="https://github.com/AALWindfall/turn-the-sheet/blob/main/review.mjs" data-zh="在 GitHub 查看并下载 review.mjs ↗">Get review.mjs on GitHub ↗</a>
           <a id="lesson-doc" href="https://github.com/AALWindfall/turn-the-sheet/tree/main/receipt-map#read-the-worksheet" data-zh="复验说明 ↗">Replay guide ↗</a>

@@ -14,10 +14,11 @@ const b64 = data => Buffer.from(data).toString('base64');
 const prefix = name => 'receipt-map/' + name + '.mjs';
 const code = await bundle(false, prefix('client'),
   ['lab-archive.mjs', 'window-logic.mjs', 'spots.mjs', 'slate.mjs', 'report.mjs', 'receipt-diff.mjs',
-    ...['client', 'render', 'files', 'map', 'targets', 'lesson', 'lesson-view'].map(prefix)]);
+    ...['client', 'render', 'files', 'map', 'targets', 'lesson', 'lesson-view', 'inspection', 'reference'].map(prefix)]);
 const worker = await bundle(true, prefix('worker'), [
   'local-search.mjs', 'memory-io.mjs', 'passage-plan.mjs', 'search-checked.mjs', 'window-logic.mjs',
-  ...['worker', 'search', 'files', 'map', 'memory', 'verify', 'targets'].map(prefix),
+  'lab-archive.mjs', 'spots.mjs', 'slate.mjs', 'report.mjs', 'receipt-diff.mjs',
+  ...['worker', 'search', 'files', 'map', 'memory', 'verify', 'targets', 'lesson', 'archive', 'input'].map(prefix),
 ]);
 const recording = read('recording.json');
 assert.equal(sha(recording), '7827708a65a146a57f80b60057284ff8b6c4858c13f2e25030cb0a0c3a74781a');
@@ -40,7 +41,7 @@ const mark = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 42" aria-h
 const escape = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const blocks = {
   ICON: b64(mark), MARK: mark, CLIENT: code, HASH: sha(code, 'base64'),
-  DATA: JSON.stringify(data), CSS: text('page.css') + '\n' + text('lesson.css'),
+  DATA: JSON.stringify(data), CSS: [text('page.css'), text('lesson.css'), text('inspection.css')].join('\n'),
   LESSON: text('lesson.html').trimEnd(), LICENSE: escape(text('../LICENSE')),
   NOTICE: escape(text('../NOTICE')), BUILDER: escape(text('../receiver/node_modules/esbuild-wasm/LICENSE.md')),
 };

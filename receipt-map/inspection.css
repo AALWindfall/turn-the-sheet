@@ -1,0 +1,72 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#lesson>.eyebrow,.key-buttons,.audit-help { display:flex; align-items:center; flex-wrap:wrap; gap:8px 14px }
+#lesson>.eyebrow { justify-content:flex-start }
+#lesson-jump { margin-left:auto }
+#lesson-jump { font:650 .91rem/1.3 var(--display); letter-spacing:0; text-transform:none; padding:8px 0 }
+#lesson-key,#zip-command { user-select:all }
+#lesson-key { color:#2037ac; background:#edf1ff }
+#takeaway .key-buttons { margin:11px 0 14px; gap:8px }
+#takeaway #save-view { margin:0 }
+#takeaway .commands { border-block:1px solid var(--edge); font-size:.9rem }
+#copied { color:var(--muted); font-size:.89rem }
+#compact-result { display:none }
+#audit { scroll-margin-block:12px }
+#audit[open] { border:1px solid #c9d4f1; background:var(--sheet); border-radius:15px; margin:16px 0 24px; padding:0 25px }
+#audit[open]>summary { font:700 1.35rem/1.4 var(--display); min-height:65px }
+#audit .panel { max-width:none; padding-bottom:16px }
+.audit-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:25px }
+.audit-step { min-width:0 }
+.audit-step>label { display:flex; align-items:center; gap:9px; font-size:1.04rem; margin:6px 0 10px }
+.audit-step>label b { flex:none; font:700 .88rem/1 var(--mono); display:grid; place-items:center; width:25px; height:25px; background:var(--blue); color:white; border-radius:50% }
+.audit-step p,.audit-help { color:#465575; font-size:.94rem; line-height:1.52 }
+#pin { font: .93rem/1.45 var(--mono); resize:vertical; word-break:break-all; line-break:anywhere; overflow-wrap:anywhere; min-height:4.4em }
+@media (min-width:761px) {
+  .audit-step>p:not(#agreed) { min-height:3.04em }
+}
+#inspect[aria-disabled="true"] { opacity:.75; cursor:progress }
+#audit-head { scroll-margin-block:12px }
+#files { line-height:1.4; padding:6px; overflow:hidden; max-width:100% }
+#files::file-selector-button { padding:6px 12px; border:1px solid #c2cdf4; border-radius:5px; font:600 .9rem var(--display); color:#243fae; background:#eef2ff; cursor:pointer; margin-right:10px }
+#manual { display:grid; grid-template-columns:minmax(0,1fr) 82px; gap:5px 15px; margin-top:10px; align-items:center }
+#manual label { margin:0; line-height:1.45 }
+#manual .check-task { grid-column:1/-1; display:flex; gap:9px; align-items:center; cursor:pointer; font-weight:550; min-height:40px }
+#manual input[type=checkbox] { flex:none; display:block; width:19px; height:19px; padding:0; min-height:0; margin:0 2px; accent-color:var(--blue) }
+#agreed { background:#eef2ff; padding:8px 12px; border-radius:7px; margin:12px 0; color:#243fab; font-weight:650 }
+#audit-head { border-left:5px solid var(--blue); padding:14px 18px; background:#f1f4ff; border-radius:0 9px 9px 0; margin-top:14px }
+#audit-head[data-state="wait"] { border-color:#eca923; background:#fff7df }
+#audit-head:is([data-state="error"],[data-state="mismatch"]) { border-color:var(--red); background:#fff4f0 }
+#audit-head p { margin:0; max-width:82ch }
+#audit-head p:not(:empty)+p:not(:empty) { margin-top:6px }
+#audit-count { color:#465575; font-size:.93rem }
+#audit-rule { font-size:1.06rem; font-weight:640; text-wrap:pretty }
+#report { max-height:214px; font-size:.83rem; background:var(--paper) }
+.audit-help { margin:15px 0 0; border-top:1px solid var(--light); justify-content:space-between; gap:0 20px }
+.audit-help>a { padding:12px 0; display:inline-block }
+.audit-help details[open] { flex-basis:100% }
+@media (max-width:760px) {
+  #compact-result { display:block; padding:8px 10px; border-radius:6px; font-size:.91rem; font-weight:650; line-height:1.4; color:#69440a; background:#fff3ce; margin-top:10px }
+  #lesson[data-state="ask"] #compact-result { color:#233ba9; background:var(--tint) }
+  #compact-result:empty { display:none }
+  #audit[open] { padding-inline:16px }
+  #audit[open]>summary { font-size:1.19rem; min-height:54px }
+  .audit-form { grid-template-columns:minmax(0,1fr); gap:13px }
+  .audit-step p,.audit-help,#manual label { font-size:.89rem }
+  .audit-step p { margin-bottom:7px }
+  .audit-step>label { font-size:.97rem }
+  #audit-head { padding:10px 12px; margin-top:0 }
+  #audit-rule,#audit-result { font-size:.96rem }
+  #lesson-jump { font-size:.82rem }
+  #lesson>.eyebrow { gap:4px 8px }
+  #pin { font-size:1rem }
+}
+@media (max-width:395px) {
+  #pin { min-height:5.95em }
+  #lesson>.eyebrow,#lesson-jump { font-size:.73rem; letter-spacing:.01em }
+  #compact-result { font-size:.81rem }
+  #audit[open] { padding-inline:11px }
+  #manual { grid-template-columns:minmax(0,1fr) 66px }
+}
+@media (max-width:350px) {
+  #lesson>.eyebrow::before { display:none }
+  #pin { min-height:7.45em }
+}

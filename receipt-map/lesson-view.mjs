@@ -3,6 +3,7 @@ import { compare } from './map.mjs';
 import { readWorksheet, practice, passage, required } from './lesson.mjs';
 import { worksheet, reading } from './targets.mjs';
 import { say } from './render.mjs';
+import { referenceCode } from './reference.mjs';
 
 const id = name => document.getElementById(name);
 const put = (name, text) => { id(name).textContent = text; };
@@ -88,6 +89,10 @@ export function lessonStatus(active, pending = false) {
     id('save-view').disabled = true;
     put('lesson-digest', '');
     put('lesson-command', '');
+    put('lesson-key', '');
+    put('zip-command', '');
+    put('copied', '');
+    put('compact-result', '');
     put('simulated', '');
     if (pending) {
       put('instruction', say('Searching both packs…', '正在检索两份资料…'));
@@ -116,6 +121,7 @@ export function lesson(data, mode, limit, marks) {
   // Diagnostic rank comes from the complete search. The request sees only the displayed rows.
   const { rank } = reading(passage, run.reference.response.hits);
   id('lesson').dataset.state = state;
+  put('copied', '');
   put('teacher', practice.back);
   for (const button of document.querySelectorAll('[data-first]')) {
     const active = mode !== 'only' && (button.dataset.first === 'windows') === data.windowsFirst;
@@ -149,6 +155,9 @@ export function lesson(data, mode, limit, marks) {
   if (!view) {
     put('lesson-digest', '');
     put('lesson-command', '');
+    put('lesson-key', '');
+    put('zip-command', '');
+    put('compact-result', say('Wait · the reader needs the text', '暂缓核对 · 读取器需要原文'));
     put('lesson-proof', say('No paired text in this view', '当前展示没有配对的原文'));
     put('instruction', say('The host sent IDs only', '宿主只发了编号'));
     put('meaning', say('Give the reader text with its own receipt for each source.',
@@ -161,8 +170,17 @@ export function lesson(data, mode, limit, marks) {
     count + ' 张回执验证通过 · ' + n + '/' + n + ' 条交付匹配'));
   put('lesson-digest', run.digest);
   const folder = readerFolder(top, run.digest);
+  const key = referenceCode(run.digest, top, true);
+  put('lesson-key', key);
+  put('zip-command', 'node review.mjs ' + folder + '.zip ' + key);
   put('lesson-command', 'node review.mjs ' + folder + ' ' + run.digest + ' --top ' + top + ' --worksheet');
   const complete = state === 'ask';
+  put('compact-result', complete ? say('Ask about cells ' + pair.left + ' and ' + pair.right,
+    '可以提问 · 核对第 ' + pair.left + ' 格和第 ' + pair.right + ' 格') :
+    state === 'missed' ? say('Wait · rule at #' + rank + ', reader stops at #' + top,
+      '暂缓核对 · 规则在第 ' + rank + ' 条，只读到第 ' + top + ' 条') :
+    state === 'short' ? say('Wait · one byte short', '暂缓核对 · 规则还差一个字节') :
+      say('Wait · unreadable rule', '暂缓核对 · 规则无法解析'));
   put('met', bytes === undefined ? say('Invalid rule', '规则无效') :
     say(bytes + '/' + required + ' rule bytes', '规则 ' + bytes + '/' + required + ' 字节'));
   id('met').className = complete ? 'pass' : 'fail';

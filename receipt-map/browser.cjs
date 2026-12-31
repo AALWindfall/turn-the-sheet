@@ -79,12 +79,17 @@ async function exercise(browser) {
     const digest = await text('#lesson-digest');
     assert.equal(digest, await text('#digest'));
     const folder = 'sheet-reader-' + top + '-' + digest.slice(0, 10);
+    const key = 'worksheet:' + top + ':' + digest;
+    const zipped = 'node review.mjs ' + folder + '.zip ' + key;
+    assert.equal(await text('#lesson-key'), key);
+    assert.equal(await text('#zip-command'), zipped);
     const command = await text('#lesson-command');
     assert.equal(command, 'node review.mjs ' + folder + ' ' + digest + ' --top ' + top + ' --worksheet');
     assert.equal(await p.getAttribute('#lesson', 'data-state'), state);
     const [item] = await Promise.all([p.waitForEvent('download'), p.click('#save-view')]);
     assert.equal(item.suggestedFilename(), 'sheet-reader-' + top + '-' + digest.slice(0, 10) + '.zip');
-    const files = unpack(readFileSync(await item.path()), sources);
+    const packet = readFileSync(await item.path());
+    const files = unpack(packet, sources);
     await item.delete();
     assert.equal(sha(files.get('capture.json')), digest);
     const display = JSON.parse(files.get('display.json'));
@@ -112,6 +117,69 @@ async function exercise(browser) {
         { cwd, windowsHide: true, encoding: 'utf8', timeout: 30000 });
       assert.equal(portable.status, state === 'ask' ? 0 : 1, portable.stderr);
       assert.deepEqual(JSON.parse(portable.stdout), result);
+      writeFileSync(join(cwd, folder + '.zip'), packet, { flag: 'wx', mode: 0o600 });
+      const direct = spawnSync(process.execPath, zipped.split(' ').slice(1),
+        { cwd, windowsHide: true, encoding: 'utf8', timeout: 30000 });
+      assert.equal(direct.status, portable.status, direct.stderr);
+      assert.equal(direct.stdout, portable.stdout);
+      await p.click('#check-view');
+      assert.equal(await p.inputValue('#pin'), key);
+      assert.equal(await p.locator('#files').evaluate(x => x.files.length), 0);
+      assert.ok(await p.isHidden('#manual'));
+      assert.ok(await p.isHidden('#report'));
+      await p.setInputFiles('#files', join(cwd, folder + '.zip'));
+      await p.locator('#inspect').press('Enter');
+      await p.waitForSelector('#report:not([hidden])');
+      assert.deepEqual(JSON.parse(await text('#report')), result);
+      assert.equal(await p.getAttribute('#audit-head', 'data-state'), result.ok ? 'ok' : 'wait');
+      assert.ok((await text('#audit-rule')).includes(result.request.bytes + '/163'));
+      assert.doesNotMatch(await text('#report'), /qr_|sha256-|paired observation|private|simulated/);
+      if (state === 'missed') {
+        // Same capture, different agreed view. Changing the reference
+        // invalidates the report, even when both raw digests are identical.
+        await p.fill('#pin', 'worksheet:4:' + digest);
+        assert.equal(await text('#report'), '');
+        assert.ok(await p.isHidden('#audit-head'));
+        await p.click('#inspect');
+        await p.waitForSelector('#report:not([hidden])');
+        assert.equal(JSON.parse(await text('#report')).request, null);
+        assert.match(await text('#audit-count'), /Received 2 rows, expected 4/);
+        const error = async pattern => {
+          await p.click('#inspect');
+          await p.waitForSelector('#audit-head[data-state="error"]');
+          assert.match(await text('#audit-result'), pattern);
+          assert.equal(await text('#report'), '');
+          assert.equal(await text('#audit-rule'), '');
+        };
+        await p.fill('#pin', 'worksheet:2:' + '0'.repeat(64));
+        await error(/SHA-256 does not match/);
+        await p.fill('#pin', key);
+        await p.setInputFiles('#files', [join(cwd, folder + '.zip'), join(dir, 'capture.json')]);
+        await error(/single ZIP by itself/);
+        const displayOnly = async sources => {
+          const json = JSON.stringify({ ...display, sources });
+          await p.setInputFiles('#files', [...files].map(([name, bytes]) => ({
+            name, mimeType: 'application/octet-stream', buffer: name === 'display.json' ? Buffer.from(json) : bytes,
+          })));
+          await p.click('#inspect');
+          await p.waitForSelector('#report:not([hidden])');
+          const { delivery, request } = JSON.parse(await text('#report'));
+          assert.equal(request, null);
+          assert.equal(delivery.matched, top);
+          assert.deepEqual(delivery.issues, ['ledger']);
+          return text('#audit-result');
+        };
+        assert.match(await displayOnly(display.sources.slice(0, 1)), /Check source 2.*no hits/);
+        assert.match(await displayOnly([...display.sources, display.sources[0]]), /Extra source/);
+        await p.fill('#pin', digest);
+        assert.ok(await p.isVisible('#manual'));
+        assert.equal(await p.inputValue('#top'), '');
+        assert.equal(await p.isChecked('#worksheet-check'), false);
+      }
+      await p.click('#clear');
+      assert.equal(await p.inputValue('#pin'), '');
+      assert.equal(await text('#report'), '');
+      assert.equal(await text('#audit-count'), '');
       assert.equal(result.request.state, state);
       assert.equal(result.delivery.ok, true);
       assert.deepEqual(result.delivery, check(0, '--top', String(top)));
@@ -238,6 +306,7 @@ async function exercise(browser) {
   await p.selectOption('#cut', '4');
   assert.equal(await p.getAttribute('#lesson', 'data-state'), 'ask');
   assert.equal(await text('#lesson-digest'), missed.digest);
+  assert.equal(await text('#lesson-key'), 'worksheet:4:' + missed.digest);
   await p.selectOption('#cut', '2');
   await go('#swap');
   assert.match(await text('#arrival'), /163-byte.*#2/);

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { lesson, lessonStatus, lessonView, readerFolder } from './lesson-view.mjs';
+import { inspection } from './inspection.mjs';
+import { referenceCode } from './reference.mjs';
 import { archive } from '../lab-archive.mjs';
 import { compare, question } from './map.mjs';
 import { parse, encode, evidenceFiles } from './files.mjs';
@@ -21,7 +23,7 @@ const samples = {
 };
 const translations = Array.from(document.querySelectorAll('[data-zh]')).map(e => [e, e.textContent]);
 let current, mode, example = 'crlf', companion, windowsFirst, scope;
-let message, exerciseReport, auditReport, auditError;
+let message, exerciseReport;
 let draft = false, byteLimit = 1200, marks, focusLesson = false;
 
 function job(timeout) {
@@ -35,14 +37,14 @@ function job(timeout) {
     cancel();
     try {
       const active = worker = new Worker(workerURL);
-      const complete = result => {
+      const complete = (result, issue) => {
         if (worker !== active) return;
         cancel();
-        finish(result);
+        finish(result, issue);
       };
-      worker.onmessage = e => complete(e.data.result);
+      worker.onmessage = e => complete(e.data.result, e.data.issue);
       worker.onerror = () => complete(null);
-      timer = setTimeout(() => complete(null), timeout);
+      timer = setTimeout(() => complete(null, { code: 'timeout' }), timeout);
       worker.postMessage(input);
     } catch {
       cancel();
@@ -51,15 +53,14 @@ function job(timeout) {
   }
   return { start, cancel };
 }
-const searches = job(20000), audits = job(45000);
+const searches = job(20000), audit = inspection(job(45000));
 const warning = words => {
   message = words;
   id('warning').textContent = words ? say(...words) : '';
   id('warning').hidden = !words;
 };
 const status = (key, r) => {
-  if (key === 'verdict') exerciseReport = r;
-  else auditReport = r;
+  exerciseReport = r;
   id(key).textContent = r ? describe(r) : '';
   id(key).className = r ? r.ok ? 'pass' : 'fail' : '';
 };
@@ -254,6 +255,7 @@ id('hits').onclick = event => {
       'Turn the Sheet / One search hit\nKeep this local. The export includes your query.\n' +
       'stdout.json is the unedited hit from Receipt map, serialized as JSON.\n' +
       'Use Check my files in Quote-check.html or a trusted review.mjs from Turn the Sheet.\n' +
+      'For the original ZIP use node review.mjs --quote HIT.zip (version 1.13+).\n' +
       'From Node.js 22.13+ run the following with DIR set to your extracted folder.\n' +
       'node review.mjs --quote DIR/stdout.json DIR/image.v5 DIR/receipt.json\n' +
       'Use the full capture and its separately kept digest to check order or omissions.\n') },
@@ -276,6 +278,8 @@ function saveSearch(top) {
     'Turn the Sheet / Receipt map\nPrivate search data. Retain the original capture digest separately.\n' +
     'Use a trusted review.mjs from Turn the Sheet 1.12.0 or later with Node.js 22.13+.\n' +
     'https://github.com/AALWindfall/turn-the-sheet\n' +
+    'For an original ZIP use Receipt-map.html or node review.mjs FILE.zip REFERENCE (version 1.13+).\n' +
+    'Use the reference you saved independently. The following examples assume extraction.\n' +
     (top ? 'Worksheet exercise. The reader got only the prefix in display.json.\n' +
       'Recheck the independently chosen row budget and the separately saved digest.\n' +
       'node review.mjs DIRECTORY CAPTURE_SHA256 --top ' + top + ' --worksheet\n' +
@@ -294,47 +298,36 @@ function download(blob, name) {
   setTimeout(() => URL.revokeObjectURL(a.href), 15000);
 }
 
-function clearAudit() {
-  audits.cancel();
-  auditError = null;
-  id('inspect').disabled = false;
-  id('report').hidden = true;
-  id('report').textContent = '';
-  status('audit-result');
-}
-for (const key of ['pin', 'files', 'top']) id(key).oninput = clearAudit;
-id('clear').onclick = () => {
-  clearAudit();
-  for (const key of ['pin', 'files', 'top']) id(key).value = '';
-  id('pin').focus();
+// The reference comes from the search, never from the downloaded bytes.
+id('check-all').onclick = () => {
+  if (current) audit.open(referenceCode(selected().digest));
 };
-id('jump').onclick = () => { id('audit').open = true; };
-id('inspect').onclick = () => {
-  clearAudit();
-  const files = Array.from(id('files').files);
-  const digest = id('pin').value.trim().toLowerCase();
-  const top = id('top').value.trim();
-  const error = (en, zh) => {
-    auditError = [en, zh];
-    id('audit-result').className = 'fail';
-    id('audit-result').textContent = say(en, zh);
-  };
-  if (!/^[a-f0-9]{64}$/.test(digest)) return error(
-    'Enter the original 64-character SHA-256.', '请填写原先保留的 64 位 SHA-256。');
-  if (top && (!/^[1-9][0-9]{0,3}$/.test(top) || +top > 1000)) return error(
-    'Use a limit from 1 to 1,000 or leave it empty.', '请填写 1 到 1000 的整数，或留空。');
-  if (files.length < 4 || files.length > 32) return error(
-    'Select the extracted evidence files together.', '请一次选中解压后的复查文件。');
-  id('inspect').disabled = true;
-  id('audit-result').textContent = say('Verifying on this device…', '正在本机核验…');
-  audits.start({ kind: 'audit', digest, files, top: top ? Number(top) : undefined }, result => {
-    id('inspect').disabled = false;
-    if (!result) return error('Could not verify. Check the digest, file set, sizes and original evidence.',
-      '无法验证。请检查独立摘要、文件是否齐全、总大小和原始证据。');
-    status('audit-result', result);
-    id('report').textContent = JSON.stringify(result, null, 2);
-    id('report').hidden = false;
-  });
+function keyForView() {
+  if (!current || id('lesson').hidden || mode === 'first') return;
+  return referenceCode(selected().digest, Number(id('cut').value), true);
+}
+id('check-view').onclick = () => {
+  const key = keyForView();
+  if (key) audit.open(key);
+};
+id('copy-key').onclick = async () => {
+  const key = keyForView();
+  if (!key) return;
+  const feedback = id('copied');
+  try {
+    await navigator.clipboard.writeText(key);
+    if (keyForView() === key) feedback.textContent = say('Copied', '已复制');
+  } catch {
+    if (keyForView() !== key) return;
+    const shown = id('lesson-key');
+    shown.focus();
+    const range = document.createRange();
+    range.selectNodeContents(shown);
+    const selection = getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    feedback.textContent = say('Copy the selected reference.', '请手动复制选中的核对码。');
+  }
 };
 
 function language(zh) {
@@ -344,8 +337,7 @@ function language(zh) {
   id('lang').textContent = zh ? 'English' : '中文';
   id('quote').hash = zh ? 'files-zh' : 'files-en';
   document.title = say('Turn the Sheet · Which receipt covers this hit?', '翻面核点 · 这张回执对应哪几条？');
-  if (auditError) id('audit-result').textContent = say(...auditError);
-  else if (auditReport) status('audit-result', auditReport);
+  audit.refresh();
   if (message) warning(message);
   if (current) {
     if (exerciseReport === 'invalid') judge();
@@ -359,16 +351,25 @@ function language(zh) {
 }
 id('lang').onclick = () => language(document.documentElement.lang === 'en');
 const worksheetHash = () => /^#worksheet(?:-(?:zh|en))?$/.test(location.hash);
-language(/^#(?:worksheet-)?zh$/.test(location.hash) ||
-  (!/^#(?:worksheet-)?en$/.test(location.hash) && /^zh/i.test(navigator.language)));
+const auditHash = () => /^#audit(?:-(?:zh|en))?$/.test(location.hash);
+language(/^#(?:(?:worksheet|audit)-)?zh$/.test(location.hash) ||
+  (!/^#(?:(?:worksheet|audit)-)?en$/.test(location.hash) && /^zh/i.test(navigator.language)));
+if (auditHash()) {
+  // Keep a direct reader link stationary as public examples finish below it.
+  history.scrollRestoration = 'manual';
+  id('main').prepend(id('audit'));
+  audit.open();
+}
 setSample(worksheetHash() ? 'slate' : 'crlf');
-if (location.hash === '#audit') id('audit').open = true;
 window.addEventListener('hashchange', () => {
-  if (location.hash === '#audit') id('audit').open = true;
-  if (!worksheetHash()) return;
+  if (!auditHash() && !worksheetHash()) return;
   if (location.hash.endsWith('-zh') || location.hash.endsWith('-en')) language(location.hash.endsWith('-zh'));
+  if (auditHash()) return audit.open();
   if (id('lesson').hidden) {
     focusLesson = true;
     setSample('slate');
+  } else {
+    id('lesson-title').focus({ preventScroll: true });
+    id('lesson').scrollIntoView({ block: 'start' });
   }
 });

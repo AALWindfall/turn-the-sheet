@@ -38,20 +38,26 @@ With the back facing you and the top edge up, count cells from the left. Check e
 
 ### Recheck exactly what the reader got
 
-1. Open **Save and replay** in the classroom. Keep the hit limit and the full digest of `capture.json` separately. Choose **Save reader view + evidence** and unzip it. The ZIP includes the full search, images and receipts. Only `display.json` represents the handoff. Simulated replies stay out of the ZIP.
-2. Use Node.js 22.13+ and a [trusted copy of `review.mjs`](../offline/README.md). The classroom fills in the command for you. Save it independently. Place the script beside the extracted folder and run the command from there. If you renamed the folder, adjust its name in the command.
-3. To try both checks, replace `DIR` with the extracted evidence folder and `DIGEST` with the value you kept. Use your original limit in both commands.
+1. In **Save and recheck ZIP**, use **Copy reference** and keep it separately. Select **Save reader ZIP**. Only `display.json` contains the rows delivered to the reader. The archive also contains the complete result, images and receipts, including sources with no visible row. It omits simulated observations.
+2. Select **Use this reference to check a ZIP**, then choose the download. To test a separate recipient, open [Check my files](https://turn-the-sheet.frankpistachio8.chatgpt.site/receipts/#audit-en) in another browser, paste the independently saved reference and choose the same ZIP.
+3. To check from a terminal, use Node.js 22.13+ and a [trusted copy of review.mjs](../offline/README.md). The classroom shows the full command. Substitute your file name and the code you saved.
+
+```sh
+node review.mjs FILE.zip REFERENCE
+```
+
+**Try the wrong limit.** With Windows first, save the two-row ZIP. Increase the hit limit to four without changing the search. The digest below the commands stays the same, but the reference now starts with `worksheet:4:`. Check the earlier ZIP with the new reference. Two rows are missing, so `request` must be `null`. The verifier never takes a digest, limit or task from a ZIP name or README.
+
+For an earlier export, use its raw capture digest, the original limit and the extracted directory.
 
 ```sh
 node review.mjs DIR DIGEST --top 2
 node review.mjs DIR DIGEST --top 2 --worksheet
 ```
 
-The first command checks delivery. The second also tests the worksheet task against the original image and question. For Windows first, expect `delivery.ok` to be true and `request.state` to be `missed`. With the worksheet first, expect `ask` at 1,200 or `short` at 1,199.
+Both commands compare the handoff with the original search. The second gives only matched rows to the [worksheet reader](lesson.mjs). For Windows first, expect `delivery.ok` to be true and `request.state` to be `missed`. With the worksheet first, expect `ask` at 1,200 or `short` at 1,199.
 
-If the browser download shows `node receipt-map/check.mjs`, replace that part with `node review.mjs`. Keep all arguments. The installed checker uses the same comparison logic.
-
-With `--worksheet`, exit **0** means the reader can ask the question. Exit **1** means the delivered text is insufficient or the display differs. A mismatch produces `request: null`. Exit **2** means the invocation or evidence could not be checked. The search receipts cover each image separately. The independent capture is what lets you check cross-image order. A ZIP and a digest from the same untrusted sender cannot establish origin.
+With a worksheet reference or `--worksheet`, exit **0** means the reader can ask. Exit **1** means insufficient text or an incorrect delivery. Exit **2** means the invocation or evidence could not be checked. An independent capture is essential for checking cross-image order. A digest supplied together with untrusted data cannot establish origin.
 
 ### Repeat with a live MCP server
 
@@ -105,7 +111,7 @@ node receipt-map/check.mjs review DIGEST --display review/first.json
 
 The first command matches **6/6** rows and exits 0. The second finds **3/6** IDs on the attached receipt and exits 1. An ID-only view always lacks the exact text and byte ranges. To try a different public query, use `node proof.mjs map "PATHEXT shim"`. Avoid private text in shell history.
 
-In the page, **Save this search** exports the selected view as `display.json`. The initial view is deliberately incomplete. Unzip the archive and select the extracted evidence files in **Check my files**. Use the digest retained before the handoff. The exercise editor stays separate from the ZIP.
+**Save full search ZIP** exports the selected full-search view as `display.json`. The first-receipt view is deliberately incomplete. Use **Check a ZIP against this search** with the original ZIP, or select the extracted evidence files together. The exercise editor stays separate. For the classroom reader’s prefix, use **Save reader ZIP** instead.
 
 ## Check your own host
 
@@ -114,18 +120,31 @@ Use only material you have permission to keep. Keep the input and output paths o
 Creating a new capture with `save.mjs` requires the root install. Once you have it, you can check it on a separate machine with just Node.js and `review.mjs`. Replace `node receipt-map/check.mjs` in the examples below with `node review.mjs`.
 
 1. At the trusted search boundary, save the exact `knolo_search` arguments and tool result. Send explicit image IDs and a positive integer limit. Keep the IDs in request order and the limit as sent. If the adapter applies a lower cap, [supply that cap separately](#when-the-host-caps-the-request). For example, `{"query":"CRLF fixtures","imageIds":["trialatlas","skills"],"limit":3}`. Supply either the MCP result containing `structuredContent` or that v1 body directly. When both content forms are present they must agree.
-2. Before audit rotation, [export each receipt](https://github.com/HiveForensics-AI/knolo-core/blob/978831c6cb32f3da5c7cd81d7ba4c0d2cb44da7b/docs/guides/receipt-bundle.md) with `--redact`. Keep the matching V5 files, including every zero-hit source. List the image and export pairs in response order. For two sources, run
+2. Before audit rotation, [export each receipt](https://github.com/HiveForensics-AI/knolo-core/blob/978831c6cb32f3da5c7cd81d7ba4c0d2cb44da7b/docs/guides/receipt-bundle.md) with `--redact`. Keep the matching V5 files, including every zero-hit source. List the image and export pairs in response order.
+3. Save the [actual outgoing data](#display-format) independently, here as `outgoing.json`. Suppose the host promised the first two rows across all images. Use a new private directory for each capture.
+
+```sh
+node receipt-map/save.mjs --display outgoing.json --top 2 request.json response.json review atlas.v5 atlas.json windows.v5 windows.json
+```
+
+The command verifies the original search, preserves the exact outgoing bytes as `display.json`, and writes `review/delivery.zip`. It prints the capture digest and a reference of the form `delivery:2:DIGEST`. Without `--top`, the reference requests `all`. **A successful save can contain an incorrect handoff.** Keep the real error for diagnosis.
+
+4. Retain the reference independently at the trusted boundary. Send the ZIP only to an authorized recipient. The reader can [open the ZIP in a browser](https://turn-the-sheet.frankpistachio8.chatgpt.site/receipts/#audit-en) or replace `REFERENCE` with that full code.
+
+```sh
+node review.mjs review/delivery.zip REFERENCE
+```
+
+If the display was missing a source, two rows can agree while the overall check still fails. Inspect `sources` for a position with `attached: false`. Keep every source in the original order, including those with zero hits.
+
+**Have a capture before the host renders?** The previous two-step flow is still available. Omit `--display` to save just a capture and its evidence. No delivery ZIP is created. Compare the real display once it exists.
 
 ```sh
 node receipt-map/save.mjs request.json response.json review atlas.v5 atlas.json windows.v5 windows.json
+node receipt-map/check.mjs review DIGEST --display outgoing.json --top 2
 ```
 
-3. Keep the printed digest **independently**. Use a new directory for each capture. The generated `paired.json` is a reference for self-testing. Save the actual final outgoing data separately as `display.json`. Reconstructing it from the original search would hide any mistakes made by the host.
-4. Compare that final handoff. For a host contract that explicitly limits the view to the first two hits, add `--top 2`. The limit applies to the global prefix. Every source must still appear.
-
-```sh
-node receipt-map/check.mjs review DIGEST --display display.json
-```
+Both flows write `paired.json` for self-testing. Reconstructing the host’s outgoing data from that file would hide omissions or edits. The command-line delivery ZIP leaves it out.
 
 ### When the host caps the request
 
@@ -146,7 +165,7 @@ Here `--top 3` means the recipient was promised the first three results **across
 
 ### Display format
 
-Include exactly the fields below. Preserve source order, global hit order and the original exclusive byte offsets. Project these fields from **the rows about to be sent**, including any changes made by the renderer. Query comparison uses NFKC normalization and folds whitespace. Excerpts must match exactly.
+Include exactly the fields below in `outgoing.json`. Preserve source order, global hit order and the original exclusive byte offsets. Project these fields from **the rows about to be sent**, including any changes made by the renderer. Query comparison uses NFKC normalization and folds whitespace. Excerpts must match exactly.
 
 ```js
 const display = {
@@ -159,7 +178,7 @@ const display = {
 
 The checker reports counts, limits, positions and issue types. It omits queries, IDs and excerpts from diagnostics. Exit **0** means the agreed view matches. **1** means a display mismatch. **2** means the evidence, input format or invocation could not be checked. The older `{query, paths, receiptId}` form is diagnostic only. An object ID shared by two mounts is ambiguous.
 
-The verifier accepts 1–8 V5 sources, limits from 1 to 1,000, at most 1,000 total hits and ordinary relevance-ranked chunk text searches with matching per-source limits. It expects exact UTF-8 excerpts starting at byte zero and an allowed, caller-redacted query receipt per image. Use UTF-8 JSON with unique keys and nonnegative safe integers. Each capture, display or export may be up to 4 MiB and each V5 file up to 16 MiB. The browser accepts 32 MiB in total. Choose `capture.json`, `display.json`, and each numbered `pack-N.v5` and `receipt-N.json` together.
+The verifier accepts 1–8 V5 sources, limits from 1 to 1,000, at most 1,000 total hits and ordinary relevance-ranked chunk text searches with matching per-source limits. It expects exact UTF-8 excerpts starting at byte zero and an allowed, caller-redacted query receipt per image. Use UTF-8 JSON with unique keys and nonnegative safe integers. Each capture, display or export may be up to 4 MiB and each V5 file up to 16 MiB. Original Turn the Sheet ZIPs have a 16 MiB content budget. For repacked or larger material use extracted files. The browser accepts up to 32 MiB in one selection. Choose `capture.json`, `display.json`, and each numbered `pack-N.v5` and `receipt-N.json` together.
 
 The trusted capture supplies cross-pack order, source membership and search identity. Retaining a digest alongside untrusted replacements gives no independent check. This tool cannot establish what appeared on screen, whether the host told the truth at capture time or whether an answer is correct.
 

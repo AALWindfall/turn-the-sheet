@@ -16,6 +16,16 @@ nav{gap:24px;font-size:.9rem}nav a{font-weight:600;color:#35486c;text-decoration
 #lang:hover,#edit:hover{color:var(--deep);border-color:var(--blue);background:#f2f5ff}
 .hero{padding:28px 0 24px;gap:18px}
 .intro{max-width:676px}
+.hosts{display:flex;gap:10px 20px;flex-wrap:wrap;margin:0 0 10px}
+.hosts button{font:650 .92rem/1.3 "Segoe UI",system-ui,sans-serif;min-height:38px;position:relative;padding:6px 1px 10px;color:var(--quiet)}
+.hosts button::after{position:absolute;content:"";border-radius:4px;bottom:0;left:0;right:0;height:3px;background:var(--line)}
+.hosts button[aria-pressed=true],.hosts button:hover{color:var(--deep)}
+.hosts button[aria-pressed=true]::after{background:var(--blue)}
+.hosts button:hover::after{background:#7487ff}
+.take-pair{margin:10px 0 0;min-height:38px;font-size:.91rem;padding:6px 12px;border:1px solid #bac8f3;background:white;color:var(--deep)}
+.take-pair:hover{background:#eff3ff;border-color:var(--blue)}
+@media(max-width:550px){.hosts span{display:none}.hosts{gap:8px 17px}.hosts button{font-size:.88rem}}
+@media(forced-colors:active){.hosts button[aria-pressed=true]{text-decoration:underline 3px}}
 .art{width:26%;flex:none;margin-right:2%;height:auto}
 .overline{font:700 .78rem/1.45 Consolas,monospace;letter-spacing:.12em;color:var(--blue);gap:10px}
 .overline::before{content:"";width:22px;height:3px;background:var(--blue)}
@@ -98,7 +108,41 @@ nav,#lang,.primary,#jump,.pr{white-space:nowrap}
 #files>summary{padding:16px 23px;font-size:1.05rem}
 #files section{border-top:1px solid var(--line);padding:20px 23px 9px}
 #files p{max-width:900px;color:var(--quiet);font-size:.92rem;margin:6px 0 12px}
+.file-mode{width:fit-content;margin-top:15px}
 .inputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:17px 0}
+#one-zip{grid-template-columns:repeat(2,minmax(0,1fr))}
+#one-zip.single{grid-template-columns:minmax(0,1fr)}
+#files #still-selected{background:#fff2cb;color:#583d03;padding:10px 12px}
+#one-zip label:first-child{background:#f6f8ff;border-color:#b9c8ed}
+#one-zip span{flex:1}
+#answer[data-match]:has(.retained){padding:0;background:transparent;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#answer>div{padding:12px 16px;border-radius:7px;background:#edf1ff;color:var(--deep);border-left:4px solid var(--blue)}
+#answer>div[data-match=no]{color:var(--red);background:var(--warm);border-color:currentColor}
+#files #practice-pair{padding:11px 14px;background:#edf1ff;color:#263977;border-left:3px solid var(--blue);margin:14px 0}
+#files .actions{flex-wrap:wrap}
+#files .file-mode{max-width:100%}
+#forget{font-size:.9rem;color:var(--deep)}
+#kept{margin-top:12px;scroll-margin-top:15px}
+#kept>summary{font-size:1rem;padding:14px 0}
+#kept[open]{background:white;border:1px solid var(--line);border-radius:11px;padding:0 clamp(14px,2vw,23px) 12px}
+#kept[open]>summary{border-radius:0;border-bottom:1px solid var(--line)}
+.originals{display:grid;grid-template-columns:minmax(0,1fr);gap:15px;margin-top:19px}
+.originals h3{font-size:1.35rem;line-height:1.18;margin:7px 0 9px;letter-spacing:-.02em}
+.originals p:not(.overline){max-width:86ch;font-size:1rem;line-height:1.55}
+.variants{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.variants button{padding-inline:5px}
+.two-verdicts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.two-verdicts>div{border-left:4px solid var(--blue);background:#edf1ff;border-radius:4px;padding:11px 14px;color:var(--deep)}
+.two-verdicts>[data-match=no]{border-color:var(--red);background:var(--warm);color:var(--red)}
+.two-verdicts span{font-size:.9rem}.two-verdicts b{display:block;font-size:1.06rem}
+#difference{margin:11px 0 0}
+#kept .actions{margin:0;flex-wrap:wrap}
+#kept button:not([data-variant]){font-size:.94rem;padding:9px 12px;border:1px solid #b5c6f5;color:var(--deep)}
+#kept button:not([data-variant]):hover{background:#edf1ff}
+#kept-replay{border-top:1px solid var(--line)}
+#kept-replay p{margin:6px 0 12px}
+#kept-replay pre{max-height:none}
+#kept-replay .links{flex-wrap:wrap;gap:10px 18px}
 .inputs label{display:flex;flex-direction:column;min-width:0;border:1px solid var(--line);border-radius:9px;padding:15px}
 .inputs label span{font-size:.83rem;color:var(--quiet)}
 input[type=file]{width:100%;font:inherit;font-size:.84rem;padding:6px 0 2px;min-height:44px}
@@ -110,6 +154,7 @@ input::file-selector-button{padding:7px 10px;color:var(--deep);font-weight:600;b
 #answer:not(:empty){padding:13px 18px;background:#eef2ff;color:var(--deep);border-radius:8px;margin:16px 0;line-height:1.5}
 #answer[data-match=no]:not(:empty){color:var(--red);background:var(--warm)}
 #answer b{display:block}#answer span{font-size:.94rem}
+#answer code{display:block;margin:9px 0;padding:8px 10px;background:white;color:var(--ink);border:1px solid var(--line);border-radius:5px;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all;font:.86rem/1.5 Consolas,monospace}
 #files .help>summary{padding-top:4px}
 #files .help pre{max-height:none}
 #files>summary::marker{font-size:.92em}
@@ -133,6 +178,15 @@ footer .links{gap:16px}
  .identity{align-items:flex-start;flex-direction:column;gap:12px}.identity>div{width:100%;max-width:none}
 }
 @media(max-width:690px){
+ #answer[data-match]:has(.retained){grid-template-columns:minmax(0,1fr);gap:6px}
+ #answer>div{padding:9px 12px}
+ #one-zip{grid-template-columns:minmax(0,1fr)}
+ #kept .variants{grid-template-columns:1fr 1fr}
+ #kept .variants button{font-size:.9rem}
+ #kept .actions{gap:7px}
+ .two-verdicts{gap:7px}
+ .two-verdicts>div{padding:9px 8px}
+ .two-verdicts b{font-size:1rem}
  .summary{display:grid;grid-template-columns:1fr 1fr;gap:10px}
  .summary div{min-width:0;display:grid;align-content:start;gap:1px;padding:9px 12px;background:white;border:1px solid var(--line);border-top:3px solid var(--blue);border-radius:9px}
  .summary div[data-match=no]{border-top-color:var(--red)}
@@ -162,6 +216,9 @@ footer .links{gap:16px}
  .actions{gap:6px}.actions a{width:100%}.actions button{flex-grow:1}
 }
 @media(max-width:375px){
+ .two-verdicts{grid-template-columns:minmax(0,1fr)}
+ #kept .variants button{padding-inline:3px}
+ #kept .actions button{flex:auto}
  .logo{font-size:1.04rem}.logo svg{width:22px;height:27px}nav{gap:10px;font-size:.84rem}
  .overline{font-size:.67rem}.overline:before{width:13px}.hero{padding:16px 0}
  .options button{font-size:.79rem}.summary div{padding:8px}.summary b{font-size:.89rem}

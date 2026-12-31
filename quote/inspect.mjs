@@ -3,7 +3,8 @@
 // metadata (including quoteCheck or imageVerified) is proof of a match.
 import { mountKnowledgeImageV5, verifyKnoloReceiptBundleV1 } from '@knolo/core';
 import { bounded, check, isUtf8, shape } from '../window-logic.mjs';
-import { parse } from '../receipt-map/files.mjs';
+import { readArchive } from '../receipt-map/archive.mjs';
+import { callerRedacted, parse } from '../receipt-map/files.mjs';
 
 const MiB = 1024 * 1024;
 const own = (v, k) => Object.hasOwn(v, k);
@@ -48,11 +49,16 @@ export function readQuote(bytes, hint = () => {}) {
   return quote;
 }
 
-function returnedSpans(image, bundle) {
+function returnedSpans(image, bundle, hint) {
   check(image instanceof Uint8Array && bounded(image.length, 16 * MiB));
   check(bundle instanceof Uint8Array && bounded(bundle.length, 4 * MiB));
   const note = parse(bundle);
-  check(note.type === 'openclaw-knolo-query-v1' && note.redacted?.caller === true);
+  check(note?.type === 'openclaw-knolo-query-v1' && typeof note.receipt?.receiptId === 'string');
+  // Do not include the supplied ID, caller or any other file content in a hint.
+  if (!callerRedacted(note)) {
+    hint('Caller redaction is missing. Ask the sender to run knolo receipt export PRINTED_ID --config knolo-mcp.json --redact --out receipt.json. The query, principal and policy may remain visible.', 'redact');
+    throw Error();
+  }
   const proof = verifyKnoloReceiptBundleV1(note, image);
   const { receipt: r } = note;
   check(proof.ok && proof.decision === 'allow' && proof.redactedCaller &&
@@ -83,7 +89,7 @@ function returnedSpans(image, bundle) {
 export function checkQuote({ stdout, image, bundle }, hint = () => {}) {
   const q = readQuote(stdout, hint);
   hint('Use the matching V5 image and a caller-redacted Knolo query export.', 'receipt');
-  const { imageId, receiptId, stateRoot, planRoot, resultRoot, match, spans } = returnedSpans(image, bundle);
+  const { imageId, receiptId, stateRoot, planRoot, resultRoot, match, spans } = returnedSpans(image, bundle, hint);
   const n = position.filter(k => own(q, k)).length;
   const location = !n ? 'absent' : n === position.length ? 'complete' : 'partial';
   const result = { scope: 'one-excerpt', verified: 1, hits: spans.length, location };
@@ -112,4 +118,44 @@ export function checkQuote({ stdout, image, bundle }, hint = () => {}) {
   }
   if (matches.length > 1) return fail('ambiguous');
   return { ...result, matched: true, issue: null, within: matches[0].within, bytes: delivered.length };
+}
+
+// Check only the three evidence files. A valid ZIP says nothing about the
+// selected search, host display or completeness of a multi-source handoff.
+async function unpackQuote(bytes) {
+  const files = await readArchive(bytes, 'hit');
+  const names = ['stdout.json', 'image.v5', 'receipt.json', 'LICENSE', 'NOTICE', 'README.txt'];
+  check(files.size === names.length && names.every(name => files.has(name)));
+  return {
+    stdout: files.get('stdout.json'), image: files.get('image.v5'), bundle: files.get('receipt.json'),
+  };
+}
+
+// The saved ZIP must come from an independent review. Compare original bytes
+// before any JSON conversion, including whitespace and line endings. The
+// archive order, file name, instructions and notices are outside this check.
+const identical = (a, b) => a.length === b.length && a.every((value, i) => value === b[i]);
+
+export async function checkQuoteArchive(bytes, hint = () => {}, saved) {
+  hint('Use an original single-hit or printed-pair ZIP. For separate files, supply the output, V5 and receipt.', 'archive');
+  const current = await unpackQuote(bytes);
+  const result = checkQuote(current, hint);
+  if (saved === undefined) return result;
+  hint('Check the previously reviewed ZIP. Use the original export with caller redaction.', 'reviewed');
+  const prior = await unpackQuote(saved);
+  return compareFiles(result, current, prior);
+}
+
+function compareFiles(result, current, prior) {
+  const reviewed = {
+    pairMatched: checkQuote(prior).matched,
+    sameOutput: identical(current.stdout, prior.stdout),
+    sameImage: identical(current.image, prior.image),
+    sameReceipt: identical(current.bundle, prior.bundle),
+  };
+  return { ...result, reviewed, ok: result.matched && Object.values(reviewed).every(Boolean) };
+}
+
+export function compareQuoteFiles(current, prior) {
+  return compareFiles(checkQuote(current), current, prior);
 }

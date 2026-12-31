@@ -13,6 +13,7 @@
 </head>
 <body>
 <a class="skip" href="#main" data-zh="跳到核对区">Skip to the check</a>
+<a class="skip" href="#audit" data-zh="跳到本机文件核验">Skip to file verification</a>
 <header>
   <a class="brand" href="https://turn-the-sheet.frankpistachio8.chatgpt.site/">
     @@MARK@@<span>Turn the Sheet</span>
@@ -152,34 +153,59 @@
       </div>
     </details>
     <details id="export">
-      <summary data-zh="保存本次检索，离线复验">Save this search for independent review</summary>
+      <summary data-zh="保存完整检索（不限读取条数）">Save the full search without a row limit</summary>
       <div class="panel">
         <p data-zh="压缩包包含当前选中方式的展示文件、脱敏回执、原始响应、知识包和许可。不会包含练习区的修改。问题、摘录和策略仍然可见，请妥善保管。">The ZIP contains the selected view, caller-redacted receipts, original response, packs and licenses. Edits in the exercise stay out. Keep it private. Questions, excerpts and policy remain visible.</p>
         <p data-zh="单独保存下方 capture.json 的 SHA-256 摘要。校验时请使用先前保存的摘要。">Retain this SHA-256 of capture.json separately so you can check the exact search later.</p>
         <code id="digest" tabindex="0"></code>
-        <button id="download" class="primary" data-zh="保存复查包">Save evidence ZIP</button>
+        <button id="download" class="primary" data-zh="保存完整检索包">Save full search ZIP</button>
+        <button id="check-all" data-zh="用本次摘要核验完整包">Check a ZIP against this search</button>
         <p class="fine" data-zh="只附第一张的文件故意不完整。解压后可用 paired.json 替换 display.json 进行对照。">The first-receipt view is deliberately incomplete. For a positive control, replace display.json with paired.json after extraction.</p>
       </div>
     </details>
   </section>
   <details id="audit">
-    <summary data-zh="核验我的文件">Check my files</summary>
+    <summary data-zh="在本机核验我的文件">Check my files on this device</summary>
     <div class="panel">
-      <p><span data-zh="只有一条引文和回执编号？">Have one excerpt and a receipt ID?</span> <a id="quote" href="https://turn-the-sheet.frankpistachio8.chatgpt.site/quote/#files" data-zh="直接核对宿主原始输出">Check the original host output</a></p>
-      <p data-zh="选择已解压的 capture.json、display.json，以及每份资料的 pack-N.v5 和 receipt-N.json。最多 8 份资料、共 32 MiB。输出只含统计、上限、行号和错误类型。">Select the extracted capture.json, display.json and numbered pack-N.v5 and receipt-N.json files together. Up to eight sources and 32 MiB total. Reports show counts, limits, positions and issue types only.</p>
-      <label for="pin" data-zh="之前独立保存的 capture.json 摘要">Independently saved capture.json SHA-256</label>
-      <input id="pin" autocomplete="off" spellcheck="false" maxlength="66">
-      <label for="files" data-zh="选择文件">Choose files</label>
-      <input type="file" multiple id="files">
-      <label for="top" data-zh="约定展示的前几条。展示文件必须恰好列出这些行，留空检查全部。">Agreed prefix. The display must contain exactly those leading rows. Leave empty for all.</label>
-      <input id="top" type="text" inputmode="numeric" maxlength="4" autocomplete="off">
-      <div class="buttons">
-        <button class="primary" id="inspect" data-zh="在本机核验">Verify locally</button>
-        <button id="clear" data-zh="清空">Clear</button>
-        <a href="https://github.com/AALWindfall/turn-the-sheet/tree/main/receipt-map#check-your-own-host" data-zh="文件格式 ↗">File format ↗</a>
+      <div class="audit-form">
+        <div class="audit-step">
+          <label for="pin"><b aria-hidden="true">1</b><span data-zh="输入另存的核对码或摘要">Enter the reference or digest</span></label>
+          <p id="basis" data-zh="请用另存的核对码或 capture.json 摘要。切换练习不会改动这里的资料。">Use a separately saved reference or capture.json SHA-256. Changing the demo leaves these inputs alone.</p>
+          <textarea id="pin" rows="2" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="160" aria-describedby="basis agreed"></textarea>
+          <p id="agreed" hidden></p>
+          <div id="manual">
+            <label for="top" data-zh="约定读取前几条？留空核验全部">Agreed row limit · blank for all hits</label>
+            <input id="top" type="text" inputmode="numeric" maxlength="8" autocomplete="off">
+            <label class="check-task"><input id="worksheet-check" type="checkbox" autocomplete="off"><span data-zh="同时判断盲文练习能否提问">Also check the Braille worksheet</span></label>
+          </div>
+        </div>
+        <div class="audit-step">
+          <label for="files"><b aria-hidden="true">2</b><span data-zh="选择原始 ZIP 或解压后的文件">Choose an original ZIP or its files</span></label>
+          <p id="selection" data-zh="可直接读取本工具保存的读取包和完整检索包。文件在本机处理。">Use a reader or search ZIP saved by Turn the Sheet. Files stay on this device.</p>
+          <input type="file" multiple id="files" aria-describedby="selection" autocomplete="off">
+          <div class="buttons">
+            <button class="primary" id="inspect" data-zh="在本机核验">Verify locally</button>
+            <button id="clear" data-zh="清空">Clear</button>
+          </div>
+        </div>
       </div>
-      <p role="status" id="audit-result"></p>
+      <div role="status" aria-atomic="true">
+        <div id="audit-head" hidden>
+          <p id="audit-result"></p>
+          <p id="audit-count"></p>
+          <p id="audit-rule"></p>
+        </div>
+      </div>
       <pre id="report" tabindex="0" hidden></pre>
+      <div class="audit-help">
+        <a id="quote" href="https://turn-the-sheet.frankpistachio8.chatgpt.site/quote/#files" data-zh="只有一条引文？核对单条 ZIP 或宿主输出 ↗">One hit? Check an excerpt ZIP or host output ↗</a>
+        <details>
+          <summary data-zh="解压后的文件和上限">Files and limits</summary>
+          <p data-zh="原始 ZIP 内容最多 16 MiB。也可一次选齐 capture.json、display.json 及每份资料的 pack-N.v5 和 receipt-N.json，包括没有命中的来源。最多 8 份资料，解压后合计最多 32 MiB。">A Turn the Sheet ZIP holds up to 16 MiB of content. Or select capture.json, display.json and each pack-N.v5 and receipt-N.json together, even for a source without hits. Up to eight sources and 32 MiB extracted.</p>
+          <p data-zh="核对码包含任务、约定条数和摘要。文件名、压缩包和自带说明无法证明这三项。报告只含统计、位置、问题类型和练习结论。">The reference records the task, row limit and digest. The filename, archive and its notes cannot establish them. Reports show counts, positions, issue types and the exercise outcome.</p>
+          <a href="https://github.com/AALWindfall/turn-the-sheet/tree/main/receipt-map#check-your-own-host" data-zh="文件格式 ↗">File format ↗</a>
+        </details>
+      </div>
     </div>
   </details>
   <details id="story">

@@ -235,5 +235,13 @@ export function describe(r) {
   }
   const row = r.rows.find(x => x.issue);
   const issue = row?.issue ?? r.issues[0];
+  if (r.mode === 'rows' && (issue === 'ledger' || issue === 'unattached')) {
+    const missing = r.sources.filter(s => !s.attached).map(s => s.index);
+    if (!missing.length) return say('Extra source. Include only the ' + r.sources.length +
+      ' sources in this search.', '来源多了。请只列出本次检索的 ' + r.sources.length + ' 个来源。');
+    return say((missing.length === 1 ? 'Check source ' : 'Check sources ') + missing.join(', ') +
+      '. Keep every source in the original order, even with no hits or no rows shown.',
+      '请核对来源 ' + missing.join('、') + '。请按原顺序保留全部来源，包括零命中或未展示结果的来源。');
+  }
   return (row ? say('Row ' + row.rank + ' · ', '第 ' + row.rank + ' 行 · ') : '') + say(...errors[issue]);
 }
