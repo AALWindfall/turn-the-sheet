@@ -1,0 +1,175 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@@SCRIPTHASH@@'; style-src 'sha256-@@STYLEHASH@@'; img-src data:; form-action 'none'; base-uri 'none'; connect-src 'none'; worker-src blob:">
+<title>翻面核点 · 演示与复验</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,@@ICON@@">
+<style>@@STYLE@@</style>
+</head>
+<body>
+<a class="skip" href="#demos" data-en="Skip to the demos">跳到演示</a>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+<symbol id="chevron" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="seal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+<symbol id="papers" viewBox="0 0 24 24"><path d="M6 6H3v15h13v-3M8 3h9l4 4v10H8Zm8 0v5h5M11 11h7m-7 3h4"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><path d="M3 3h7v7H3Zm11 0h7v7h-7ZM3 14h7v7H3Zm11 0h7v7h-7Z"/></symbol>
+</defs></svg>
+<header class="bar wrap">
+  <div class="identity">@@MARK@@<b lang="en">Turn the Sheet</b><span class="edition" data-en="Demo guide">演示导览</span></div>
+  <nav class="languages" aria-label="语言 / Language">
+    <button id="lang-zh" lang="zh-Hans" aria-pressed="true" type="button">中文</button>
+    <button id="lang-en" lang="en" aria-pressed="false" type="button">English</button>
+  </nav>
+</header>
+<main class="wrap">
+  <noscript>请开启 JavaScript 以浏览演示和复验回执。 Enable JavaScript to open the demos and check receipts.</noscript>
+  <div class="intro">
+    <div class="kicker"><span aria-hidden="true"></span> KNOLO <i aria-hidden="true">/</i> <span data-en="RECEIPT LAB">翻面核点</span></div>
+    <h1><span data-en="The receipt checks out. ">回执通过了，</span><em data-en="Did the text arrive?">原文到了吗？</em></h1>
+    <div class="toolbar">
+      <button type="button" class="action" id="run" aria-controls="tracking check">
+        <svg aria-hidden="true"><use href="#seal"/></svg><span id="run-label">在本机复验 61 张</span>
+      </button>
+      <button type="button" class="link" id="jump-records" aria-expanded="false" aria-controls="check">
+        <span id="toggle-label">查找回执</span><svg class="chev" aria-hidden="true"><use href="#chevron"/></svg>
+      </button>
+      <span class="privacy" data-en="No install. No uploads.">免安装，文件只在浏览器内处理，不上传。</span>
+    </div>
+    <p id="archive-error" role="alert" hidden data-en="The receipt archive is damaged or incomplete. Download a fresh copy or reload this page. You can still open the demos below.">回执存档有损坏或不完整。请重新下载或刷新页面。下方演示仍可打开。</p>
+    <div id="tracking" data-phase="idle" hidden>
+      <div class="numbers">
+        <strong id="run-state" role="status" aria-atomic="true"></strong>
+        <span><b id="done-count">0</b> / 61</span>
+        <span><span data-en="Passed">通过</span> <b id="passed-count">0</b></span>
+        <span><span data-en="Failed">失败</span> <b id="failed-count">0</b></span>
+      </div>
+      <progress id="progress" value="0" max="61" aria-labelledby="run-state"></progress>
+    </div>
+  </div>
+  <section id="check" class="records" aria-labelledby="record-title" hidden>
+    <div class="check-intro">
+      <h2 id="record-title" data-en="61 original receipts">61 张原始回执</h2>
+      <a id="example-link" href="#example-zh" data-en="See a printed ID with zero hits →">查看打印编号指向零命中的例子 →</a>
+    </div>
+    <p data-en="Knolo runs verify and cite on each saved receipt and its knowledge image. A valid receipt can still be attached to the wrong quote.">Knolo 会用原始回执和对应知识镜像逐张运行 verify 和 cite。回执通过核验，仍可能配错引文。</p>
+    <div class="filters">
+      <label><span data-en="Find by ID, query or file">搜索编号、问题或文件名</span><input type="search" id="find-record" placeholder="qr_… / enterprise refunds" autocomplete="off" spellcheck="false" maxlength="140"></label>
+      <label><span data-en="Recording">实录分组</span>
+        <select id="record-group">
+          <option value="" data-en="All recordings">全部实录</option>
+          <option value="worksheet" data-en="Worksheet · 9">盲文练习 · 9</option>
+          <option value="receiver" data-en="One byte short · 2">少一个字节 · 2</option>
+          <option value="js" data-en="OpenAI Agents JS · 10">OpenAI Agents JS · 10</option>
+          <option value="python" data-en="Microsoft Python · 10">微软 Python 示例 · 10</option>
+          <option value="windows" data-en="Windows example · 24">Windows 示例 · 24</option>
+          <option value="classroom" data-en="Classroom · 6">课堂交付 · 6</option>
+        </select>
+      </label>
+      <label><span data-en="Local check">本机复验</span>
+        <select id="record-status">
+          <option value="" data-en="All results">全部状态</option>
+          <option value="passed" data-en="Passed">通过</option>
+          <option value="failed" data-en="Failed">失败</option>
+          <option value="pending" data-en="Unchecked">待核验</option>
+        </select>
+      </label>
+      <button id="reset-records" type="button" data-en="Clear filters">清除筛选</button>
+    </div>
+    <div class="pager">
+      <span id="found" role="status" aria-live="polite"></span>
+      <button id="prev-records" type="button" data-en="Previous">上一页</button>
+      <button id="next-records" type="button" data-en="Next">下一页</button>
+    </div>
+    <div id="records"></div>
+    <button type="button" id="close-records" data-en="Close receipts and return to demos">收起回执，回到演示</button>
+  </section>
+  <div class="demos" id="demos">
+    <section class="feature sheet" aria-labelledby="class-title">
+      <div class="art">@@SHEET@@</div>
+      <div class="topic">
+        <div class="label"><span>01</span><span data-en="Live local search">本机实时检索</span></div>
+        <h2 id="class-title" data-en="Which two spots should I check?">盲文纸上，该核对哪两处？</h2>
+        <p data-en="The assistant reads only two hits. Put the worksheet first, then take away one byte. Can it still tell the teacher where to check?">助手只读前两条结果。选「练习在前」，再少给一个字节。它还能告诉老师要核对哪两处吗？</p>
+        <div class="choices">
+          <a class="action" id="classroom" data-slug="receipts" data-fragment="worksheet-"><span data-en="Open classroom">进入盲文课堂</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a class="link" id="audit" data-slug="receipts" data-fragment="audit-" data-en="Check ZIP">核验读取包</a>
+        </div>
+      </div>
+    </section>
+    <section class="feature quote" aria-labelledby="quote-title">
+      <div class="art">@@QUOTE@@</div>
+      <div class="topic">
+        <div class="label"><span>02</span><span data-en="Two recorded tutorials">两套教程实录</span></div>
+        <h2 id="quote-title" data-en="Right quote. Right receipt?">引文没错，回执呢？</h2>
+        <p data-en="A refund quote says “30 days”. Its receipt shows zero hits in a Windows guide. Put the policy first and watch the receipt IDs.">退款引文写着「30 天」，附上的却是 Windows 指南的零命中回执。换成「政策在前」，看看编号怎么变。</p>
+        <div class="choices">
+          <a class="action" id="quotation" data-slug="quote" data-fragment="python-" title="Microsoft Agent Framework Python"><span data-en="Microsoft Python">微软 Python 示例</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a class="link" id="javascript" data-slug="quote" data-fragment="js-" title="OpenAI Agents JS" data-en="OpenAI JS">OpenAI JS 示例</a>
+        </div>
+      </div>
+    </section>
+    <section class="feature pairs" id="kept" aria-labelledby="kept-title">
+      <div class="pair-art">@@PAIR@@</div>
+      <div class="topic">
+        <div class="label"><span>03</span><span data-en="Compare original files">留存原件对照</span></div>
+        <h2 id="kept-title"><span data-en="Same quote. ">引文相同，</span><span data-en="Same files?">文件也一样吗？</span></h2>
+        <p data-en="Both runs found the same 55 bytes. Swap the receipt, then the output too.">A、B 两次检索找到了同样的 55 字节。先只换回执，再把程序输出也换掉。</p>
+      </div>
+      <div class="choices">
+        <a class="action" id="instructions" data-slug="quote" data-fragment="kept-"><span data-en="Try A and B">试换 A 和 B</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a class="link" id="compare" data-slug="quote" data-fragment="compare-" data-en="Compare two ZIPs">对照两份 ZIP</a>
+      </div>
+    </section>
+  </div>
+  <details class="fold" id="review">
+    <summary><svg aria-hidden="true"><use href="#papers"/></svg>
+      <span class="fold-title" data-en="Check your own files">核对自己的文件</span>
+      <span class="fine" data-en="What to keep and which files to choose">保存什么、怎样选文件</span>
+      <svg class="chev" aria-hidden="true"><use href="#chevron"/></svg>
+    </summary>
+    <p class="tip" data-en="Use a trusted offline copy. ZIPs may include the question and policy. Keep the reference or prior copy separately.">请使用可信的离线副本。ZIP 可能包含问题和策略，请把核对码或已审原件单独留存。</p>
+    <div class="extras">
+      <a id="handoff" data-slug="receipts" data-fragment="audit-"><b data-en="Reader or search ZIP">读取包或完整检索包</b><span data-en="In the classroom, open Save and recheck ZIP. Keep the reference, save the reader ZIP and bring both here.">在课堂展开「保存并复验 ZIP」，另存核对码，保存读取包。回到这里填入核对码，选中 ZIP。</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      <a id="pair-check" data-slug="quote" data-fragment="compare-"><b data-en="Two single-quote ZIPs">两份单条引文 ZIP</b><span data-en="Select B as received and A as your saved copy. The checker compares the output, image and receipt byte for byte.">先选本次收到的 B，再选先前留存的 A。逐字节对照程序输出、知识包和回执。</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      <a id="one" data-slug="quote" data-fragment="zip-"><b data-en="One single-quote ZIP">一份单条引文 ZIP</b><span data-en="Choose a sheet-hit or sheet-pair ZIP. Check the excerpt and receipt without a saved copy.">选择 sheet-hit 或 sheet-pair 原始 ZIP。只核验引文与回执，不需要留存件。</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      <a id="pieces" data-slug="quote" data-fragment="files-"><b data-en="Three separate files">三份散件</b><span data-en="Use the host’s output, the V5 image and the matching export with caller details removed.">选择程序原始输出、V5 知识包，以及已移除调用者信息的对应回执。</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    </div>
+  </details>
+  <details class="fold" id="more">
+    <summary><svg aria-hidden="true"><use href="#grid"/></svg>
+      <span class="fold-title" data-en="Eight more demos">其余八项演示</span>
+      <span class="fine" data-en="Reading limits, search order and upgrades">读取范围、检索顺序与版本升级</span>
+      <svg class="chev" aria-hidden="true"><use href="#chevron"/></svg>
+    </summary>
+    <p class="tip" data-en="Each demo has its own language switch.">每项演示均可单独切换中英文。</p>
+    <div class="extras">
+      <a data-slug="brace"><b data-en="One byte short">少一个字节</b><span data-en="Both excerpts end in }. Which one contains the complete rule?">两段原文都以 } 结尾，哪一段能读出完整规则？</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      <a data-slug="worksheet"><b data-en="Turn the sheet">翻面核点</b><span data-en="Turn a simulated Braille sheet over and match the dot positions.">翻转模拟盲文纸，练习从另一面找出对应点位。</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      <a data-slug="select"><b data-en="Select a passage">圈选原文</b><span data-en="The same sentence appears twice. Select the evening shift.">相同的话出现两次，指定晚班记录再核对。</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      <a data-slug="windows"><b data-en="Windows example · web ↗">Windows 示例 · 在线 ↗</b><span data-en="The closing quote arrives. Did the explanation arrive too?">命令的引号补齐了，后面的解释也到了吗？</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      <a data-slug="lab"><b data-en="Local search lab">现场检索实验室</b><span data-en="Edit a question and run two search versions locally.">自己换个问题，用两版检索工具现场查找原文。</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      <a data-slug="order"><b data-en="Which source goes first?">先查哪份资料</b><span data-en="Change the order of two sources and move hit 7 to the front.">调整两份资料的顺序，看看第 7 条怎样回到第 1 条。</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      <a data-slug="compare"><b data-en="Compare reading limits">只读前几条</b><span data-en="Both versions pass 42 questions. Which answer drops to fourth?">两版都通过 42 题，哪道题的答案却排到了第 4？</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      <a data-slug="upgrade"><b data-en="Reader upgrade">读者升级之后</b><span data-en="The first result stays the same. What happened to the fifth?">首条命中相同，第 5 段原文却可能读不到。</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    </div>
+  </details>
+</main>
+<footer class="wrap">
+  <span class="version">v@@VERSION@@</span>
+  <a id="archive" href="@@ZIP@@" download><svg aria-hidden="true"><use href="#download"/></svg><span data-en="Full source ZIP">完整源码 ZIP</span></a>
+  <a href="@@LICENSE@@">Apache-2.0</a>
+  <a href="@@NOTICE@@" data-en="Credits">来源与致谢</a>
+  <span class="footnote" data-en="To check receipts offline, extract the source ZIP and open Start.html. The Windows demo and GitHub links require internet access.">离线复验请先解压源码 ZIP，再打开 Start.html。Windows 扩展示例与 GitHub 链接需联网。</span>
+</footer>
+<script id="receipt-set" type="application/json">@@RECORDS@@</script>
+<script id="payload" type="application/json">@@PAYLOAD@@</script>
+<script>@@SCRIPT@@</script>
+</body>
+</html>

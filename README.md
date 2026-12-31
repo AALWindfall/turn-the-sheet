@@ -2,7 +2,7 @@
 
 **Can a reader act on what the assistant actually delivered?**
 
-[**Find two spots on a Braille sheet**](https://turn-the-sheet.frankpistachio8.chatgpt.site/receipts/#worksheet-en) · [**Check a refund quote**](https://turn-the-sheet.frankpistachio8.chatgpt.site/quote/#python-en) · [**Compare saved files**](https://turn-the-sheet.frankpistachio8.chatgpt.site/quote/#kept-en) · [中文演示](https://turn-the-sheet.frankpistachio8.chatgpt.site/receipts/#worksheet-zh)
+[**Start here**](https://turn-the-sheet.frankpistachio8.chatgpt.site/start/#en) · [Find two spots on a Braille sheet](https://turn-the-sheet.frankpistachio8.chatgpt.site/receipts/#worksheet-en) · [Check a refund quote](https://turn-the-sheet.frankpistachio8.chatgpt.site/quote/#python-en) · [Compare saved files](https://turn-the-sheet.frankpistachio8.chatgpt.site/quote/#kept-en) · [中文演示](https://turn-the-sheet.frankpistachio8.chatgpt.site/start/#zh)
 
 A teacher copied a Braille row without recording its direction. An assistant searches our [worksheet pack](field-guide.md) and a [Windows guide](NOTICE). It reads two results. Both arrive intact. The rule it needs is **fourth**.
 
@@ -14,7 +14,9 @@ Choose **Worksheet first**. The rule moves to second place. The assistant can no
 
 ## Check the evidence offline
 
-[Download the project ZIP](https://github.com/AALWindfall/turn-the-sheet/archive/refs/heads/main.zip) and extract it. Open [Receipt-map.html](Receipt-map.html) → **Worksheet** or [Quote-check.html](Quote-check.html) in a browser. For a single check of the included recordings, run this from the project root with Node.js 22.13+. No npm install is needed.
+**[Run verify and cite in your browser](https://turn-the-sheet.frankpistachio8.chatgpt.site/start/#replay-en).** Check all 61 exports, then open [the receipt the Python example printed](https://turn-the-sheet.frankpistachio8.chatgpt.site/start/#example-en). It passes and records **zero hits**. Follow the link to the policy receipt from the very same search. That one has the hit. [How to compare the original files](guide/README.md).
+
+[Download the project ZIP](https://github.com/AALWindfall/turn-the-sheet/archive/refs/heads/main.zip) and extract it. Open [Start.html](Start.html) for all 61 receipts, [Receipt-map.html](Receipt-map.html) → **Worksheet** or [Quote-check.html](Quote-check.html) in a browser. For a single check of the included recordings, run this from the project root with Node.js 22.13+. No npm install is needed.
 
 ```sh
 node review.mjs
@@ -45,7 +47,7 @@ npm run walkthrough
 
 The walkthrough runs **four new searches** and verifies and cites eight receipts. Tools 0.2.2 moves the rule from #3 to #1. [Repeat with 0.2.5](receipt-map/README.md#repeat-with-a-live-mcp-server) to match the browser’s #4 to #2. The command then replays the JS, Python and Windows recordings. [Run the actual tutorials](quote/README.md#run-the-real-hosts) with a trusted upstream build. The refund policy is synthetic. No model or account is required.
 
-[试盲文练习](https://turn-the-sheet.frankpistachio8.chatgpt.site/receipts/#worksheet-zh)，把练习移到第一位，再试着少给一个字节。两行都能对上，助手还知道该问哪两处吗？[核对退款引文](https://turn-the-sheet.frankpistachio8.chatgpt.site/quote/#python-zh)，再[把输出和回执一起换掉](https://turn-the-sheet.frankpistachio8.chatgpt.site/quote/#kept-zh)。解压完整项目后，用 Node.js 22.13 或更新版本执行 `node review.mjs`，可以离线复查 61 张已保存的回执。私有资料请用可信的离线副本。
+[试盲文练习](https://turn-the-sheet.frankpistachio8.chatgpt.site/receipts/#worksheet-zh)，把练习移到第一位，再试着少给一个字节。两行都能对上，助手还知道该问哪两处吗？[核对退款引文](https://turn-the-sheet.frankpistachio8.chatgpt.site/quote/#python-zh)，再[把输出和回执一起换掉](https://turn-the-sheet.frankpistachio8.chatgpt.site/quote/#kept-zh)。[打开回执导览](https://turn-the-sheet.frankpistachio8.chatgpt.site/start/#replay-zh)可以在浏览器中逐张复验，核对同一次检索里的两张回执。解压完整项目后，用 Node.js 22.13 或更新版本执行 `node review.mjs`，可以离线复查 61 张已保存的回执。私有资料请用可信的离线副本。
 
 ## Which receipt covers each hit?
 

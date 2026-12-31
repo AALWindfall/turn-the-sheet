@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 525 150" fill="none" role="presentation" aria-hidden="true">
+<defs>
+  <pattern id="dot-b" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.25" fill="#a4b5ef" opacity=".8"/></pattern>
+  <pattern id="barcode" width="11" height="18" patternUnits="userSpaceOnUse"><path d="M1 0v18m7-18v18" stroke="#14255a" stroke-width="1.5"/><path d="M4 0v18" stroke="#14255a" stroke-width="3"/></pattern>
+</defs>
+<path fill="url(#dot-b)" d="M0 0h525v150H0z"/>
+<ellipse cx="257" cy="128" rx="148" ry="7" fill="#c6d2f2"/>
+<path d="M99 99c-30-5-35-31 9-43 83-22 247-29 304 2 29 16 15 44-45 48" stroke="#7088df" stroke-dasharray="5 5" stroke-width="1.4"/>
+<path d="M411 31q0 11 12 12-11 1-12 12-1-11-12-12 11-1 12-12Z" fill="#3049d3"/>
+<path d="M108 14q0 12 13 13-12 1-13 13-1-12-13-13 12-1 13-13Z" fill="#ffb42d"/>
+<g transform="translate(119 36) rotate(-8 102 38)">
+  <path d="M1 13Q1 5 10 5H194Q203 5 203 13V72Q203 80 195 80H63L30 98V80H10Q1 80 1 72Z" fill="#13359e"/>
+  <path d="M0 9Q0 0 10 0H193Q203 0 203 9V66Q203 75 193 75H63L30 92V75H10Q0 75 0 66Z" fill="#3049d3"/>
+  <path d="M17 17h15v11l-8 11h-8l6-11h-5Zm21 0h15v11l-8 11h-8l6-11h-5Z" fill="#fffefb"/>
+  <path d="M67 20h80M67 34h64M18 52h86M18 63h106" stroke="#a6bdff" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M91 20h37" stroke="#ffc451" stroke-width="9"/>
+</g>
+<g transform="translate(270 14) rotate(8 50 60)" stroke-linejoin="round">
+  <path d="M3 4h99v111l-9-5-10 5-10-5-10 5-10-5-10 5-10-5-10 5-10-5-10 5Z" fill="#9fafe1"/>
+  <path d="M0 0h99v110l-9-5-10 5-10-5-10 5-10-5-10 5-10-5-10 5-10-5-10 5Z" fill="#fffefb" stroke="#162758" stroke-width="2.2"/>
+  <rect x="12" y="11" width="13" height="13" rx="1" fill="#3049d3"/>
+  <g stroke="#172b61" stroke-width="2.7" stroke-linecap="round"><path d="M32 14h42M32 21h27M13 51h62M13 59h41M13 67h53"/></g>
+  <path d="M10 31h79M10 75h79" stroke="#8199df" stroke-width="1.1" stroke-dasharray="3 3"/>
+  <path d="M11 40h50" stroke="#ffc451" stroke-width="7"/><path d="M13 40h35" stroke="#182959" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M12 80h74v17H12z" fill="url(#barcode)"/>
+</g>
+<g transform="translate(381 81)">
+  <circle r="24" cy="4" fill="#9caee8"/>
+  <circle r="24" fill="#ffc451" stroke="#17264c" stroke-width="2.5"/>
+  <path d="m-10 0 7 7 14-15" stroke="#142550" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>
